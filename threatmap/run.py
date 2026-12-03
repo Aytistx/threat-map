@@ -25,11 +25,18 @@ from threatmap.adapters import ca_gac, de_aa, uk_fcdo, us_state
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.view import build_views
 from threatmap.output import METHODOLOGY_VERSION, countries_doc
+from threatmap.translate import (
+    argos_translator,
+    load_cache,
+    save_cache,
+    translate_excerpts,
+)
 
 log = logging.getLogger("threatmap")
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "countries.json"
+TRANSLATION_CACHE = ROOT / ".cache" / "translations.json"
 USER_AGENT = "threat-map/0.2 (+https://github.com/Aytistx/threat-map)"
 TIMEOUT_S = 30.0
 RETRIES = 2
@@ -149,6 +156,23 @@ async def collect(
     return advisories, runs
 
 
+def _translate(advisories: list[Advisory]) -> dict[tuple[str, str], dict[str, str]]:
+    fn = argos_translator()
+    if fn is None:
+        return {}
+    cache = load_cache(TRANSLATION_CACHE)
+    before = len(cache)
+    try:
+        result = translate_excerpts(advisories, fn, cache)
+    except Exception as exc:  # перевод — удобство; карта важнее
+        log.warning("перевод не удался: %s", exc)
+        return {}
+    finally:
+        save_cache(TRANSLATION_CACHE, cache)
+    log.info("переводы: %d в кэше, новых %d", len(cache), len(cache) - before)
+    return result
+
+
 def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -159,6 +183,9 @@ def _write_json(path: Path, data: object) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "site" / "data")
+    parser.add_argument(
+        "--no-translate", action="store_true", help="собрать без машинного перевода"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -181,7 +208,11 @@ def main(argv: list[str] | None = None) -> int:
         log.error("все источники упали — старые данные не перезаписываем")
         return 1
     views = build_views(advisories)
-    _write_json(args.out / "countries.json", countries_doc(views, built_at=now))
+    translations = _translate(advisories) if not args.no_translate else {}
+    _write_json(
+        args.out / "countries.json",
+        countries_doc(views, built_at=now, translations=translations),
+    )
     meta = {
         "built_at": now.isoformat(),
         "methodology": METHODOLOGY_VERSION,

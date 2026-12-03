@@ -17,8 +17,12 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value is not None else None
 
 
-def advisory_to_dict(adv: Advisory) -> dict[str, Any]:
+Translations = Mapping[tuple[str, str], Mapping[str, str]]
+
+
+def advisory_to_dict(adv: Advisory, translations: Translations | None = None) -> dict[str, Any]:
     # Полный текст не публикуем: только уровень, выдержку и ссылку на первоисточник
+    tr = (translations or {}).get((adv.source, adv.country))
     return {
         "src": adv.source,
         "level": adv.reading.level,
@@ -26,13 +30,15 @@ def advisory_to_dict(adv: Advisory) -> dict[str, Any]:
         "has_partial": adv.reading.has_partial,
         "raw": adv.raw_level,
         "excerpt": adv.excerpt,
+        # Машинный перевод выдержки по языкам интерфейса; оригинал — в excerpt
+        "excerpt_tr": dict(tr) if tr else {},
         "tags": list(adv.reason_tags),
         "url": adv.url,
         "updated": _iso(adv.published_at),
     }
 
 
-def view_to_dict(view: CountryView) -> dict[str, Any]:
+def view_to_dict(view: CountryView, translations: Translations | None = None) -> dict[str, Any]:
     tags = {t for a in view.advisories for t in a.reason_tags}
     return {
         "consensus": view.score.consensus_level,
@@ -41,13 +47,18 @@ def view_to_dict(view: CountryView) -> dict[str, Any]:
         "known": view.score.known,
         "partial": view.has_partial,
         "tags": [t for t in REASON_TAGS if t in tags],
-        "sources": [advisory_to_dict(a) for a in view.advisories],
+        "sources": [advisory_to_dict(a, translations) for a in view.advisories],
     }
 
 
-def countries_doc(views: Mapping[str, CountryView], *, built_at: datetime) -> dict[str, Any]:
+def countries_doc(
+    views: Mapping[str, CountryView],
+    *,
+    built_at: datetime,
+    translations: Translations | None = None,
+) -> dict[str, Any]:
     return {
         "built_at": built_at.isoformat(),
         "methodology": METHODOLOGY_VERSION,
-        "countries": {code: view_to_dict(v) for code, v in views.items()},
+        "countries": {code: view_to_dict(v, translations) for code, v in views.items()},
     }

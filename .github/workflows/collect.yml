@@ -27,7 +27,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install .
+      - run: pip install ".[translate]"
+      # Модели Argos (~300 МБ) и кэш переводов: каждый текст переводится один раз
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/argos-translate
+            ~/.local/cache/argos-translate
+            .cache
+          key: translations-${{ github.run_id }}
+          restore-keys: translations-
       - name: Collect and build
         run: python -m threatmap.run --out site/data
       - uses: actions/upload-pages-artifact@v3

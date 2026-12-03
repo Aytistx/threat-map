@@ -129,9 +129,21 @@
       } else if (s.has_partial) {
         html += '<div class="note">▨ ' + esc(t("partial_unknown")) + "</div>";
       }
-      html += s.excerpt
-        ? '<blockquote class="src-excerpt" lang="' + (s.src === "de" ? "de" : "en") + '" title="' + esc(t("excerpt_label")) + '">' + esc(s.excerpt) + "</blockquote>"
-        : '<div class="note">' + esc(t("no_excerpt")) + "</div>";
+      if (s.excerpt) {
+        var origLang = s.src === "de" ? "de" : "en";
+        var tr = s.excerpt_tr && s.excerpt_tr[state.lang];
+        // Перевод по умолчанию, оригинал — по кнопке; оба подписаны, чтобы не выдавать перевод за слова МИДа
+        html += '<div class="excerpt" data-idx="' + i + '">'
+          + (tr
+            ? '<blockquote class="src-excerpt" lang="' + state.lang + '">' + esc(tr) + "</blockquote>"
+              + '<blockquote class="src-excerpt" lang="' + origLang + '" hidden>' + esc(s.excerpt) + "</blockquote>"
+              + '<div class="excerpt-note"><span>' + esc(t("machine_translation")) + "</span>"
+              + '<button type="button" class="link-btn" data-toggle="' + i + '">' + esc(t("show_original")) + "</button></div>"
+            : '<blockquote class="src-excerpt" lang="' + origLang + '">' + esc(s.excerpt) + "</blockquote>")
+          + "</div>";
+      } else {
+        html += '<div class="note">' + esc(t("no_excerpt")) + "</div>";
+      }
       if (s.tags && s.tags.length) {
         html += '<div class="tags src-tags">' + s.tags.map(function (tag) {
           return '<span class="tag">' + esc(t("tag_" + tag)) + "</span>";
@@ -141,6 +153,17 @@
         + '<button type="button" class="src-link" data-url-idx="' + i + '">' + esc(t("open_source")) + " ↗</button></div></div>";
     });
     body.innerHTML = html;
+    Array.prototype.forEach.call(body.querySelectorAll("[data-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var box = btn.closest(".excerpt");
+        var quotes = box.querySelectorAll("blockquote");
+        var showingOriginal = !quotes[1].hidden;
+        quotes[0].hidden = !showingOriginal;
+        quotes[1].hidden = showingOriginal;
+        btn.textContent = t(showingOriginal ? "show_original" : "show_translation");
+        box.querySelector(".excerpt-note span").textContent = t(showingOriginal ? "machine_translation" : "original_text");
+      });
+    });
     Array.prototype.forEach.call(body.querySelectorAll(".src-link"), function (btn) {
       btn.addEventListener("click", function () { openLink(sources[Number(btn.dataset.urlIdx)].url); });
     });

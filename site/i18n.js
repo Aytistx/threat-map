@@ -47,7 +47,11 @@ window.I18N = {
     "tag_crime": "Crime",
     "tag_health": "Health risks",
     "tag_natural_disaster": "Natural disasters",
-    "tag_landmines": "Landmines"
+    "tag_landmines": "Landmines",
+    "machine_translation": "Machine translation",
+    "show_original": "Show original",
+    "show_translation": "Show translation",
+    "original_text": "Original"
   },
   "ru": {
     "title": "Карта угроз",
@@ -96,7 +100,11 @@ window.I18N = {
     "tag_crime": "Преступность",
     "tag_health": "Риски для здоровья",
     "tag_natural_disaster": "Стихийные бедствия",
-    "tag_landmines": "Мины"
+    "tag_landmines": "Мины",
+    "machine_translation": "Машинный перевод",
+    "show_original": "Показать оригинал",
+    "show_translation": "Показать перевод",
+    "original_text": "Оригинал"
   },
   "uk": {
     "title": "Мапа загроз",
@@ -145,6 +153,10 @@ window.I18N = {
     "tag_crime": "Злочинність",
     "tag_health": "Ризики для здоров'я",
     "tag_natural_disaster": "Стихійні лиха",
-    "tag_landmines": "Міни"
+    "tag_landmines": "Міни",
+    "machine_translation": "Машинний переклад",
+    "show_original": "Показати оригінал",
+    "show_translation": "Показати переклад",
+    "original_text": "Оригінал"
   }
 };
