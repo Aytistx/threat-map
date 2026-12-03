@@ -26,7 +26,10 @@ PAGE_URL = "https://www.gov.uk/foreign-travel-advice/{slug}"
 _WARNINGS_PART = "warnings-and-insurance"
 _ADVICE_RE = re.compile(r"^FCDO advises against", re.IGNORECASE)
 # Типовая фраза про страховку есть у всех стран и ничего не объясняет
-_BOILERPLATE_RE = re.compile(r"travel insurance could be invalidated|^Before you travel$", re.I)
+_BOILERPLATE_RE = re.compile(
+    r"travel insurance could be invalidated|^Before you travel$|No travel can be guaranteed safe",
+    re.I,
+)
 _SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 _RAW_LABELS = {
     "avoid_all_travel_to_whole_country": "Advise against all travel",

@@ -88,3 +88,11 @@ def test_warnings_excerpt_falls_back_to_first_real_paragraph() -> None:
     ]
     assert uk_fcdo.warnings_excerpt(blocks).startswith("There is an increased")
     assert uk_fcdo.warnings_excerpt([]) == ""
+
+
+def test_warnings_excerpt_skips_generic_safety_line() -> None:
+    blocks = [
+        "No travel can be guaranteed safe. Read all the advice in this guide.",
+        "Demonstrations",
+    ]
+    assert uk_fcdo.warnings_excerpt(blocks) == ""
