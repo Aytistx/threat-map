@@ -41,8 +41,8 @@ jobs:
           mkdir -p fx/easa fx/il
           get fx/easa/page.html https://www.easa.europa.eu/en/domains/air-operations/czibs
           get fx/easa/feed.xml https://www.easa.europa.eu/en/domains/air-operations/czibs/feed.xml
-          get fx/easa/export.json "https://www.easa.europa.eu/en/domains/air-operations/czibs/json"
-          get fx/easa/export.csv "https://www.easa.europa.eu/en/domains/air-operations/czibs/csv"
+          get fx/easa/export.json "https://www.easa.europa.eu/en/domains/air-operations/czibs/export-json?page&_format=json"
+          get fx/easa/export.csv "https://www.easa.europa.eu/en/domains/air-operations/czibs/export?page&_format=csv"
           # Ссылки экспорта со страницы — чтобы узнать точные адреса JSON/CSV
           grep -oE 'href="[^"]*(json|csv|export)[^"]*"' fx/easa/page.html | sort -u > fx/easa/export_links.txt || true
           get fx/il/travel_warnings.html "https://www.gov.il/en/departments/dynamiccollectors/travel-warnings-nsc"
