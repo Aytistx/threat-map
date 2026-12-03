@@ -34,7 +34,7 @@ DIRECT_PAIRS = {("en", "ru"), ("en", "uk"), ("de", "en")}
 BATCH = 16
 # Потолок новых переводов за запуск: на CPU раннера GitHub первый полный перевод
 # идёт часами; остаток доберётся следующими запусками (до тех пор — оригинал)
-MAX_NEW_PER_RUN = 250
+MAX_NEW_PER_RUN = 700
 
 # (тексты, from, to) -> переводы в том же порядке
 BatchFn = Callable[[Sequence[str], str, str], list[str]]
@@ -75,8 +75,11 @@ def translate_many(
             step = routes[r][hop]
             if step is not None and cache_key(current[r], *step) not in cache:
                 by_pair[step].append(current[r])
+        # Бюджет шага делим поровну между парами: иначе весь лимит уходит на
+        # первую пару (en→ru), а украинский не получает ничего
+        share = max(budget, 0) // max(len(by_pair), 1)
         for (a, b), texts in by_pair.items():
-            unique = list(dict.fromkeys(texts))[: max(budget, 0)]
+            unique = list(dict.fromkeys(texts))[:share]
             budget -= len(unique)
             for i in range(0, len(unique), BATCH):
                 chunk = unique[i : i + BATCH]

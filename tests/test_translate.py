@@ -65,3 +65,10 @@ def test_budget_limits_new_translations_and_drops_rest() -> None:
     # Следующий запуск добирает остаток
     done = translate_many(reqs, fake, cache, budget=10)
     assert len(done) == 5
+
+
+def test_budget_is_shared_between_languages() -> None:
+    reqs = [(f"t{i}", "en", lang) for i in range(10) for lang in ("ru", "uk")]
+    done = translate_many(reqs, fake, {}, budget=6)
+    assert sum(1 for r in done if r[2] == "uk") == 3
+    assert sum(1 for r in done if r[2] == "ru") == 3
