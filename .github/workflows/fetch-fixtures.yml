@@ -38,6 +38,15 @@ jobs:
             get "fx/de/detail_$id.json" "https://www.auswaertiges-amt.de/opendata/travelwarning/$id"
           done
           get fx/ca/index-updated.json https://data.international.gc.ca/travel-voyage/index-updated.json
+          mkdir -p fx/easa fx/il
+          get fx/easa/page.html https://www.easa.europa.eu/en/domains/air-operations/czibs
+          get fx/easa/feed.xml https://www.easa.europa.eu/en/domains/air-operations/czibs/feed.xml
+          get fx/easa/export.json "https://www.easa.europa.eu/en/domains/air-operations/czibs/json"
+          get fx/easa/export.csv "https://www.easa.europa.eu/en/domains/air-operations/czibs/csv"
+          # Ссылки экспорта со страницы — чтобы узнать точные адреса JSON/CSV
+          grep -oE 'href="[^"]*(json|csv|export)[^"]*"' fx/easa/page.html | sort -u > fx/easa/export_links.txt || true
+          get fx/il/travel_warnings.html "https://www.gov.il/en/departments/dynamiccollectors/travel-warnings-nsc"
+          get fx/il/collector.json "https://www.gov.il/he/api/DynamicCollector?collectorName=travel-warnings-nsc&skip=0&take=300"
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
         run: |
