@@ -33,6 +33,10 @@ jobs:
             get "fx/uk/$slug.json" "https://www.gov.uk/api/content/foreign-travel-advice/$slug"
           done
           get fx/de/travelwarning.json https://www.auswaertiges-amt.de/opendata/travelwarning
+          # Детали: Украина (warning), Того (partialWarning), Мексика (без флагов)
+          for id in 201946 213850 $(python3 -c "import json;r=json.load(open('fx/de/travelwarning.json'))['response'];print(next(i for i in r['contentList'] if r[i]['countryCode']=='MX'))"); do
+            get "fx/de/detail_$id.json" "https://www.auswaertiges-amt.de/opendata/travelwarning/$id"
+          done
           get fx/ca/index-updated.json https://data.international.gc.ca/travel-voyage/index-updated.json
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
