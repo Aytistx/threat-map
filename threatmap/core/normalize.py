@@ -66,12 +66,16 @@ def normalize_de(
     partial_warning: bool,
     situation_warning: bool,
     situation_part_warning: bool,
+    text_partial_advice: bool = False,
 ) -> LevelReading:
     """Auswärtiges Amt: четыре флага из /opendata/travelwarning.
 
     warning — Reisewarnung (3), situationWarning — «von Reisen wird abgeraten» (2);
     *Part*-варианты — то же для части страны. Семантику флагов сверить с
     текстами на фикстурах до релиза.
+
+    text_partial_advice — ЭВРИСТИКА по тексту: МИД отговаривает от поездок в
+    отдельные регионы, но флаг не выставил (так на фикстуре Мексики).
     """
     if warning:
         whole = MAX_LEVEL
@@ -81,7 +85,7 @@ def normalize_de(
         whole = MIN_LEVEL
     if partial_warning:
         parts: int | None = MAX_LEVEL
-    elif situation_part_warning:
+    elif situation_part_warning or text_partial_advice:
         parts = 2
     else:
         parts = None
@@ -99,3 +103,22 @@ def normalize_ca(advisory_state: object, *, has_regional_advisory: bool) -> Leve
     # При максимальном общем уровне регионам некуда быть выше
     has_partial = has_regional_advisory and advisory_state < MAX_LEVEL
     return LevelReading(level=advisory_state, has_partial=has_partial)
+
+
+def merge_readings(readings: Sequence[LevelReading]) -> LevelReading:
+    """Несколько записей одного источника про одну страну (Газа + Западный берег → PS).
+
+    Записи описывают части страны, поэтому общий уровень — минимум, а максимум
+    уходит в региональный. Нераспознанные записи пропускаются.
+    """
+    known = [r for r in readings if r.level is not None]
+    if not known:
+        has_partial = any(r.has_partial for r in readings)
+        return LevelReading(level=None, has_partial=has_partial)
+    whole = min(r.level for r in known if r.level is not None)
+    peaks = [r.partial_level if r.partial_level is not None else r.level for r in known]
+    top = max(p for p in peaks if p is not None)
+    if top > whole:
+        return LevelReading(level=whole, partial_level=top, has_partial=True)
+    # Регионы с неизвестным уровнем (Канада) сохраняют пометку
+    return LevelReading(level=whole, has_partial=any(r.has_partial for r in known))

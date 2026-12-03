@@ -1,0 +1,137 @@
+{
+ "response": {
+  "lastModified": 1787576330,
+  "contentList": [
+   "219624",
+   "203674",
+   "203814",
+   "201536",
+   "209524",
+   "201946",
+   "213850",
+   "205788",
+   "213648",
+   "207442"
+  ],
+  "219624": {
+   "lastModified": 1791884917,
+   "effective": 1788180300,
+   "title": "Libyen: Reise- und Sicherheitshinweise",
+   "countryCode": "LY",
+   "iso3CountryCode": "LBY",
+   "countryName": "Libyen",
+   "warning": true,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "203674": {
+   "lastModified": 1793283335,
+   "effective": 1793282400,
+   "title": "Palästinensische Gebiete: Reise- und Sicherheitshinweise",
+   "countryCode": "PS",
+   "iso3CountryCode": "PSE",
+   "countryName": "Palästinensische Gebiete*",
+   "warning": true,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "203814": {
+   "lastModified": 1793283304,
+   "effective": 1793284200,
+   "title": "Israel: Reise- und Sicherheitshinweise (Palästinensische Gebiete - Gazastreifen)",
+   "countryCode": "IL",
+   "iso3CountryCode": "ISR",
+   "countryName": "Israel",
+   "warning": false,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "201536": {
+   "lastModified": 1792572319,
+   "effective": 1792571400,
+   "title": "Russische Föderation: Reise- und Sicherheitshinweise",
+   "countryCode": "RU",
+   "iso3CountryCode": "RUS",
+   "countryName": "Russische Föderation",
+   "warning": true,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "209524": {
+   "lastModified": 1793703223,
+   "effective": 1793703600,
+   "title": "Frankreich: Reise- und Sicherheitshinweise",
+   "countryCode": "FR",
+   "iso3CountryCode": "FRA",
+   "countryName": "Frankreich",
+   "warning": false,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "201946": {
+   "lastModified": 1791886606,
+   "effective": 1790337600,
+   "title": "Ukraine: Reise- und Sicherheitshinweise",
+   "countryCode": "UA",
+   "iso3CountryCode": "UKR",
+   "countryName": "Ukraine",
+   "warning": true,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "213850": {
+   "lastModified": 1795011814,
+   "effective": 1795011300,
+   "title": "Togo: Reise- und Sicherheitshinweise",
+   "countryCode": "TG",
+   "iso3CountryCode": "TGO",
+   "countryName": "Togo",
+   "warning": false,
+   "partialWarning": true,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "205788": {
+   "lastModified": 1792585592,
+   "effective": 1792583100,
+   "title": "Nigeria: Reise- und Sicherheitshinweise",
+   "countryCode": "NG",
+   "iso3CountryCode": "NGA",
+   "countryName": "Nigeria",
+   "warning": false,
+   "partialWarning": true,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "213648": {
+   "lastModified": 1795440244,
+   "effective": 1795439700,
+   "title": "Mexiko: Reise- und Sicherheitshinweise",
+   "countryCode": "MX",
+   "iso3CountryCode": "MEX",
+   "countryName": "Mexiko",
+   "warning": false,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  },
+  "207442": {
+   "lastModified": 1795599764,
+   "effective": 1795599000,
+   "title": "Kosovo: Reise- und Sicherheitshinweise",
+   "countryCode": "XK",
+   "iso3CountryCode": "XKX",
+   "countryName": "Kosovo",
+   "warning": false,
+   "partialWarning": false,
+   "situationWarning": false,
+   "situationPartWarning": false
+  }
+ }
+}

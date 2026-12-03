@@ -5,3 +5,6 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 .bootstrap/
+site/data/countries.json
+site/data/meta.json
+site/data/*.tmp

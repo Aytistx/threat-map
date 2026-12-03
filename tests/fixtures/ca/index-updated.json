@@ -1,0 +1,370 @@
+{
+ "metadata": {
+  "generated": {
+   "timestamp": 1796244016,
+   "date": "2026-12-02 15:40:16"
+  }
+ },
+ "data": {
+  "AF": {
+   "country-id": 1000,
+   "country-iso": "AF",
+   "country-eng": "Afghanistan",
+   "country-fra": "Afghanistan",
+   "advisory-state": 3,
+   "date-published": {
+    "timestamp": 1796155603,
+    "date": "2026-12-01 15:06:43",
+    "asp": "2026-12-01T15:06:43.310000-05:00"
+   },
+   "has-advisory-warning": 1,
+   "has-regional-advisory": 0,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Afghanistan",
+    "url-slug": "afghanistan",
+    "friendly-date": "December 1, 2026 15:06 EST",
+    "advisory-text": "Avoid all travel",
+    "recent-updates": "The Health section was updated - travel health information (Public Health Agency of Canada)"
+   },
+   "fra": {
+    "name": "Afghanistan",
+    "url-slug": "afghanistan",
+    "friendly-date": "1 décembre 2026 15:06 HNE",
+    "advisory-text": "Éviter tout voyage",
+    "recent-updates": "La section Santé a été mise à jour - renseignements de santé aux voyageurs (Agence de la santé publique du Canada)"
+   }
+  },
+  "DZ": {
+   "country-id": 5000,
+   "country-iso": "DZ",
+   "country-eng": "Algeria",
+   "country-fra": "Algérie",
+   "advisory-state": 1,
+   "date-published": {
+    "timestamp": 1796213098,
+    "date": "2026-12-02 07:04:58",
+    "asp": "2026-12-02T07:04:58.7018647-05:00"
+   },
+   "has-advisory-warning": 0,
+   "has-regional-advisory": 1,
+   "has-content": 1,
+   "recent-updates-type": "Regular text update",
+   "eng": {
+    "name": "Algeria",
+    "url-slug": "algeria",
+    "friendly-date": "December 2, 2026 07:04 EST",
+    "advisory-text": "Exercise a high degree of caution (with regional advisories)",
+    "recent-updates": "Health - Travel health notice for polio added"
+   },
+   "fra": {
+    "name": "Algérie",
+    "url-slug": "algerie",
+    "friendly-date": "2 décembre 2026 07:04 HNE",
+    "advisory-text": "Faire preuve d’une grande prudence (avec avertissements régionaux)",
+    "recent-updates": "Santé – Ajout de conseils de santé aux voyageurs concernant la polio"
+   }
+  },
+  "PT-20": {
+   "country-id": 900,
+   "country-iso": "PT-20",
+   "country-eng": "Azores",
+   "country-fra": "Açores",
+   "advisory-state": 0,
+   "date-published": {
+    "timestamp": 1796037102,
+    "date": "2026-11-30 06:11:42",
+    "asp": "2026-11-30T06:11:42.0793544-05:00"
+   },
+   "has-advisory-warning": 0,
+   "has-regional-advisory": 0,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Azores",
+    "url-slug": "azores",
+    "friendly-date": "November 30, 2026 06:11 EST",
+    "advisory-text": "Exercise normal security precautions",
+    "recent-updates": "Editorial change"
+   },
+   "fra": {
+    "name": "Açores",
+    "url-slug": "acores",
+    "friendly-date": "30 novembre 2026 06:11 HNE",
+    "advisory-text": "Prendre des mesures de sécurité normales",
+    "recent-updates": "Changement mineur"
+   }
+  },
+  "BH": {
+   "country-id": 22000,
+   "country-iso": "BH",
+   "country-eng": "Bahrain",
+   "country-fra": "Bahreïn",
+   "advisory-state": 2,
+   "date-published": {
+    "timestamp": 1796125937,
+    "date": "2026-12-01 06:52:17",
+    "asp": "2026-12-01T06:52:17.0757527-05:00"
+   },
+   "has-advisory-warning": 1,
+   "has-regional-advisory": 0,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Bahrain",
+    "url-slug": "bahrain",
+    "friendly-date": "December 1, 2026 06:52 EST",
+    "advisory-text": "Avoid non-essential travel",
+    "recent-updates": "Editorial change"
+   },
+   "fra": {
+    "name": "Bahreïn",
+    "url-slug": "bahrein",
+    "friendly-date": "1 décembre 2026 06:52 HNE",
+    "advisory-text": "Éviter tout voyage non-essentiel",
+    "recent-updates": "Changement mineur"
+   }
+  },
+  "IC": {
+   "country-id": 348027,
+   "country-iso": "IC",
+   "country-eng": "Canary Islands",
+   "country-fra": "Îles Canaries",
+   "advisory-state": 0,
+   "date-published": {
+    "timestamp": 1796115489,
+    "date": "2026-12-01 03:58:09",
+    "asp": "2026-12-01T03:58:09.531216-05:00"
+   },
+   "has-advisory-warning": 0,
+   "has-regional-advisory": 0,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Canary Islands",
+    "url-slug": "canary-islands",
+    "friendly-date": "December 1, 2026 03:58 EST",
+    "advisory-text": "Exercise normal security precautions",
+    "recent-updates": "Editorial change"
+   },
+   "fra": {
+    "name": "Îles Canaries",
+    "url-slug": "iles-canaries",
+    "friendly-date": "1 décembre 2026 03:58 HNE",
+    "advisory-text": "Prendre des mesures de sécurité normales",
+    "recent-updates": "Changement mineur"
+   }
+  },
+  "FR": {
+   "country-id": 92000,
+   "country-iso": "FR",
+   "country-eng": "France",
+   "country-fra": "France",
+   "advisory-state": 1,
+   "date-published": {
+    "timestamp": 1796225750,
+    "date": "2026-12-02 10:35:50",
+    "asp": "2026-12-02T10:35:50.0659775-05:00"
+   },
+   "has-advisory-warning": 0,
+   "has-regional-advisory": 0,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "France",
+    "url-slug": "france",
+    "friendly-date": "December 2, 2026 10:35 EST",
+    "advisory-text": "Exercise a high degree of caution",
+    "recent-updates": "Editorial change"
+   },
+   "fra": {
+    "name": "France",
+    "url-slug": "france",
+    "friendly-date": "2 décembre 2026 10:35 HNE",
+    "advisory-text": "Faire preuve d’une grande prudence",
+    "recent-updates": "Changement mineur"
+   }
+  },
+  "IL": {
+   "country-id": 135000,
+   "country-iso": "IL",
+   "country-eng": "Israel and Palestine",
+   "country-fra": "Israël et la Palestine",
+   "advisory-state": 2,
+   "date-published": {
+    "timestamp": 1796156297,
+    "date": "2026-12-01 15:18:17",
+    "asp": "2026-12-01T15:18:17.030000-05:00"
+   },
+   "has-advisory-warning": 1,
+   "has-regional-advisory": 1,
+   "has-content": 1,
+   "recent-updates-type": "Regular text update",
+   "eng": {
+    "name": "Israel and Palestine",
+    "url-slug": "israel-and-palestine",
+    "friendly-date": "December 1, 2026 15:18 EST",
+    "advisory-text": "Avoid non-essential travel (with regional advisories)",
+    "recent-updates": "The Health section was updated - travel health information (Public Health Agency of Canada)"
+   },
+   "fra": {
+    "name": "Israël et la Palestine",
+    "url-slug": "israel-et-palestine",
+    "friendly-date": "1 décembre 2026 15:18 HNE",
+    "advisory-text": "Éviter tout voyage non-essentiel (avec avertissements régionaux)",
+    "recent-updates": "La section Santé a été mise à jour - renseignements de santé aux voyageurs (Agence de la santé publique du Canada)"
+   }
+  },
+  "XK": {
+   "country-id": 154000,
+   "country-iso": "XK",
+   "country-eng": "Kosovo",
+   "country-fra": "Kosovo",
+   "advisory-state": 0,
+   "date-published": {
+    "timestamp": 1796121002,
+    "date": "2026-12-01 05:30:02",
+    "asp": "2026-12-01T05:30:02.7330054-05:00"
+   },
+   "has-advisory-warning": 0,
+   "has-regional-advisory": 1,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Kosovo",
+    "url-slug": "kosovo",
+    "friendly-date": "December 1, 2026 05:30 EST",
+    "advisory-text": "Exercise normal security precautions (with regional advisories)",
+    "recent-updates": "Editorial change"
+   },
+   "fra": {
+    "name": "Kosovo",
+    "url-slug": "kosovo",
+    "friendly-date": "1 décembre 2026 05:30 HNE",
+    "advisory-text": "Prendre des mesures de sécurité normales (avec avertissements régionaux)",
+    "recent-updates": "Changement mineur"
+   }
+  },
+  "MX": {
+   "country-id": 184000,
+   "country-iso": "MX",
+   "country-eng": "Mexico",
+   "country-fra": "Mexique",
+   "advisory-state": 1,
+   "date-published": {
+    "timestamp": 1796230967,
+    "date": "2026-12-02 12:02:47",
+    "asp": "2026-12-02T12:02:47.2292862-05:00"
+   },
+   "has-advisory-warning": 0,
+   "has-regional-advisory": 1,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Mexico",
+    "url-slug": "mexico",
+    "friendly-date": "December 2, 2026 12:02 EST",
+    "advisory-text": "Exercise a high degree of caution (with regional advisories)",
+    "recent-updates": "Editorial change."
+   },
+   "fra": {
+    "name": "Mexique",
+    "url-slug": "mexique",
+    "friendly-date": "2 décembre 2026 12:02 HNE",
+    "advisory-text": "Faire preuve d’une grande prudence (avec avertissements régionaux)",
+    "recent-updates": "Changement mineur."
+   }
+  },
+  "RU": {
+   "country-id": 249000,
+   "country-iso": "RU",
+   "country-eng": "Russia",
+   "country-fra": "Russie",
+   "advisory-state": 3,
+   "date-published": {
+    "timestamp": 1796122677,
+    "date": "2026-12-01 05:57:57",
+    "asp": "2026-12-01T05:57:57.2068737-05:00"
+   },
+   "has-advisory-warning": 1,
+   "has-regional-advisory": 0,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Russia",
+    "url-slug": "russia",
+    "friendly-date": "December 1, 2026 05:57 EST",
+    "advisory-text": "Avoid all travel",
+    "recent-updates": "Editorial change"
+   },
+   "fra": {
+    "name": "Russie",
+    "url-slug": "russie",
+    "friendly-date": "1 décembre 2026 05:57 HNE",
+    "advisory-text": "Éviter tout voyage",
+    "recent-updates": "Changement mineur"
+   }
+  },
+  "TG": {
+   "country-id": 293000,
+   "country-iso": "TG",
+   "country-eng": "Togo",
+   "country-fra": "Togo",
+   "advisory-state": 1,
+   "date-published": {
+    "timestamp": 1796155604,
+    "date": "2026-12-01 15:06:44",
+    "asp": "2026-12-01T15:06:44.0521526-05:00"
+   },
+   "has-advisory-warning": 0,
+   "has-regional-advisory": 1,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Togo",
+    "url-slug": "togo",
+    "friendly-date": "December 1, 2026 15:06 EST",
+    "advisory-text": "Exercise a high degree of caution (with regional advisories)",
+    "recent-updates": "The Health section was updated - travel health information (Public Health Agency of Canada)"
+   },
+   "fra": {
+    "name": "Togo",
+    "url-slug": "togo",
+    "friendly-date": "1 décembre 2026 15:06 HNE",
+    "advisory-text": "Faire preuve d’une grande prudence (avec avertissements régionaux)",
+    "recent-updates": "La section Santé a été mise à jour - renseignements de santé aux voyageurs (Agence de la santé publique du Canada)"
+   }
+  },
+  "UA": {
+   "country-id": 305000,
+   "country-iso": "UA",
+   "country-eng": "Ukraine",
+   "country-fra": "Ukraine",
+   "advisory-state": 3,
+   "date-published": {
+    "timestamp": 1796134782,
+    "date": "2026-12-01 09:19:42",
+    "asp": "2026-12-01T09:19:42.5486441-05:00"
+   },
+   "has-advisory-warning": 1,
+   "has-regional-advisory": 0,
+   "has-content": 1,
+   "recent-updates-type": "Editorial change",
+   "eng": {
+    "name": "Ukraine",
+    "url-slug": "ukraine",
+    "friendly-date": "December 1, 2026 09:19 EST",
+    "advisory-text": "Avoid all travel",
+    "recent-updates": "Editorial change"
+   },
+   "fra": {
+    "name": "Ukraine",
+    "url-slug": "ukraine",
+    "friendly-date": "1 décembre 2026 09:19 HNE",
+    "advisory-text": "Éviter tout voyage",
+    "recent-updates": "Changement mineur"
+   }
+  }
+ }
+}

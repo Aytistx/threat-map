@@ -1,0 +1,171 @@
+"""Точка входа: сбор всех источников → сборка site/data/*.json.
+
+python -m threatmap.run [--out site/data]
+
+Падение одного источника не валит запуск: оно попадает в meta.json,
+а карта строится по остальным.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import sys
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from threatmap.adapters import ca_gac, de_aa, us_state
+from threatmap.core.models import Advisory, ParseResult
+from threatmap.core.view import build_views
+from threatmap.output import METHODOLOGY_VERSION, countries_doc
+
+log = logging.getLogger("threatmap")
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "config" / "countries.json"
+USER_AGENT = "threat-map/0.2 (+https://github.com/Aytistx/threat-map)"
+TIMEOUT_S = 30.0
+RETRIES = 2
+DETAIL_CONCURRENCY = 8
+# Резкое падение числа стран — признак смены формата, а не мира во всём мире
+MIN_COUNTRIES = {"us": 150, "de": 150, "ca": 150}
+
+
+@dataclass
+class SourceRun:
+    ok: bool = False
+    count: int = 0
+    errors: list[str] = field(default_factory=list)
+    failure: str | None = None
+
+
+async def _get_json(client: httpx.AsyncClient, url: str) -> Any:
+    last: Exception | None = None
+    for attempt in range(RETRIES + 1):
+        try:
+            resp = await client.get(url)
+            resp.raise_for_status()
+            return resp.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            last = exc
+            await asyncio.sleep(2**attempt)
+    raise RuntimeError(f"{url}: {last}")
+
+
+async def _collect_us(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    raw = await _get_json(client, us_state.URL)
+    return us_state.parse(
+        raw,
+        fetched_at=now,
+        iso3_to_iso2=cfg["iso3_to_iso2"],
+        overrides=cfg["us_link_overrides"],
+    )
+
+
+async def _collect_de(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    raw = await _get_json(client, de_aa.LIST_URL)
+    ids = raw.get("response", {}).get("contentList", []) if isinstance(raw, dict) else []
+    sem = asyncio.Semaphore(DETAIL_CONCURRENCY)
+
+    async def one(content_id: str) -> tuple[str, Any]:
+        async with sem:
+            try:
+                return content_id, await _get_json(client, de_aa.DETAIL_URL.format(id=content_id))
+            except RuntimeError as exc:
+                # Без деталей страна всё равно получает уровень, теряется только выдержка
+                log.warning("DE detail %s: %s", content_id, exc)
+                return content_id, None
+
+    details = dict(await asyncio.gather(*(one(str(i)) for i in ids)))
+    return de_aa.parse(raw, details=details, fetched_at=now)
+
+
+async def _collect_ca(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    return ca_gac.parse(await _get_json(client, ca_gac.URL), fetched_at=now)
+
+
+Collector = Callable[[httpx.AsyncClient, datetime, dict[str, Any]], Awaitable[ParseResult]]
+COLLECTORS: dict[str, Collector] = {"us": _collect_us, "de": _collect_de, "ca": _collect_ca}
+
+
+async def collect(
+    now: datetime, cfg: dict[str, Any]
+) -> tuple[list[Advisory], dict[str, SourceRun]]:
+    runs = {name: SourceRun() for name in COLLECTORS}
+    advisories: list[Advisory] = []
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    async with httpx.AsyncClient(
+        headers=headers, timeout=TIMEOUT_S, follow_redirects=True
+    ) as client:
+        results = await asyncio.gather(
+            *(fn(client, now, cfg) for fn in COLLECTORS.values()), return_exceptions=True
+        )
+    for name, result in zip(COLLECTORS, results, strict=True):
+        run = runs[name]
+        if isinstance(result, BaseException):
+            run.failure = f"{type(result).__name__}: {result}"
+            continue
+        run.errors = list(result.errors)
+        run.count = len(result.advisories)
+        if run.count < MIN_COUNTRIES.get(name, 0):
+            run.failure = f"слишком мало стран: {run.count}"
+            continue
+        run.ok = True
+        advisories.extend(result.advisories)
+    return advisories, runs
+
+
+def _write_json(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(path)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, default=ROOT / "site" / "data")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    now = datetime.now(UTC)
+    cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    advisories, runs = asyncio.run(collect(now, cfg))
+    for name, run in runs.items():
+        log.info(
+            "%s ok=%s count=%d errors=%d %s",
+            name,
+            run.ok,
+            run.count,
+            len(run.errors),
+            run.failure or "",
+        )
+        for err in run.errors[:20]:
+            log.info("  %s", err)
+
+    if not any(r.ok for r in runs.values()):
+        log.error("все источники упали — старые данные не перезаписываем")
+        return 1
+    views = build_views(advisories)
+    _write_json(args.out / "countries.json", countries_doc(views, built_at=now))
+    meta = {
+        "built_at": now.isoformat(),
+        "methodology": METHODOLOGY_VERSION,
+        "sources": {
+            name: {"ok": r.ok, "count": r.count, "errors": len(r.errors), "failure": r.failure}
+            for name, r in runs.items()
+        },
+    }
+    _write_json(args.out / "meta.json", meta)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

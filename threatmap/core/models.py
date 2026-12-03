@@ -83,12 +83,24 @@ class Advisory:
     url: str
     published_at: datetime | None
     fetched_at: datetime
+    # Короткая выдержка «почему» для карточки: публикуем её, а не весь текст
+    excerpt: str = ""
+    # Коды причин (эвристика по ключевым словам), перевод — во фронте
+    reason_tags: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not _ISO_ALPHA2_RE.match(self.country):
             raise ValueError(f"country должен быть ISO alpha-2: {self.country!r}")
         _check_aware(self.published_at, "published_at")
         _check_aware(self.fetched_at, "fetched_at")
+
+
+@dataclass(frozen=True, slots=True)
+class ParseResult:
+    """Итог разбора ответа источника: распознанное и то, что пропущено с причиной."""
+
+    advisories: tuple[Advisory, ...]
+    errors: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

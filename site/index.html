@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Threat Map</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-title">
+      <h1 data-i18n="title">Threat Map</h1>
+      <p data-i18n="subtitle"></p>
+    </div>
+    <div class="bar-controls">
+      <div class="seg" role="group" id="mode">
+        <button type="button" data-mode="consensus" data-i18n="mode_consensus" class="on"></button>
+        <button type="button" data-mode="max" data-i18n="mode_max"></button>
+      </div>
+      <div class="seg" role="group" id="lang" aria-label="Language">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="uk">UK</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="map" aria-label="map"></main>
+
+  <div class="legend" id="legend"></div>
+
+  <section class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-grip"></div>
+    <button type="button" class="sheet-close" id="sheet-close" aria-label="close">×</button>
+    <div class="sheet-body" id="sheet-body"></div>
+  </section>
+
+  <footer class="foot">
+    <span id="foot-build"></span>
+    <span id="foot-stale"></span>
+    <span class="foot-disclaimer" data-i18n="disclaimer"></span>
+  </footer>
+
+  <!-- Узоры штриховки для стран с региональными предупреждениями -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs id="hatch-defs"></defs>
+  </svg>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
