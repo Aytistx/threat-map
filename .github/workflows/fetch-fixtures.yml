@@ -1,9 +1,18 @@
-# Ручной запуск: снимает реальные ответы источников с IP GitHub (как в проде)
-# и отдаёт их артефактом — из него собираем tests/fixtures/.
+# Снимает реальные ответы источников с IP GitHub (как в проде) и кладёт их
+# в отдельную ветку fixtures — из неё собираем tests/fixtures/.
+# Запуск: вручную или при изменении этого файла.
 name: fetch-fixtures
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/fetch-fixtures.yml"]
+
+permissions:
+  contents: write
+
+concurrency: fetch-fixtures
 
 jobs:
   fetch:
@@ -11,19 +20,30 @@ jobs:
     env:
       UA: "threat-map-fixtures/0.1 (+https://github.com/${{ github.repository }})"
     steps:
+      - uses: actions/checkout@v4
       - name: Download
         run: |
           set -u
           mkdir -p fx/us fx/uk fx/de fx/ca
+          : > fx/errors.txt
           get() { curl -sS -f -A "$UA" --max-time 60 -o "$1" "$2" || echo "FAIL $2" >> fx/errors.txt; }
           get fx/us/travel_advisories.json https://cadataapi.state.gov/api/TravelAdvisories
           get fx/uk/index.json https://www.gov.uk/api/content/foreign-travel-advice
-          for slug in ukraine israel mexico togo france; do
+          for slug in ukraine israel mexico togo france russia; do
             get "fx/uk/$slug.json" "https://www.gov.uk/api/content/foreign-travel-advice/$slug"
           done
           get fx/de/travelwarning.json https://www.auswaertiges-amt.de/opendata/travelwarning
           get fx/ca/index-updated.json https://data.international.gc.ca/travel-voyage/index-updated.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fixtures
-          path: fx/
+          ls -la fx/*/ && cat fx/errors.txt
+      - name: Push to fixtures branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv fx /tmp/fx
+          git checkout --orphan fixtures
+          git rm -rfq --cached .
+          git clean -fdxq
+          mv /tmp/fx fx
+          git add fx
+          git commit -qm "fixtures $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f origin fixtures
