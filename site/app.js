@@ -200,9 +200,11 @@
               + '<button type="button" class="link-btn" data-toggle="' + i + '">' + esc(t("show_original")) + "</button></div>"
             : '<blockquote class="src-excerpt" lang="' + origLang + '">' + esc(s.excerpt) + "</blockquote>")
           + "</div>";
-      } else {
+      } else if (s.state !== "no_risks") {
         html += '<div class="note">' + esc(t("no_excerpt")) + "</div>";
       }
+      // Уровень 0 без оговорок: данные есть, просто рисков не выделено — иначе блок выглядит пустым
+      if (s.state === "no_risks") html += '<div class="note src-calm">' + esc(t("src_no_risks")) + "</div>";
       if (s.tags && s.tags.length) {
         html += '<div class="tags src-tags">' + s.tags.map(function (tag) {
           return '<span class="tag">' + esc(t("tag_" + tag)) + "</span>";
@@ -211,6 +213,11 @@
       html += '<div class="src-meta"><span>' + esc(t("updated")) + ": " + esc(formatDate(s.updated)) + "</span>"
         + '<button type="button" class="src-link" data-url-idx="' + i + '">' + esc(t("open_source")) + " ↗</button></div></div>";
     });
+    (c.missing || []).forEach(function (m) {
+      html += '<div class="src src-missing"><div class="src-name">' + esc(t("src_" + m.src)) + "</div>"
+        + '<div class="note">' + esc(t(m.state === "stale" ? "src_stale" : "src_not_covered")) + "</div></div>";
+    });
+    if (c.consensus === 0) html += '<p class="note">' + esc(t("green_note")) + "</p>";
     body.innerHTML = html;
     bindChangeLinks(body);
     Array.prototype.forEach.call(body.querySelectorAll("[data-toggle]"), function (btn) {

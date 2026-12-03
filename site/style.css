@@ -121,6 +121,10 @@ h3 { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
 .src-raw { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
 .src-excerpt { font-size: 14px; margin: 10px 0 0; padding: 10px 12px; background: var(--bg2); border-radius: 10px; }
 .src-tags { margin-top: 8px; }
+/* Источник без оценки по стране или недоступный — свёрнутая строка, не полноценный блок */
+.src-missing { padding: 8px 0 8px 16px; opacity: 0.75; }
+.src-missing .note { margin: 2px 0 0; }
+.src-calm { margin-top: 8px; }
 .excerpt-note { display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .link-btn { border: 0; background: none; padding: 2px 0; color: var(--btn); font-size: 12px; cursor: pointer;
   text-decoration: underline; text-underline-offset: 2px; }

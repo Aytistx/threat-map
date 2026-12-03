@@ -246,6 +246,7 @@ def main(argv: list[str] | None = None) -> int:
             translations=translations,
             recent=recent_by_country(signals, now=now),
             airspace=[a for a in advisories if a.source == "easa"],
+            source_ok={name: r.ok for name, r in runs.items()},
         ),
     )
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now))

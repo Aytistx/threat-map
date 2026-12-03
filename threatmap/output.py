@@ -6,9 +6,10 @@ from collections.abc import Iterable, Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
+from threatmap.core.card import source_card_state
 from threatmap.core.models import Advisory, Signal
 from threatmap.core.reasons import REASON_TAGS
-from threatmap.core.view import CountryView
+from threatmap.core.view import SCORED_SOURCES, CountryView
 
 METHODOLOGY_VERSION = "v1-heuristic"
 FEED_LIMIT = 100
@@ -28,6 +29,7 @@ def advisory_to_dict(adv: Advisory, translations: Translations | None = None) ->
     tr = (translations or {}).get((adv.source, adv.country))
     return {
         "src": adv.source,
+        "state": str(source_card_state(adv.reading, source_ok=True)),
         "level": adv.reading.level,
         "partial_level": adv.reading.partial_level,
         "has_partial": adv.reading.has_partial,
@@ -73,7 +75,24 @@ def recent_by_country(signals: list[Signal], *, now: datetime) -> dict[str, list
     return out
 
 
-def view_to_dict(view: CountryView, translations: Translations | None = None) -> dict[str, Any]:
+def missing_sources(
+    view: CountryView, source_ok: Mapping[str, bool] | None = None
+) -> list[dict[str, str]]:
+    """Источники балла, которых нет в карточке, и почему: не покрывают страну или недоступны."""
+    present = {a.source for a in view.advisories}
+    ok = source_ok or {}
+    return [
+        {"src": src, "state": str(source_card_state(None, source_ok=ok.get(src, True)))}
+        for src in SCORED_SOURCES
+        if src not in present
+    ]
+
+
+def view_to_dict(
+    view: CountryView,
+    translations: Translations | None = None,
+    source_ok: Mapping[str, bool] | None = None,
+) -> dict[str, Any]:
     tags = {t for a in view.advisories for t in a.reason_tags}
     return {
         "consensus": view.score.consensus_level,
@@ -83,6 +102,7 @@ def view_to_dict(view: CountryView, translations: Translations | None = None) ->
         "partial": view.has_partial,
         "tags": [t for t in REASON_TAGS if t in tags],
         "sources": [advisory_to_dict(a, translations) for a in view.advisories],
+        "missing": missing_sources(view, source_ok),
     }
 
 
@@ -93,8 +113,9 @@ def countries_doc(
     translations: Translations | None = None,
     recent: Mapping[str, list[dict[str, Any]]] | None = None,
     airspace: Iterable[Advisory] = (),
+    source_ok: Mapping[str, bool] | None = None,
 ) -> dict[str, Any]:
-    countries = {code: view_to_dict(v, translations) for code, v in views.items()}
+    countries = {code: view_to_dict(v, translations, source_ok) for code, v in views.items()}
     # EASA — отдельный слой: в балл не входит, показывается блоком «воздушное пространство»
     for adv in airspace:
         if adv.country in countries:
