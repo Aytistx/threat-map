@@ -1,0 +1,33 @@
+[project]
+name = "threatmap"
+version = "0.1.0"
+description = "Сводная карта официальных travel advisories по странам"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["threatmap*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# Кириллица в комментариях — норма проекта, а не опечатка
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["threatmap/core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,29 @@
+# Ручной запуск: снимает реальные ответы источников с IP GitHub (как в проде)
+# и отдаёт их артефактом — из него собираем tests/fixtures/.
+name: fetch-fixtures
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    env:
+      UA: "threat-map-fixtures/0.1 (+https://github.com/${{ github.repository }})"
+    steps:
+      - name: Download
+        run: |
+          set -u
+          mkdir -p fx/us fx/uk fx/de fx/ca
+          get() { curl -sS -f -A "$UA" --max-time 60 -o "$1" "$2" || echo "FAIL $2" >> fx/errors.txt; }
+          get fx/us/travel_advisories.json https://cadataapi.state.gov/api/TravelAdvisories
+          get fx/uk/index.json https://www.gov.uk/api/content/foreign-travel-advice
+          for slug in ukraine israel mexico togo france; do
+            get "fx/uk/$slug.json" "https://www.gov.uk/api/content/foreign-travel-advice/$slug"
+          done
+          get fx/de/travelwarning.json https://www.auswaertiges-amt.de/opendata/travelwarning
+          get fx/ca/index-updated.json https://data.international.gc.ca/travel-voyage/index-updated.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixtures
+          path: fx/
