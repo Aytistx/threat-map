@@ -914,5 +914,34 @@
   "zimbabwe": [
    "ZW"
   ]
+ },
+ "easa_name_to_iso2": {
+  "Afghanistan": "AF",
+  "Bahrain": "BH",
+  "Democratic People's Republic of Korea": "KP",
+  "Egypt": "EG",
+  "Ethiopia": "ET",
+  "Iran": "IR",
+  "Iraq": "IQ",
+  "Israel": "IL",
+  "Jordan": "JO",
+  "Kenya": "KE",
+  "Kuwait": "KW",
+  "Lebanon": "LB",
+  "Libya": "LY",
+  "Mali": "ML",
+  "Oman": "OM",
+  "Pakistan": "PK",
+  "Qatar": "QA",
+  "Russia": "RU",
+  "Saudi Arabia": "SA",
+  "Somalia": "SO",
+  "South Sudan": "SS",
+  "Sudan": "SD",
+  "Syria": "SY",
+  "Ukraine": "UA",
+  "United Arab Emirates": "AE",
+  "Venezuela": "VE",
+  "Yemen": "YE"
  }
 }

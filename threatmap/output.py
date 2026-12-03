@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -92,8 +92,17 @@ def countries_doc(
     built_at: datetime,
     translations: Translations | None = None,
     recent: Mapping[str, list[dict[str, Any]]] | None = None,
+    airspace: Iterable[Advisory] = (),
 ) -> dict[str, Any]:
     countries = {code: view_to_dict(v, translations) for code, v in views.items()}
+    # EASA — отдельный слой: в балл не входит, показывается блоком «воздушное пространство»
+    for adv in airspace:
+        if adv.country in countries:
+            countries[adv.country]["airspace"] = {
+                "title": adv.raw_level,
+                "url": adv.url,
+                "issued": _iso(adv.published_at),
+            }
     for code, items in (recent or {}).items():
         if code in countries:
             countries[code]["changes"] = items

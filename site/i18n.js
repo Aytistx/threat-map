@@ -64,7 +64,11 @@ window.I18N = {
     "chg_leave_now": "{src}: citizens urged to leave now",
     "chg_wording_changed": "{src} changed the wording of its advice",
     "chg_airspace": "Airspace warning issued",
-    "signal_note": "Detected automatically from the official text — check the source."
+    "signal_note": "Detected automatically from the official text — check the source.",
+    "airspace_title": "Airspace",
+    "airspace_text": "EASA warns European airlines about flying over this country (conflict zone bulletin).",
+    "open_bulletin": "Open the EASA bulletin",
+    "src_easa": "EASA (EU aviation safety)"
   },
   "ru": {
     "title": "Карта угроз",
@@ -130,7 +134,11 @@ window.I18N = {
     "chg_leave_now": "{src}: гражданам советуют уехать немедленно",
     "chg_wording_changed": "{src} изменил текст предупреждения",
     "chg_airspace": "Предупреждение по воздушному пространству",
-    "signal_note": "Найдено автоматически в официальном тексте — проверьте по источнику."
+    "signal_note": "Найдено автоматически в официальном тексте — проверьте по источнику.",
+    "airspace_title": "Воздушное пространство",
+    "airspace_text": "EASA предупреждает европейские авиакомпании о рисках полётов над этой страной (бюллетень по зоне конфликта).",
+    "open_bulletin": "Открыть бюллетень EASA",
+    "src_easa": "EASA (авиабезопасность ЕС)"
   },
   "uk": {
     "title": "Мапа загроз",
@@ -196,6 +204,10 @@ window.I18N = {
     "chg_leave_now": "{src}: громадянам радять негайно виїхати",
     "chg_wording_changed": "{src} змінило текст попередження",
     "chg_airspace": "Попередження щодо повітряного простору",
-    "signal_note": "Знайдено автоматично в офіційному тексті — перевірте за джерелом."
+    "signal_note": "Знайдено автоматично в офіційному тексті — перевірте за джерелом.",
+    "airspace_title": "Повітряний простір",
+    "airspace_text": "EASA попереджає європейські авіакомпанії про ризики польотів над цією країною (бюлетень щодо зони конфлікту).",
+    "open_bulletin": "Відкрити бюлетень EASA",
+    "src_easa": "EASA (авіабезпека ЄС)"
   }
 };

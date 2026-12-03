@@ -22,7 +22,7 @@ from typing import Any
 import httpx
 
 from threatmap import storage
-from threatmap.adapters import ca_gac, de_aa, uk_fcdo, us_state
+from threatmap.adapters import ca_gac, de_aa, easa, uk_fcdo, us_state
 from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
@@ -44,7 +44,7 @@ TIMEOUT_S = 30.0
 RETRIES = 2
 DETAIL_CONCURRENCY = 8
 # Резкое падение числа стран — признак смены формата, а не мира во всём мире
-MIN_COUNTRIES = {"us": 150, "uk": 150, "de": 150, "ca": 150}
+MIN_COUNTRIES = {"us": 150, "uk": 150, "de": 150, "ca": 150, "easa": 3}
 # GOV.UK ограничивает частоту запросов — не больше нескольких параллельно
 UK_CONCURRENCY = 4
 
@@ -122,12 +122,20 @@ async def _collect_ca(client: httpx.AsyncClient, now: datetime, cfg: dict[str, A
     return ca_gac.parse(await _get_json(client, ca_gac.URL), fetched_at=now)
 
 
+async def _collect_easa(
+    client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]
+) -> ParseResult:
+    raw = await _get_json(client, easa.URL)
+    return easa.parse(raw, name_to_iso2=cfg["easa_name_to_iso2"], fetched_at=now)
+
+
 Collector = Callable[[httpx.AsyncClient, datetime, dict[str, Any]], Awaitable[ParseResult]]
 COLLECTORS: dict[str, Collector] = {
     "us": _collect_us,
     "uk": _collect_uk,
     "de": _collect_de,
     "ca": _collect_ca,
+    "easa": _collect_easa,
 }
 
 
@@ -241,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
             built_at=now,
             translations=translations,
             recent=recent_by_country(signals, now=now),
+            airspace=[a for a in advisories if a.source == "easa"],
         ),
     )
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now))

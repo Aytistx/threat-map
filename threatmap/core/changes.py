@@ -136,8 +136,16 @@ def detect(
     if not prev.advisories:
         return []
     signals: list[Signal] = []
+    prev_has_easa = any(k.startswith("easa:") for k in prev.advisories)
     for adv in advisories:
         old = prev.advisories.get(key(adv))
+        if adv.source == "easa":
+            # Новый активный бюллетень по стране — событие; первый запуск EASA — нет
+            if old is None and prev_has_easa:
+                signals.append(
+                    _signal(SignalKind.AIRSPACE, adv, Strength.MEDIUM, adv.raw_level, at)
+                )
+            continue
         if old is None:
             # Новая страна у источника — это не событие в мире, а расширение данных
             continue

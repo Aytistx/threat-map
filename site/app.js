@@ -161,6 +161,13 @@
         + '</div><p class="note">' + esc(t("reasons_note")) + "</p>";
     }
 
+    if (c.airspace) {
+      html += "<h3>✈ " + esc(t("airspace_title")) + "</h3>"
+        + '<p class="partial">' + esc(t("airspace_text")) + "</p>"
+        + '<div class="chg-meta"><span>' + esc(c.airspace.title) + ", " + esc(formatDate(c.airspace.issued)) + "</span>"
+        + '<button type="button" class="link-btn" data-open="' + esc(c.airspace.url) + '">' + esc(t("open_bulletin")) + " ↗</button></div>";
+    }
+
     if (c.changes && c.changes.length) {
       html += "<h3>" + esc(t("recent_changes")) + "</h3>"
         + c.changes.map(function (ch) { return changeItem(ch, false); }).join("");
