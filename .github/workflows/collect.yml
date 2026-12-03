@@ -16,12 +16,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: collect
+  # v2: прогон, зависший на старой группе, больше не держит очередь
+  group: collect-v2
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -26,7 +26,7 @@ jobs:
           set -u
           mkdir -p fx/us fx/uk fx/de fx/ca
           : > fx/errors.txt
-          get() { curl -sS -f -A "$UA" --max-time 60 -o "$1" "$2" || echo "FAIL $2" >> fx/errors.txt; }
+          get() { curl -sS -f -L -A "$UA" --max-time 60 -o "$1" "$2" || echo "FAIL $2" >> fx/errors.txt; }
           get fx/us/travel_advisories.json https://cadataapi.state.gov/api/TravelAdvisories
           get fx/uk/index.json https://www.gov.uk/api/content/foreign-travel-advice
           for slug in ukraine israel mexico togo france russia; do
