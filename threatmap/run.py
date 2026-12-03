@@ -193,6 +193,7 @@ def _write_json(path: Path, data: object) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "site" / "data")
+    parser.add_argument("--state", type=Path, default=None, help="папка истории (ветка data)")
     parser.add_argument(
         "--no-translate", action="store_true", help="собрать без машинного перевода"
     )

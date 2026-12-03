@@ -1,0 +1,48 @@
+"""Сквозной прогон точки входа на фикстурах: аргументы CLI, история, запись JSON."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+import threatmap.run as run
+from threatmap.adapters import ca_gac, us_state
+from threatmap.core.models import Advisory
+
+from .conftest import load
+
+
+def _fake_collect(levels_shift: int = 0) -> Any:
+    async def collect(now: datetime, cfg: dict[str, Any]) -> tuple[list[Advisory], dict[str, Any]]:
+        items = list(
+            us_state.parse(
+                load("us/advisories.json"),
+                fetched_at=now,
+                iso3_to_iso2=cfg["iso3_to_iso2"],
+                overrides=cfg["us_link_overrides"],
+            ).advisories
+        )
+        items += ca_gac.parse(load("ca/index-updated.json"), fetched_at=now).advisories
+        runs = {"us": run.SourceRun(ok=True), "ca": run.SourceRun(ok=True), "uk": run.SourceRun()}
+        runs["uk"].failure = "недоступен"
+        return items, runs
+
+    return collect
+
+
+def test_main_end_to_end_twice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run, "collect", _fake_collect())
+    out, state = tmp_path / "out", tmp_path / "state"
+    args = ["--out", str(out), "--state", str(state), "--no-translate"]
+    assert run.main(args) == 0
+    assert run.main(args) == 0
+    countries = json.loads((out / "countries.json").read_text(encoding="utf-8"))["countries"]
+    assert countries["UA"]["consensus"] == 3
+    meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    assert meta["sources"]["uk"]["ok"] is False
+    assert json.loads((out / "changes.json").read_text(encoding="utf-8"))["changes"] == []
+    assert (state / "state.json").exists()
