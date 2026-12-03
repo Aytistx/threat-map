@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from threatmap.core.models import LevelReading
 from threatmap.output import advisory_to_dict
-from threatmap.translate import cache_key, route, translate_excerpts, translate_one
+from threatmap.translate import cache_key, route, translate_excerpts, translate_many
 
 from .test_merge_view import adv
 
+CALLS: list[tuple[int, str, str]] = []
 
-def fake(text: str, src: str, dst: str) -> str:
-    return f"[{src}>{dst}]{text}"
+
+def fake(texts: Sequence[str], src: str, dst: str) -> list[str]:
+    CALLS.append((len(texts), src, dst))
+    return [f"[{src}>{dst}]{t}" for t in texts]
 
 
 def test_route() -> None:
@@ -17,14 +22,18 @@ def test_route() -> None:
     assert route("de", "uk") == [("de", "en"), ("en", "uk")]
 
 
-def test_translate_one_uses_and_fills_cache() -> None:
+def test_translate_many_batches_pivots_and_caches() -> None:
+    CALLS.clear()
     cache: dict[str, str] = {}
-    assert translate_one("Hallo", "de", "ru", fake, cache) == "[en>ru][de>en]Hallo"
-    assert len(cache) == 2
-    # Второй вызов не трогает переводчик
-    calls: list[str] = []
-    translate_one("Hallo", "de", "ru", lambda t, a, b: calls.append(t) or t, cache)
-    assert calls == []
+    reqs = [("Hallo", "de", "ru"), ("Hallo", "de", "uk"), ("Hi", "en", "ru")]
+    done = translate_many(reqs, fake, cache)
+    assert done[("Hallo", "de", "ru")] == "[en>ru][de>en]Hallo"
+    assert done[("Hi", "en", "ru")] == "[en>ru]Hi"
+    # de→en один раз на оба целевых языка; en→ru одной пачкой для двух текстов
+    assert (1, "de", "en") in CALLS and (2, "en", "ru") in CALLS
+    CALLS.clear()
+    translate_many(reqs, fake, cache)
+    assert CALLS == []  # всё из кэша
     assert cache_key("x", "en", "ru") != cache_key("x", "en", "uk")
 
 

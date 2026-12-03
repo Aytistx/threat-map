@@ -29,16 +29,18 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: pip install ".[translate]"
-      # Модели Argos (~300 МБ) и кэш переводов: каждый текст переводится один раз
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install ".[translate]"
+      # Модели Opus-MT (~1 ГБ) и кэш переводов: каждый текст переводится один раз
       - uses: actions/cache@v4
         with:
           path: |
-            ~/.local/share/argos-translate
-            ~/.local/cache/argos-translate
+            ~/.cache/huggingface
             .cache
-          key: translations-${{ github.run_id }}
-          restore-keys: translations-
+          key: opus-${{ github.run_id }}
+          restore-keys: opus-
       - name: Checkout history (branch data)
         env:
           REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}

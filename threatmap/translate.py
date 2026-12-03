@@ -1,11 +1,15 @@
-"""Машинный перевод выдержек на языки интерфейса (Argos Translate, офлайн, без ключей).
+"""Машинный перевод выдержек на языки интерфейса (Opus-MT, Helsinki-NLP, офлайн, без ключей).
+
+en→ru/uk — opus-mt-tc-big-en-zle (одна модель, язык задаётся меткой >>rus<< / >>ukr<<),
+de→en — opus-mt-de-en; немецкий на ru/uk идёт через английский.
 
 Это перевод для удобства: в интерфейсе он подписан как машинный, оригинал
-доступен рядом и по ссылке на сайт МИДа. Если Argos не установлен или упал —
-карта строится без переводов, это не ошибка сборки.
+доступен рядом и по ссылке на сайт МИДа. Если модели недоступны — карта
+строится без переводов, это не ошибка сборки.
 
-Переводы кэшируются по sha256 (язык, текст): каждый текст переводится один раз,
-кэш между запусками хранит actions/cache.
+Переводы кэшируются по sha256 (движок, пара, текст): каждый текст переводится
+один раз, кэш между запусками хранит actions/cache. Смена движка = новый ключ,
+старые переводы не подмешиваются.
 """
 
 from __future__ import annotations
@@ -13,24 +17,28 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from collections.abc import Callable, Iterable, Mapping
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from threatmap.core.models import Advisory
 
 log = logging.getLogger("threatmap.translate")
 
+ENGINE = "opus-mt-v1"
 UI_LANGS = ("en", "ru", "uk")
 # Язык выдержки по источнику: немецкий МИД пишет по-немецки, остальные по-английски
 SOURCE_LANG = {"us": "en", "uk": "en", "ca": "en", "de": "de", "easa": "en", "il_nsc": "en"}
-# Прямые пары Argos; остальное — через английский
 DIRECT_PAIRS = {("en", "ru"), ("en", "uk"), ("de", "en")}
+BATCH = 16
 
-TranslateFn = Callable[[str, str, str], str]  # (text, from, to) -> перевод
+# (тексты, from, to) -> переводы в том же порядке
+BatchFn = Callable[[Sequence[str], str, str], list[str]]
 
 
 def cache_key(text: str, src: str, dst: str) -> str:
-    return hashlib.sha256(f"{src}>{dst}\n{text}".encode()).hexdigest()
+    return hashlib.sha256(f"{ENGINE}|{src}>{dst}\n{text}".encode()).hexdigest()
 
 
 def route(src: str, dst: str) -> list[tuple[str, str]]:
@@ -42,29 +50,55 @@ def route(src: str, dst: str) -> list[tuple[str, str]]:
     return [(src, "en"), ("en", dst)]
 
 
-def translate_one(text: str, src: str, dst: str, fn: TranslateFn, cache: dict[str, str]) -> str:
-    current = text
-    for a, b in route(src, dst):
-        key = cache_key(current, a, b)
-        if key not in cache:
-            cache[key] = fn(current, a, b)
-        current = cache[key]
+def translate_many(
+    requests: Iterable[tuple[str, str, str]], fn: BatchFn, cache: dict[str, str]
+) -> dict[tuple[str, str, str], str]:
+    """Переводит (текст, from, to) пачками по парам; промежуточный английский тоже кэшируется."""
+    reqs = list(dict.fromkeys(requests))
+    current = {r: r[0] for r in reqs}
+    # Выравниваем маршруты по последнему шагу: прямые en→ru и «немецкий через
+    # английский» уходят в модель одной пачкой
+    routes: dict[tuple[str, str, str], list[tuple[str, str] | None]] = {}
+    for r in reqs:
+        steps: list[tuple[str, str] | None] = list(route(r[1], r[2]))
+        padding: list[tuple[str, str] | None] = [None] * (2 - len(steps))
+        routes[r] = padding + steps
+    for hop in range(2):
+        by_pair: dict[tuple[str, str], list[str]] = defaultdict(list)
+        for r in reqs:
+            step = routes[r][hop]
+            if step is not None and cache_key(current[r], *step) not in cache:
+                by_pair[step].append(current[r])
+        for (a, b), texts in by_pair.items():
+            unique = list(dict.fromkeys(texts))
+            for i in range(0, len(unique), BATCH):
+                chunk = unique[i : i + BATCH]
+                for text, out in zip(chunk, fn(chunk, a, b), strict=True):
+                    cache[cache_key(text, a, b)] = out
+        for r in reqs:
+            step = routes[r][hop]
+            if step is not None:
+                current[r] = cache[cache_key(current[r], *step)]
     return current
 
 
 def translate_excerpts(
-    advisories: Iterable[Advisory], fn: TranslateFn, cache: dict[str, str]
+    advisories: Iterable[Advisory], fn: BatchFn, cache: dict[str, str]
 ) -> dict[tuple[str, str], dict[str, str]]:
     """{(source, country): {lang: перевод}} — только языки, отличные от языка оригинала."""
+    items = [a for a in advisories if a.excerpt]
+    requests = [
+        (a.excerpt, SOURCE_LANG.get(a.source, "en"), lang)
+        for a in items
+        for lang in UI_LANGS
+        if lang != SOURCE_LANG.get(a.source, "en")
+    ]
+    done = translate_many(requests, fn, cache)
     out: dict[tuple[str, str], dict[str, str]] = {}
-    for adv in advisories:
-        if not adv.excerpt:
-            continue
-        src = SOURCE_LANG.get(adv.source, "en")
-        out[(adv.source, adv.country)] = {
-            lang: translate_one(adv.excerpt, src, lang, fn, cache)
-            for lang in UI_LANGS
-            if lang != src
+    for a in items:
+        src = SOURCE_LANG.get(a.source, "en")
+        out[(a.source, a.country)] = {
+            lang: done[(a.excerpt, src, lang)] for lang in UI_LANGS if lang != src
         }
     return out
 
@@ -82,28 +116,42 @@ def save_cache(path: Path, cache: Mapping[str, str]) -> None:
     path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
 
 
-def argos_translator() -> TranslateFn | None:
-    """Готовит Argos: ставит недостающие пары. None — если Argos недоступен."""
+_MODELS = {
+    ("en", "ru"): ("Helsinki-NLP/opus-mt-tc-big-en-zle", ">>rus<< "),
+    ("en", "uk"): ("Helsinki-NLP/opus-mt-tc-big-en-zle", ">>ukr<< "),
+    ("de", "en"): ("Helsinki-NLP/opus-mt-de-en", ""),
+}
+
+
+def opus_translator() -> BatchFn | None:
+    """Ленивая загрузка моделей Opus-MT. None — если transformers/torch недоступны."""
     try:
-        import argostranslate.package as pkg  # type: ignore[import-not-found,import-untyped,unused-ignore]
-        import argostranslate.translate as tr  # type: ignore[import-not-found,import-untyped,unused-ignore]
+        import torch  # type: ignore[import-not-found,import-untyped,unused-ignore]
+        from transformers import (  # type: ignore[import-not-found,import-untyped,unused-ignore]
+            MarianMTModel,
+            MarianTokenizer,
+        )
     except ImportError:
-        log.warning("argostranslate не установлен — без переводов")
-        return None
-    try:
-        installed = {(p.from_code, p.to_code) for p in pkg.get_installed_packages()}
-        missing = DIRECT_PAIRS - installed
-        if missing:
-            pkg.update_package_index()
-            for p in pkg.get_available_packages():
-                if (p.from_code, p.to_code) in missing:
-                    log.info("ставим модель Argos %s→%s", p.from_code, p.to_code)
-                    pkg.install_from_path(p.download())
-    except Exception as exc:  # сеть/индекс Argos — не повод ронять сборку карты
-        log.warning("модели Argos не установлены: %s", exc)
+        log.warning("transformers/torch не установлены — без переводов")
         return None
 
-    def fn(text: str, src: str, dst: str) -> str:
-        return str(tr.translate(text, src, dst))
+    loaded: dict[str, tuple[Any, Any]] = {}
+
+    def get(name: str) -> tuple[Any, Any]:
+        if name not in loaded:
+            log.info("загружаем модель %s", name)
+            loaded[name] = (
+                MarianTokenizer.from_pretrained(name),
+                MarianMTModel.from_pretrained(name),
+            )
+        return loaded[name]
+
+    def fn(texts: Sequence[str], src: str, dst: str) -> list[str]:
+        name, prefix = _MODELS[(src, dst)]
+        tok, model = get(name)
+        batch = tok([prefix + t for t in texts], return_tensors="pt", padding=True, truncation=True)
+        with torch.no_grad():
+            out = model.generate(**batch, max_new_tokens=512, num_beams=4)
+        return [str(s) for s in tok.batch_decode(out, skip_special_tokens=True)]
 
     return fn

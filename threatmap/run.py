@@ -27,12 +27,7 @@ from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
 from threatmap.output import METHODOLOGY_VERSION, countries_doc, feed_doc, recent_by_country
-from threatmap.translate import (
-    argos_translator,
-    load_cache,
-    save_cache,
-    translate_excerpts,
-)
+from threatmap.translate import load_cache, opus_translator, save_cache, translate_excerpts
 
 log = logging.getLogger("threatmap")
 
@@ -167,7 +162,7 @@ async def collect(
 
 
 def _translate(advisories: list[Advisory]) -> dict[tuple[str, str], dict[str, str]]:
-    fn = argos_translator()
+    fn = opus_translator()
     if fn is None:
         return {}
     cache = load_cache(TRANSLATION_CACHE)
