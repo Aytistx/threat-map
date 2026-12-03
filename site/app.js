@@ -3,7 +3,7 @@
   "use strict";
 
   var LANGS = ["en", "ru", "uk"];
-  var COLORS = { 0: "#2f9e5f", 1: "#e0b52c", 2: "#e5772b", 3: "#cf3434", none: "#a3a8b0" };
+  var COLORS = { 0: "#6e9f7b", 1: "#d4a73c", 2: "#d7713a", 3: "#b23a3a", none: "#a0a8b2" };
   var SOURCE_ORDER = ["us", "uk", "de", "ca"];
   var tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined
     ? window.Telegram.WebApp : null;
@@ -55,12 +55,6 @@
     });
   }
 
-  function levelBadge(level) {
-    var cls = level === null || level === undefined ? "bn" : "b" + level;
-    var label = level === null || level === undefined ? t("level_none") : t("level_" + level);
-    return '<span class="badge ' + cls + '">' + esc(label) + "</span>";
-  }
-
   // ---- штриховка: узор на каждый уровень, цвет фона = цвет уровня ----
   function buildHatches() {
     var defs = document.getElementById("hatch-defs");
@@ -84,9 +78,12 @@
     var key = level === null || level === undefined ? "none" : String(level);
     var fill = c && c.partial ? "url(#hatch-" + key + ")" : COLORS[key];
     var selected = state.selected === feature.properties.iso;
+    var dimmed = state.selected && !selected;
+    var edge = getComputedStyle(document.documentElement).getPropertyValue("--land-edge").trim() || "#fff";
     return {
-      fillColor: fill, fillOpacity: c ? 0.9 : 0.35,
-      color: selected ? "#111" : "#ffffff", weight: selected ? 2 : 0.6, opacity: 1
+      fillColor: fill, fillOpacity: dimmed ? 0.45 : (c ? 0.95 : 0.5),
+      color: selected ? (document.documentElement.dataset.theme === "dark" ? "#ffffff" : "#17222d") : edge,
+      weight: selected ? 2.2 : 0.7, opacity: 1
     };
   }
 
@@ -100,12 +97,15 @@
       body.innerHTML = html;
       return;
     }
-    html += '<div class="c-level">' + esc(t("consensus_label")) + ": " + levelBadge(c.consensus) + "</div>";
-    html += '<p class="note">' + esc(t("heuristic_note")) + "</p>";
-    if (c.max !== null && c.max !== c.consensus) {
-      html += '<div class="c-level">' + esc(t("max_label")) + ": " + levelBadge(c.max) + "</div>";
-    }
+    var lvl = c.consensus === null || c.consensus === undefined ? "none" : c.consensus;
+    html += '<div class="meter" data-level="' + lvl + '"><span></span><span></span><span></span><span></span></div>';
+    html += '<div class="c-level"><strong>' + esc(lvl === "none" ? t("level_none") : t("level_" + lvl)) + "</strong>"
+      + "<small>" + esc(t("consensus_label")) + "</small></div>";
     if (c.known) html += '<p class="note">' + esc(t("agreement", { alarmed: c.alarmed, known: c.known })) + "</p>";
+    if (c.max !== null && c.max !== c.consensus) {
+      html += '<p class="note">' + esc(t("max_label")) + ": " + esc(t("level_" + c.max)) + "</p>";
+    }
+    html += '<p class="note">' + esc(t("heuristic_note")) + "</p>";
     if (c.partial) html += '<p class="partial">▨ ' + esc(t("partial_note")) + "</p>";
 
     if (c.tags && c.tags.length) {
@@ -119,16 +119,18 @@
       return SOURCE_ORDER.indexOf(a.src) - SOURCE_ORDER.indexOf(b.src);
     });
     sources.forEach(function (s, i) {
-      html += '<div class="src">'
-        + '<div class="src-head"><span class="src-name">' + esc(t("src_" + s.src)) + "</span>" + levelBadge(s.level) + "</div>"
-        + '<div class="src-raw"><span class="note">' + esc(t("source_level")) + ":</span> " + esc(s.raw) + "</div>";
+      var sl = s.level === null || s.level === undefined ? "none" : s.level;
+      html += '<div class="src" data-level="' + sl + '">'
+        + '<div class="src-name">' + esc(t("src_" + s.src)) + "</div>"
+        + '<div class="src-level">' + esc(sl === "none" ? t("level_none") : t("level_" + sl)) + "</div>"
+        + '<div class="src-raw">' + esc(t("source_level")) + ": " + esc(s.raw) + "</div>";
       if (s.partial_level !== null && s.partial_level !== undefined) {
         html += '<div class="note">▨ ' + esc(t("regional_level", { level: t("level_" + s.partial_level) })) + "</div>";
       } else if (s.has_partial) {
         html += '<div class="note">▨ ' + esc(t("partial_unknown")) + "</div>";
       }
       html += s.excerpt
-        ? '<div class="note">' + esc(t("excerpt_label")) + ':</div><div class="src-excerpt" lang="' + (s.src === "de" ? "de" : "en") + '">' + esc(s.excerpt) + "</div>"
+        ? '<blockquote class="src-excerpt" lang="' + (s.src === "de" ? "de" : "en") + '" title="' + esc(t("excerpt_label")) + '">' + esc(s.excerpt) + "</blockquote>"
         : '<div class="note">' + esc(t("no_excerpt")) + "</div>";
       if (s.tags && s.tags.length) {
         html += '<div class="tags src-tags">' + s.tags.map(function (tag) {
@@ -173,6 +175,11 @@
     });
   }
 
+  function openFromHash() {
+    var m = /country=([A-Z]{2})/.exec(location.hash);
+    if (m && m[1] !== state.selected) openCountry(m[1]);
+  }
+
   function closeSheet() {
     state.selected = null;
     var sheet = document.getElementById("sheet");
@@ -191,11 +198,11 @@
     Array.prototype.forEach.call(document.querySelectorAll("#lang button"), function (b) {
       b.classList.toggle("on", b.dataset.lang === state.lang);
     });
-    var legend = [0, 1, 2, 3].map(function (l) {
-      return '<div><span class="sw" style="background:' + COLORS[l] + '"></span>' + esc(t("level_" + l)) + "</div>";
-    }).join("");
-    legend += '<div><span class="sw" style="background:' + COLORS.none + '"></span>' + esc(t("level_none")) + "</div>";
-    legend += '<div><svg class="sw" viewBox="0 0 12 12"><rect width="12" height="12" fill="url(#hatch-2)"/></svg>' + esc(t("legend_partial")) + "</div>";
+    var legend = '<div class="scale"><span></span><span></span><span></span><span></span></div>'
+      + '<div class="scale-labels">' + [0, 1, 2, 3].map(function (l) { return "<span>" + esc(t("level_" + l)) + "</span>"; }).join("") + "</div>"
+      + '<div class="scale-extra"><span><i style="background:' + COLORS.none + '"></i>' + esc(t("level_none")) + "</span>"
+      + '<span><svg width="10" height="10" style="vertical-align:-1px;margin-right:4px"><rect width="10" height="10" fill="url(#hatch-2)"/></svg>'
+      + esc(t("legend_partial")) + "</span></div>";
     document.getElementById("legend").innerHTML = legend;
     renderFooter();
     if (state.selected) renderSheet(state.selected);
@@ -248,8 +255,32 @@
     el.textContent = text;
   }
 
+  function applyTheme() {
+    var dark = tg && tg.colorScheme
+      ? tg.colorScheme === "dark"
+      : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    COLORS.none = dark ? "#4a5563" : "#a0a8b2";
+  }
+
+  // Сетка меридианов и параллелей через 30° — «атласный» фон вместо тайлов
+  function graticule() {
+    var lines = [];
+    for (var lon = -180; lon <= 180; lon += 30) {
+      var mer = [];
+      for (var lat = -85; lat <= 85; lat += 5) mer.push([lon, lat]);
+      lines.push(mer);
+    }
+    for (var la = -60; la <= 60; la += 30) lines.push([[-180, la], [180, la]]);
+    return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
+  }
+
   function init() {
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready(); tg.expand();
+      if (tg.onEvent) tg.onEvent("themeChanged", function () { applyTheme(); buildHatches(); if (state.layer) state.layer.setStyle(styleFor); });
+    }
+    applyTheme();
     state.lang = detectLang();
     buildHatches();
     bindControls();
@@ -259,6 +290,12 @@
     var map = state.map = L.map("map", { worldCopyJump: true, minZoom: 1, maxZoom: 7, zoomSnap: 0.5, attributionControl: true })
       .setView([30, 15], 2);
     map.attributionControl.setPrefix(false).addAttribution("Borders: Natural Earth");
+    L.geoJSON(graticule(), {
+      interactive: false,
+      style: function () {
+        return { color: getComputedStyle(document.documentElement).getPropertyValue("--grid").trim() || "#8aa", weight: 1, dashArray: "2 4" };
+      }
+    }).addTo(map);
 
     Promise.all([loadJson("data/world.geojson"), loadJson("data/countries.json"), loadJson("data/meta.json")])
       .then(function (res) {
@@ -274,8 +311,9 @@
         }).addTo(map);
         showMessage("");
         renderFooter();
-        var m = /country=([A-Z]{2})/.exec(location.hash);
-        if (m) openCountry(m[1]);
+        openFromHash();
+        // Ссылка из уведомления бота может сменить только #country=…, без перезагрузки
+        window.addEventListener("hashchange", openFromHash);
       })
       .catch(function (err) {
         console.error(err);

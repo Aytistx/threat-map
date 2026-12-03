@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Threat Map</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -11,8 +15,11 @@
 <body>
   <header class="bar">
     <div class="bar-title">
-      <h1 data-i18n="title">Threat Map</h1>
-      <p data-i18n="subtitle"></p>
+      <img class="mark" src="mark.svg" alt="" width="32" height="32">
+      <div>
+        <h1 data-i18n="title">Threat Map</h1>
+        <p data-i18n="subtitle"></p>
+      </div>
     </div>
     <div class="bar-controls">
       <div class="seg" role="group" id="mode">
