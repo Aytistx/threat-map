@@ -1,0 +1,253 @@
+{
+ "links": {
+  "children": [
+   {
+    "api_path": "/api/content/foreign-travel-advice/israel",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/israel",
+    "base_path": "/foreign-travel-advice/israel",
+    "content_id": "250a060b-d764-4e0c-b131-dc2d10c3160e",
+    "details": {
+     "change_description": "Updated information about location of recent violent incidents (‘Regional risks’ page).",
+     "country": {
+      "name": "Israel",
+      "slug": "israel",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-12-01T11:49:27Z",
+    "schema_name": "travel_advice",
+    "title": "Israel travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/israel",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/ukraine",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/ukraine",
+    "base_path": "/foreign-travel-advice/ukraine",
+    "content_id": "ed654721-0bf5-415e-ad51-4fe93e6b3a0b",
+    "details": {
+     "change_description": "New information about Christmas markets, festive events and other large public gatherings that could be targets for terrorist attacks (‘Safety and security’ page).",
+     "country": {
+      "name": "Ukraine",
+      "slug": "ukraine",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-12-01T11:39:32Z",
+    "schema_name": "travel_advice",
+    "title": "Ukraine travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/ukraine",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/france",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/france",
+    "base_path": "/foreign-travel-advice/france",
+    "content_id": "05a8e85c-5a65-406e-923d-79c04a4433f6",
+    "details": {
+     "change_description": "New information about Christmas markets, festive events and other large public gatherings that could be targets for terrorist attacks (‘Safety and security’ page). \r\n\r\n",
+     "country": {
+      "name": "France",
+      "slug": "france",
+      "synonyms": [
+       "Paris",
+       "Corsica"
+      ]
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-12-01T11:38:59Z",
+    "schema_name": "travel_advice",
+    "title": "France travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/france",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/russia",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/russia",
+    "base_path": "/foreign-travel-advice/russia",
+    "content_id": "821537bc-8189-4347-b04d-3c3029f8c947",
+    "details": {
+     "change_description": "New information about Christmas markets, festive events and other large public gatherings that could be targets for terrorist attacks (‘Safety and security’ page).",
+     "country": {
+      "name": "Russia",
+      "slug": "russia",
+      "synonyms": [
+       "arctic"
+      ]
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-12-01T11:34:15Z",
+    "schema_name": "travel_advice",
+    "title": "Russia travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/russia",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/mexico",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/mexico",
+    "base_path": "/foreign-travel-advice/mexico",
+    "content_id": "34dafa2b-24e5-4625-b542-bf5e0bb8cd80",
+    "details": {
+     "change_description": "Updated information about travelling with children (‘Entry requirements’ page).",
+     "country": {
+      "name": "Mexico",
+      "slug": "mexico",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-24T10:36:16Z",
+    "schema_name": "travel_advice",
+    "title": "Mexico travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/mexico",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/togo",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/togo",
+    "base_path": "/foreign-travel-advice/togo",
+    "content_id": "68ee5e60-28d7-40ae-90eb-3d917ece53de",
+    "details": {
+     "change_description": "Updated information about applying for a visa (see 'Visa requirements' on the 'Entry requirements' page).",
+     "country": {
+      "name": "Togo",
+      "slug": "togo",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-04T16:27:18Z",
+    "schema_name": "travel_advice",
+    "title": "Togo travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/togo",
+    "withdrawn": false
+   },
+   {
+    "details": {
+     "country": {
+      "slug": "atlantis"
+     }
+    },
+    "public_updated_at": ""
+   }
+  ]
+ }
+}

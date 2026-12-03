@@ -21,7 +21,7 @@ from typing import Any
 
 import httpx
 
-from threatmap.adapters import ca_gac, de_aa, us_state
+from threatmap.adapters import ca_gac, de_aa, uk_fcdo, us_state
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.view import build_views
 from threatmap.output import METHODOLOGY_VERSION, countries_doc
@@ -35,7 +35,9 @@ TIMEOUT_S = 30.0
 RETRIES = 2
 DETAIL_CONCURRENCY = 8
 # Резкое падение числа стран — признак смены формата, а не мира во всём мире
-MIN_COUNTRIES = {"us": 150, "de": 150, "ca": 150}
+MIN_COUNTRIES = {"us": 150, "uk": 150, "de": 150, "ca": 150}
+# GOV.UK ограничивает частоту запросов — не больше нескольких параллельно
+UK_CONCURRENCY = 4
 
 
 @dataclass
@@ -87,12 +89,37 @@ async def _collect_de(client: httpx.AsyncClient, now: datetime, cfg: dict[str, A
     return de_aa.parse(raw, details=details, fetched_at=now)
 
 
+async def _collect_uk(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    index = await _get_json(client, uk_fcdo.INDEX_URL)
+    entries = uk_fcdo.parse_index(index)
+    sem = asyncio.Semaphore(UK_CONCURRENCY)
+
+    async def one(slug: str) -> tuple[str, Any]:
+        async with sem:
+            try:
+                return slug, await _get_json(client, uk_fcdo.COUNTRY_API.format(slug=slug))
+            except RuntimeError as exc:
+                log.warning("UK %s: %s", slug, exc)
+                return slug, None
+
+    pages = dict(await asyncio.gather(*(one(e.slug) for e in entries)))
+    countries = {slug: raw for slug, raw in pages.items() if raw is not None}
+    return uk_fcdo.parse(
+        index, countries=countries, slug_to_iso2=cfg["uk_slug_to_iso2"], fetched_at=now
+    )
+
+
 async def _collect_ca(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
     return ca_gac.parse(await _get_json(client, ca_gac.URL), fetched_at=now)
 
 
 Collector = Callable[[httpx.AsyncClient, datetime, dict[str, Any]], Awaitable[ParseResult]]
-COLLECTORS: dict[str, Collector] = {"us": _collect_us, "de": _collect_de, "ca": _collect_ca}
+COLLECTORS: dict[str, Collector] = {
+    "us": _collect_us,
+    "uk": _collect_uk,
+    "de": _collect_de,
+    "ca": _collect_ca,
+}
 
 
 async def collect(

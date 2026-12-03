@@ -13,3 +13,8 @@ def test_iso_mapping_values_are_alpha2(countries_cfg: dict[str, Any]) -> None:
 def test_overrides_are_alpha2_lists(countries_cfg: dict[str, Any]) -> None:
     for slug, codes in countries_cfg["us_link_overrides"].items():
         assert all(re.fullmatch(r"[A-Z]{2}", c) for c in codes), slug
+
+
+def test_uk_slugs_map_to_alpha2(countries_cfg: dict[str, Any]) -> None:
+    for slug, codes in countries_cfg["uk_slug_to_iso2"].items():
+        assert codes and all(re.fullmatch(r"[A-Z]{2}", c) for c in codes), slug
