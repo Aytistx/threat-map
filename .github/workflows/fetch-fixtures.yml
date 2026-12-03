@@ -38,6 +38,14 @@ jobs:
             get "fx/de/detail_$id.json" "https://www.auswaertiges-amt.de/opendata/travelwarning/$id"
           done
           get fx/ca/index-updated.json https://data.international.gc.ca/travel-voyage/index-updated.json
+          mkdir -p fx/fr fx/au fx/gdacs
+          # Кандидаты на следующий этап: Франция, Австралия, GDACS (ООН/ЕС, стихийные бедствия)
+          get fx/fr/conseils.html "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/"
+          get fx/fr/ukraine.html "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/ukraine/"
+          get fx/au/destinations.html "https://www.smartraveller.gov.au/destinations"
+          get fx/au/export.json "https://www.smartraveller.gov.au/destinations-export"
+          get fx/gdacs/events.json "https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP"
+          get fx/gdacs/rss.xml "https://www.gdacs.org/xml/rss.xml"
           mkdir -p fx/easa fx/il
           get fx/easa/page.html https://www.easa.europa.eu/en/domains/air-operations/czibs
           get fx/easa/feed.xml https://www.easa.europa.eu/en/domains/air-operations/czibs/feed.xml
