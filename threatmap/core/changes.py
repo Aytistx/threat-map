@@ -1,0 +1,172 @@
+"""Детект изменений между прошлым и текущим запуском (чисто, без I/O).
+
+Состояние прошлого запуска — снимок по каждой паре (источник, страна) плюс
+сводный уровень по странам. Сигналы возникают только на переходах: фраза
+«ordered departure», которая висит в тексте годами, сработает один раз — когда
+появилась, а не на каждом запуске.
+
+Текстовые детекторы — ЭВРИСТИКА по ключевым фразам с отсечкой отрицаний;
+поэтому каждый сигнал несёт цитату и ссылку на первоисточник.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+
+from threatmap.core.models import Advisory, Signal, SignalKind, Strength
+from threatmap.core.text import sentences, text_hash, truncate
+
+EVIDENCE_MAX_LEN = 220
+
+_TEXT_DETECTORS: dict[SignalKind, tuple[str, ...]] = {
+    SignalKind.STAFF_DEPARTURE: (
+        r"ordered (?:the )?departure",
+        r"authorized (?:the )?departure",
+        r"family members of (?:U\.S\. )?(?:government|embassy) (?:employees|staff)",
+        r"Ausreise (?:der )?(?:Familienangehörigen|Angehörigen)",
+    ),
+    SignalKind.EMBASSY_SUSPENDED: (
+        r"suspended (?:its )?(?:operations|consular services)",
+        r"embassy (?:is |has )?(?:closed|suspended)",
+        r"Botschaft (?:ist |bleibt )?geschlossen",
+    ),
+    SignalKind.LEAVE_NOW: (
+        r"leave (?:the country )?(?:immediately|now)",
+        r"depart immediately",
+        r"while commercial (?:options|flights) (?:are|remain) available",
+        r"Ausreiseaufforderung",
+        r"(?:fordert|aufgefordert)[^.]{0,60}(?:auszureisen|zu verlassen)",
+    ),
+}
+_COMPILED = {
+    kind: re.compile("|".join(patterns), re.IGNORECASE)
+    for kind, patterns in _TEXT_DETECTORS.items()
+}
+# Отрицание в той же фразе перед совпадением: «no longer on ordered departure»
+_NEGATION_RE = re.compile(r"\b(?:no longer|not|lifted|ended|nicht mehr|aufgehoben)\b", re.I)
+_NEGATION_WINDOW = 40
+
+
+@dataclass(frozen=True, slots=True)
+class SnapshotEntry:
+    level: int | None
+    partial_level: int | None
+    has_partial: bool
+    excerpt_hash: str
+    flags: tuple[str, ...]  # сработавшие текстовые детекторы
+
+
+@dataclass(frozen=True, slots=True)
+class State:
+    advisories: Mapping[str, SnapshotEntry]  # ключ "us:UA"
+    consensus: Mapping[str, int | None]
+
+
+EMPTY_STATE = State(advisories={}, consensus={})
+
+
+def key(adv: Advisory) -> str:
+    return f"{adv.source}:{adv.country}"
+
+
+def text_flags(text: str) -> dict[SignalKind, str]:
+    """{вид сигнала: фраза-основание} для фраз без отрицания."""
+    found: dict[SignalKind, str] = {}
+    for sentence in sentences(text):
+        for kind, pattern in _COMPILED.items():
+            if kind in found:
+                continue
+            for match in pattern.finditer(sentence):
+                window = sentence[max(0, match.start() - _NEGATION_WINDOW) : match.start()]
+                if not _NEGATION_RE.search(window):
+                    found[kind] = truncate(sentence, EVIDENCE_MAX_LEN)
+                    break
+    return found
+
+
+def snapshot(advisories: Sequence[Advisory], consensus: Mapping[str, int | None]) -> State:
+    return State(
+        advisories={
+            key(a): SnapshotEntry(
+                level=a.reading.level,
+                partial_level=a.reading.partial_level,
+                has_partial=a.reading.has_partial,
+                excerpt_hash=text_hash(a.excerpt),
+                flags=tuple(sorted(text_flags(a.text))),
+            )
+            for a in advisories
+        },
+        consensus=dict(consensus),
+    )
+
+
+def _signal(
+    kind: SignalKind,
+    adv: Advisory,
+    strength: Strength,
+    evidence: str,
+    at: datetime,
+    before: int | None = None,
+    after: int | None = None,
+) -> Signal:
+    return Signal(
+        kind=kind,
+        country=adv.country,
+        source=adv.source,
+        strength=strength,
+        evidence=evidence,
+        url=adv.url,
+        detected_at=at,
+        before=before,
+        after=after,
+    )
+
+
+def detect(
+    prev: State,
+    advisories: Sequence[Advisory],
+    consensus: Mapping[str, int | None],
+    *,
+    at: datetime,
+) -> list[Signal]:
+    """Сигналы перехода prev → текущее. Пустое prev (первый запуск) — без сигналов."""
+    if not prev.advisories:
+        return []
+    signals: list[Signal] = []
+    for adv in advisories:
+        old = prev.advisories.get(key(adv))
+        if old is None:
+            # Новая страна у источника — это не событие в мире, а расширение данных
+            continue
+        new_level = adv.reading.level
+        if old.level is not None and new_level is not None and new_level != old.level:
+            kind = SignalKind.LEVEL_UP if new_level > old.level else SignalKind.LEVEL_DOWN
+            strength = Strength.MEDIUM if kind is SignalKind.LEVEL_UP else Strength.LOW
+            signals.append(
+                _signal(kind, adv, strength, adv.raw_level, at, before=old.level, after=new_level)
+            )
+        elif text_hash(adv.excerpt) != old.excerpt_hash and adv.excerpt:
+            signals.append(_signal(SignalKind.WORDING_CHANGED, adv, Strength.LOW, adv.excerpt, at))
+        for kind, evidence in text_flags(adv.text).items():
+            if kind.value not in old.flags:
+                signals.append(_signal(kind, adv, Strength.HIGH, evidence, at))
+    for country, level in consensus.items():
+        old_level = prev.consensus.get(country)
+        if old_level is not None and level is not None and level > old_level:
+            signals.append(
+                Signal(
+                    kind=SignalKind.CONSENSUS_UP,
+                    country=country,
+                    source=None,
+                    strength=Strength.HIGH,
+                    evidence="",
+                    url="",
+                    detected_at=at,
+                    before=old_level,
+                    after=level,
+                )
+            )
+    return signals

@@ -16,6 +16,7 @@ _ISO_ALPHA2_RE = re.compile(r"^[A-Z]{2}$")
 
 class SignalKind(StrEnum):
     LEVEL_UP = "level_up"
+    LEVEL_DOWN = "level_down"
     CONSENSUS_UP = "consensus_up"
     STAFF_DEPARTURE = "staff_departure"
     EMBASSY_SUSPENDED = "embassy_suspended"
@@ -112,6 +113,8 @@ class Signal:
     evidence: str  # короткая цитата-основание
     url: str
     detected_at: datetime
+    before: int | None = None  # уровень до (для сигналов смены уровня)
+    after: int | None = None
 
     def __post_init__(self) -> None:
         if not _ISO_ALPHA2_RE.match(self.country):

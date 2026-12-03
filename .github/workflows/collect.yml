@@ -11,7 +11,7 @@ on:
     paths: ["site/**", "threatmap/**", "config/**", ".github/workflows/collect.yml"]
 
 permissions:
-  contents: read
+  contents: write  # история изменений коммитится в ветку data
   pages: write
   id-token: write
 
@@ -37,8 +37,29 @@ jobs:
             .cache
           key: translations-${{ github.run_id }}
           restore-keys: translations-
+      - name: Checkout history (branch data)
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          if git ls-remote --exit-code "$REPO_URL" data >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch data "$REPO_URL" data-store
+          else
+            # Первый запуск: ветки ещё нет — создаём пустую
+            mkdir data-store && cd data-store
+            git init -q -b data && git remote add origin "$REPO_URL"
+          fi
       - name: Collect and build
-        run: python -m threatmap.run --out site/data
+        run: python -m threatmap.run --out site/data --state data-store
+      - name: Save history
+        working-directory: data-store
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -qm "data $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push -q origin data
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

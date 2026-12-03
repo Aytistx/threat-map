@@ -9,3 +9,4 @@ site/data/countries.json
 site/data/meta.json
 site/data/*.tmp
 .cache/
+data-store/

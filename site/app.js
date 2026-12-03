@@ -9,7 +9,7 @@
     ? window.Telegram.WebApp : null;
 
   var state = { lang: "en", mode: "consensus", countries: {}, meta: null, layer: null, selected: null,
-    map: null, layersByIso: {} };
+    map: null, layersByIso: {}, changes: [] };
 
   // ---- язык ----
   function storageGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -87,6 +87,53 @@
     };
   }
 
+  // ---- изменения ----
+  function levelName(l) { return l === null || l === undefined ? "?" : t("level_" + l); }
+
+  function describeChange(c) {
+    return t("chg_" + c.kind, {
+      src: c.src ? t("src_" + c.src) : "", before: levelName(c.before), after: levelName(c.after)
+    });
+  }
+
+  function changeItem(c, withCountry) {
+    var html = '<div class="chg" data-strength="' + esc(c.strength) + '"><span class="chg-dot"></span><div>';
+    if (withCountry) html += '<button type="button" class="chg-country" data-iso="' + esc(c.country) + '">' + esc(countryName(c.country)) + "</button>";
+    html += '<div class="chg-text">' + esc(describeChange(c)) + "</div>";
+    if (c.evidence && c.kind !== "level_up" && c.kind !== "level_down") {
+      html += '<div class="chg-evidence">«' + esc(c.evidence) + "»</div>";
+    }
+    html += '<div class="chg-meta"><span>' + esc(formatDate(c.at)) + "</span>";
+    if (c.url) html += '<button type="button" class="link-btn" data-open="' + esc(c.url) + '">' + esc(t("open_source")) + " ↗</button>";
+    html += "</div></div></div>";
+    return html;
+  }
+
+  function bindChangeLinks(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-open]"), function (b) {
+      b.addEventListener("click", function () { openLink(b.dataset.open); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll(".chg-country"), function (b) {
+      b.addEventListener("click", function () { openCountry(b.dataset.iso); });
+    });
+  }
+
+  function openFeed() {
+    state.selected = null;
+    if (state.layer) state.layer.setStyle(styleFor);
+    var body = document.getElementById("sheet-body");
+    var html = '<h2 class="c-name">' + esc(t("feed_title")) + "</h2>";
+    html += state.changes.length
+      ? state.changes.map(function (c) { return changeItem(c, true); }).join("") + '<p class="note">' + esc(t("signal_note")) + "</p>"
+      : '<p class="note">' + esc(t("feed_empty")) + "</p>";
+    body.innerHTML = html;
+    bindChangeLinks(body);
+    var sheet = document.getElementById("sheet");
+    sheet.classList.add("open");
+    sheet.setAttribute("aria-hidden", "false");
+    state.feedOpen = true;
+  }
+
   // ---- карточка страны ----
   function renderSheet(iso) {
     var c = state.countries[iso];
@@ -112,6 +159,11 @@
       html += "<h3>" + esc(t("reasons")) + '</h3><div class="tags">'
         + c.tags.map(function (tag) { return '<span class="tag">' + esc(t("tag_" + tag)) + "</span>"; }).join("")
         + '</div><p class="note">' + esc(t("reasons_note")) + "</p>";
+    }
+
+    if (c.changes && c.changes.length) {
+      html += "<h3>" + esc(t("recent_changes")) + "</h3>"
+        + c.changes.map(function (ch) { return changeItem(ch, false); }).join("");
     }
 
     html += "<h3>" + esc(t("sources")) + "</h3>";
@@ -153,6 +205,7 @@
         + '<button type="button" class="src-link" data-url-idx="' + i + '">' + esc(t("open_source")) + " ↗</button></div></div>";
     });
     body.innerHTML = html;
+    bindChangeLinks(body);
     Array.prototype.forEach.call(body.querySelectorAll("[data-toggle]"), function (btn) {
       btn.addEventListener("click", function () {
         var box = btn.closest(".excerpt");
@@ -176,6 +229,7 @@
   }
 
   function openCountry(iso) {
+    state.feedOpen = false;
     state.selected = iso;
     renderSheet(iso);
     var sheet = document.getElementById("sheet");
@@ -205,6 +259,7 @@
 
   function closeSheet() {
     state.selected = null;
+    state.feedOpen = false;
     var sheet = document.getElementById("sheet");
     sheet.classList.remove("open");
     sheet.setAttribute("aria-hidden", "true");
@@ -229,6 +284,7 @@
     document.getElementById("legend").innerHTML = legend;
     renderFooter();
     if (state.selected) renderSheet(state.selected);
+    else if (state.feedOpen) openFeed();
   }
 
   function renderFooter() {
@@ -258,6 +314,7 @@
       });
     });
     document.getElementById("sheet-close").addEventListener("click", closeSheet);
+    document.getElementById("feed-btn").addEventListener("click", openFeed);
   }
 
   function loadJson(path) {
@@ -320,10 +377,15 @@
       }
     }).addTo(map);
 
-    Promise.all([loadJson("data/world.geojson"), loadJson("data/countries.json"), loadJson("data/meta.json")])
+    var changesReq = loadJson("data/changes.json").catch(function () { return { changes: [] }; });
+    Promise.all([loadJson("data/world.geojson"), loadJson("data/countries.json"), loadJson("data/meta.json"), changesReq])
       .then(function (res) {
         state.countries = res[1].countries || {};
         state.meta = res[2];
+        state.changes = res[3].changes || [];
+        var weekAgo = Date.now() - 7 * 864e5;
+        var fresh = state.changes.filter(function (c) { return new Date(c.at).getTime() > weekAgo && c.strength !== "low"; }).length;
+        if (fresh) document.getElementById("feed-btn").dataset.count = fresh;
         state.layer = L.geoJSON(res[0], {
           style: styleFor,
           onEachFeature: function (feature, layer) {

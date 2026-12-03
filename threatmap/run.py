@@ -21,10 +21,12 @@ from typing import Any
 
 import httpx
 
+from threatmap import storage
 from threatmap.adapters import ca_gac, de_aa, uk_fcdo, us_state
-from threatmap.core.models import Advisory, ParseResult
+from threatmap.core.changes import State, detect, snapshot
+from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
-from threatmap.output import METHODOLOGY_VERSION, countries_doc
+from threatmap.output import METHODOLOGY_VERSION, countries_doc, feed_doc, recent_by_country
 from threatmap.translate import (
     argos_translator,
     load_cache,
@@ -208,11 +210,40 @@ def main(argv: list[str] | None = None) -> int:
         log.error("все источники упали — старые данные не перезаписываем")
         return 1
     views = build_views(advisories)
+    consensus = {code: v.score.consensus_level for code, v in views.items()}
+    signals: list[Signal] = []
+    if args.state is not None:
+        # Источник, упавший в этом запуске, не должен выглядеть как «все его страны исчезли»:
+        # его прошлый снимок переносим как есть
+        prev = storage.load_state(args.state)
+        failed = {name for name, run in runs.items() if not run.ok}
+        current = snapshot(advisories, consensus)
+        kept = {k: v for k, v in prev.advisories.items() if k.split(":")[0] in failed}
+        # При упавшем источнике медиана считается по меньшему числу МИДов и может
+        # прыгнуть сама по себе — сигналы сводного уровня в таком запуске не даём
+        stable = consensus if not failed else {}
+        new_signals = detect(prev, advisories, stable, at=now)
+        storage.append_changes(args.state, new_signals)
+        storage.save_state(
+            args.state,
+            State(
+                advisories={**kept, **current.advisories},
+                consensus=current.consensus if not failed else prev.consensus,
+            ),
+        )
+        log.info("новых изменений: %d", len(new_signals))
+        signals = storage.load_changes(args.state)
     translations = _translate(advisories) if not args.no_translate else {}
     _write_json(
         args.out / "countries.json",
-        countries_doc(views, built_at=now, translations=translations),
+        countries_doc(
+            views,
+            built_at=now,
+            translations=translations,
+            recent=recent_by_country(signals, now=now),
+        ),
     )
+    _write_json(args.out / "changes.json", feed_doc(signals, built_at=now))
     meta = {
         "built_at": now.isoformat(),
         "methodology": METHODOLOGY_VERSION,

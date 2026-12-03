@@ -51,7 +51,20 @@ window.I18N = {
     "machine_translation": "Machine translation",
     "show_original": "Show original",
     "show_translation": "Show translation",
-    "original_text": "Original"
+    "original_text": "Original",
+    "feed_button": "What changed",
+    "feed_title": "What changed",
+    "feed_empty": "No changes yet. History is recorded from 3 December 2026 — entries appear when a ministry changes its advice.",
+    "recent_changes": "Changes in the last 30 days",
+    "chg_level_up": "{src} raised the level: {before} → {after}",
+    "chg_level_down": "{src} lowered the level: {before} → {after}",
+    "chg_consensus_up": "Combined level raised: {before} → {after}",
+    "chg_staff_departure": "{src}: embassy staff or families ordered to leave",
+    "chg_embassy_suspended": "{src}: embassy closed or suspended operations",
+    "chg_leave_now": "{src}: citizens urged to leave now",
+    "chg_wording_changed": "{src} changed the wording of its advice",
+    "chg_airspace": "Airspace warning issued",
+    "signal_note": "Detected automatically from the official text — check the source."
   },
   "ru": {
     "title": "Карта угроз",
@@ -104,7 +117,20 @@ window.I18N = {
     "machine_translation": "Машинный перевод",
     "show_original": "Показать оригинал",
     "show_translation": "Показать перевод",
-    "original_text": "Оригинал"
+    "original_text": "Оригинал",
+    "feed_button": "Что изменилось",
+    "feed_title": "Что изменилось",
+    "feed_empty": "Изменений пока нет. История ведётся с 3 декабря 2026 — записи появятся, когда какой-то МИД поменяет оценку.",
+    "recent_changes": "Изменения за 30 дней",
+    "chg_level_up": "{src} повысил уровень: {before} → {after}",
+    "chg_level_down": "{src} понизил уровень: {before} → {after}",
+    "chg_consensus_up": "Сводный уровень повышен: {before} → {after}",
+    "chg_staff_departure": "{src}: персоналу или семьям посольства велено уехать",
+    "chg_embassy_suspended": "{src}: посольство закрыто или приостановило работу",
+    "chg_leave_now": "{src}: гражданам советуют уехать немедленно",
+    "chg_wording_changed": "{src} изменил текст предупреждения",
+    "chg_airspace": "Предупреждение по воздушному пространству",
+    "signal_note": "Найдено автоматически в официальном тексте — проверьте по источнику."
   },
   "uk": {
     "title": "Мапа загроз",
@@ -157,6 +183,19 @@ window.I18N = {
     "machine_translation": "Машинний переклад",
     "show_original": "Показати оригінал",
     "show_translation": "Показати переклад",
-    "original_text": "Оригінал"
+    "original_text": "Оригінал",
+    "feed_button": "Що змінилося",
+    "feed_title": "Що змінилося",
+    "feed_empty": "Змін поки немає. Історія ведеться з 3 грудня 2026 — записи з'являться, коли якесь МЗС змінить оцінку.",
+    "recent_changes": "Зміни за 30 днів",
+    "chg_level_up": "{src} підвищило рівень: {before} → {after}",
+    "chg_level_down": "{src} знизило рівень: {before} → {after}",
+    "chg_consensus_up": "Зведений рівень підвищено: {before} → {after}",
+    "chg_staff_departure": "{src}: персоналу чи родинам посольства наказано виїхати",
+    "chg_embassy_suspended": "{src}: посольство закрите або призупинило роботу",
+    "chg_leave_now": "{src}: громадянам радять негайно виїхати",
+    "chg_wording_changed": "{src} змінило текст попередження",
+    "chg_airspace": "Попередження щодо повітряного простору",
+    "signal_note": "Знайдено автоматично в офіційному тексті — перевірте за джерелом."
   }
 };
