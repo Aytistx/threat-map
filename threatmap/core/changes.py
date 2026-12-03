@@ -20,6 +20,9 @@ from threatmap.core.models import Advisory, Signal, SignalKind, Strength
 from threatmap.core.text import sentences, text_hash, truncate
 
 EVIDENCE_MAX_LEN = 220
+# Канада кладёт в выдержку «последнее обновление» (вплоть до заметок о прививках) —
+# смена текста у неё почти всегда шум; её смену уровня ловим как обычно
+WORDING_SOURCES = frozenset({"us", "uk", "de"})
 
 _TEXT_DETECTORS: dict[SignalKind, tuple[str, ...]] = {
     SignalKind.STAFF_DEPARTURE: (
@@ -156,7 +159,11 @@ def detect(
             signals.append(
                 _signal(kind, adv, strength, adv.raw_level, at, before=old.level, after=new_level)
             )
-        elif text_hash(adv.excerpt) != old.excerpt_hash and adv.excerpt:
+        elif (
+            adv.source in WORDING_SOURCES
+            and adv.excerpt
+            and text_hash(adv.excerpt) != old.excerpt_hash
+        ):
             signals.append(_signal(SignalKind.WORDING_CHANGED, adv, Strength.LOW, adv.excerpt, at))
         for kind, evidence in text_flags(adv.text).items():
             if kind.value not in old.flags:

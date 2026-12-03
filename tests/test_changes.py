@@ -100,3 +100,9 @@ def test_feed_and_recent_by_country() -> None:
     assert [c["country"] for c in feed] == ["MX", "UA"]
     recent = recent_by_country(old + new, now=NOW + timedelta(days=40))
     assert set(recent) == {"MX"}  # UA старше 30 дней
+
+
+def test_canada_wording_change_is_not_a_signal() -> None:
+    a = adv("ca", "FR", R(1), excerpt="Exercise caution. Health notice updated.")
+    b = adv("ca", "FR", R(1), excerpt="Exercise caution. Entry requirements updated.")
+    assert detect(snapshot([a], {}), [b], {}, at=LATER) == []
