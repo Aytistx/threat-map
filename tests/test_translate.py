@@ -55,3 +55,13 @@ def test_output_includes_translations() -> None:
     assert d["excerpt"] == "Exercise caution"
     assert d["excerpt_tr"] == {"ru": "Осторожно"}
     assert advisory_to_dict(a)["excerpt_tr"] == {}
+
+
+def test_budget_limits_new_translations_and_drops_rest() -> None:
+    cache: dict[str, str] = {}
+    reqs = [(f"t{i}", "en", "ru") for i in range(5)]
+    done = translate_many(reqs, fake, cache, budget=2)
+    assert len(done) == 2 and len(cache) == 2
+    # Следующий запуск добирает остаток
+    done = translate_many(reqs, fake, cache, budget=10)
+    assert len(done) == 5

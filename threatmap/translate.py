@@ -32,6 +32,9 @@ UI_LANGS = ("en", "ru", "uk")
 SOURCE_LANG = {"us": "en", "uk": "en", "ca": "en", "de": "de", "easa": "en", "il_nsc": "en"}
 DIRECT_PAIRS = {("en", "ru"), ("en", "uk"), ("de", "en")}
 BATCH = 16
+# Потолок новых переводов за запуск: на CPU раннера GitHub первый полный перевод
+# идёт часами; остаток доберётся следующими запусками (до тех пор — оригинал)
+MAX_NEW_PER_RUN = 250
 
 # (тексты, from, to) -> переводы в том же порядке
 BatchFn = Callable[[Sequence[str], str, str], list[str]]
@@ -51,7 +54,10 @@ def route(src: str, dst: str) -> list[tuple[str, str]]:
 
 
 def translate_many(
-    requests: Iterable[tuple[str, str, str]], fn: BatchFn, cache: dict[str, str]
+    requests: Iterable[tuple[str, str, str]],
+    fn: BatchFn,
+    cache: dict[str, str],
+    budget: int = MAX_NEW_PER_RUN,
 ) -> dict[tuple[str, str, str], str]:
     """Переводит (текст, from, to) пачками по парам; промежуточный английский тоже кэшируется."""
     reqs = list(dict.fromkeys(requests))
@@ -70,15 +76,23 @@ def translate_many(
             if step is not None and cache_key(current[r], *step) not in cache:
                 by_pair[step].append(current[r])
         for (a, b), texts in by_pair.items():
-            unique = list(dict.fromkeys(texts))
+            unique = list(dict.fromkeys(texts))[: max(budget, 0)]
+            budget -= len(unique)
             for i in range(0, len(unique), BATCH):
                 chunk = unique[i : i + BATCH]
                 for text, out in zip(chunk, fn(chunk, a, b), strict=True):
                     cache[cache_key(text, a, b)] = out
-        for r in reqs:
+        for r in list(reqs):
             step = routes[r][hop]
-            if step is not None:
-                current[r] = cache[cache_key(current[r], *step)]
+            if step is None:
+                continue
+            k = cache_key(current[r], *step)
+            if k in cache:
+                current[r] = cache[k]
+            else:
+                # Не влезло в бюджет — запрос выпадает, в интерфейсе останется оригинал
+                reqs.remove(r)
+                del current[r]
     return current
 
 
@@ -97,9 +111,13 @@ def translate_excerpts(
     out: dict[tuple[str, str], dict[str, str]] = {}
     for a in items:
         src = SOURCE_LANG.get(a.source, "en")
-        out[(a.source, a.country)] = {
-            lang: done[(a.excerpt, src, lang)] for lang in UI_LANGS if lang != src
+        langs = {
+            lang: done[(a.excerpt, src, lang)]
+            for lang in UI_LANGS
+            if lang != src and (a.excerpt, src, lang) in done
         }
+        if langs:
+            out[(a.source, a.country)] = langs
     return out
 
 
@@ -151,7 +169,7 @@ def opus_translator() -> BatchFn | None:
         tok, model = get(name)
         batch = tok([prefix + t for t in texts], return_tensors="pt", padding=True, truncation=True)
         with torch.no_grad():
-            out = model.generate(**batch, max_new_tokens=512, num_beams=4)
+            out = model.generate(**batch, max_new_tokens=512, num_beams=1)
         return [str(s) for s in tok.batch_decode(out, skip_special_tokens=True)]
 
     return fn
