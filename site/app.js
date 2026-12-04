@@ -19,7 +19,7 @@
   // GDACS: уровни оповещения о бедствиях — свои цвета, это не шкала МИДов
   var GDACS_COLORS = { Green: "#3f9a5c", Orange: "#e3892b", Red: "#c4352b" };
   var GDACS_RADIUS = { Green: 4, Orange: 7, Red: 9 };
-  var state = { lang: "en", view: "consensus", inform: null, gdacs: null, gdacsLayer: null, countries: {}, meta: null, layer: null, selected: null,
+  var state = { lang: "en", view: "consensus", details: {}, detailErrors: {}, inform: null, gdacs: null, gdacsLayer: null, countries: {}, meta: null, layer: null, selected: null,
     map: null, layersByIso: {}, changes: [] };
 
   // ---- язык ----
@@ -234,10 +234,31 @@
   }
 
   // ---- карточка страны ----
+  // Детали карточки — отдельный файл на страну: грузим по клику, а не все сразу
+  function loadDetail(iso) {
+    if (!state.detailLoading) state.detailLoading = {};
+    if (state.detailLoading[iso]) return;
+    state.detailLoading[iso] = true;
+    loadJson("data/country/" + iso + ".json").then(function (d) {
+      state.details[iso] = d;
+    }).catch(function () {
+      state.detailErrors[iso] = true;
+    }).then(function () {
+      state.detailLoading[iso] = false;
+      if (state.selected === iso) renderSheet(iso);
+    });
+  }
+
   function renderSheet(iso) {
-    var c = state.countries[iso];
+    var c = state.details[iso];
     var body = document.getElementById("sheet-body");
     var html = '<h2 class="c-name">' + esc(countryName(iso)) + "</h2>";
+    if (!c && state.countries[iso]) {
+      html += '<p class="note">' + esc(t(state.detailErrors[iso] ? "load_error" : "loading")) + "</p>";
+      body.innerHTML = html;
+      if (!state.detailErrors[iso]) loadDetail(iso);
+      return;
+    }
     if (!c) {
       html += '<p class="note">' + esc(t("no_data_country")) + "</p>" + gdacsBlock(iso) + informBlock(iso);
       body.innerHTML = html;
@@ -375,6 +396,7 @@
 
   function openCountry(iso) {
     state.feedOpen = false;
+    state.detailErrors[iso] = false;  // повторное открытие — новая попытка загрузки
     state.selected = iso;
     renderSheet(iso);
     var sheet = document.getElementById("sheet");

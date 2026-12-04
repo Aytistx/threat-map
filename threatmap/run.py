@@ -46,6 +46,7 @@ from threatmap.output import (
     feed_doc,
     published_signals,
     recent_by_country,
+    split_countries_doc,
 )
 from threatmap.translate import (
     load_cache,
@@ -400,6 +401,31 @@ def _translate(advisories: list[Advisory], signals: list[Signal]) -> Translated:
     return excerpts, evidence, region_tr
 
 
+def _write_country_files(directory: Path, details: dict[str, dict[str, Any]]) -> None:
+    # Старые файлы стран, которых больше нет в данных, иначе карта откроет устаревшую карточку
+    if directory.exists():
+        for old in directory.glob("*.json"):
+            if old.stem not in details:
+                old.unlink()
+    for code, data in details.items():
+        _write_json(directory / f"{code}.json", data)
+
+
+def _log_sizes(out: Path) -> None:
+    """Размеры отдаваемых файлов: карта открывается на телефоне, это стоит видеть в журнале."""
+    for path in sorted(out.glob("*.json")):
+        log.info("размер %s: %.0f КБ", path.name, path.stat().st_size / 1024)
+    files = list((out / "country").glob("*.json"))
+    if files:
+        sizes = sorted(p.stat().st_size for p in files)
+        log.info(
+            "файлы стран: %d, медиана %.1f КБ, максимум %.1f КБ",
+            len(sizes),
+            sizes[len(sizes) // 2] / 1024,
+            sizes[-1] / 1024,
+        )
+
+
 def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -470,18 +496,18 @@ def main(argv: list[str] | None = None) -> int:
         if not args.no_translate
         else ({}, {}, {})
     )
-    _write_json(
-        args.out / "countries.json",
-        countries_doc(
-            views,
-            built_at=now,
-            translations=translations,
-            recent=recent_by_country(signals, now=now, evidence_tr=evidence_tr),
-            airspace=[a for a in advisories if a.source == "easa"],
-            source_ok={name: r.ok for name, r in runs.items()},
-            region_tr=region_tr,
-        ),
+    full_doc = countries_doc(
+        views,
+        built_at=now,
+        translations=translations,
+        recent=recent_by_country(signals, now=now, evidence_tr=evidence_tr),
+        airspace=[a for a in advisories if a.source == "easa"],
+        source_ok={name: r.ok for name, r in runs.items()},
+        region_tr=region_tr,
     )
+    summary, details = split_countries_doc(full_doc)
+    _write_json(args.out / "countries.json", summary)
+    _write_country_files(args.out / "country", details)
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now, evidence_tr=evidence_tr))
     inform_layer = _inform(args.state, cfg)
     gdacs_events = _gdacs(cfg, now)
@@ -502,6 +528,7 @@ def main(argv: list[str] | None = None) -> int:
         else {"ok": False},
     }
     _write_json(args.out / "meta.json", meta)
+    _log_sizes(args.out)
     return 0
 
 

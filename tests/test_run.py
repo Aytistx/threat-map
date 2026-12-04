@@ -77,3 +77,20 @@ def test_new_scored_source_gives_no_consensus_signals(
     assert run.main(args) == 0
     changes = json.loads((out / "changes.json").read_text(encoding="utf-8"))["changes"]
     assert [c["kind"] for c in changes if c["kind"] == "consensus_up"] == ["consensus_up"]
+
+
+def test_output_is_split_into_summary_and_country_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(run, "collect", _fake_collect())
+    out = tmp_path / "out"
+    (out / "country").mkdir(parents=True)
+    (out / "country" / "ZZ.json").write_text("{}", encoding="utf-8")  # страны больше нет
+    assert run.main(["--out", str(out), "--no-translate"]) == 0
+    summary = json.loads((out / "countries.json").read_text(encoding="utf-8"))["countries"]
+    # В сводке — только поля для раскраски, без источников и выдержек
+    assert set(summary["UA"]) == {"consensus", "max", "partial", "spread"}
+    detail = json.loads((out / "country" / "UA.json").read_text(encoding="utf-8"))
+    assert detail["consensus"] == summary["UA"]["consensus"] and detail["sources"]
+    assert not (out / "country" / "ZZ.json").exists()
+    assert {p.stem for p in (out / "country").glob("*.json")} == set(summary)

@@ -188,3 +188,23 @@ def countries_doc(
         "methodology": METHODOLOGY_VERSION,
         "countries": countries,
     }
+
+
+# Поля, нужные для раскраски карты; всё остальное — в файле страны по клику
+SUMMARY_FIELDS = ("consensus", "max", "partial", "spread")
+
+
+def split_countries_doc(doc: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Полный документ → (лёгкая сводка для карты, {ISO: детали карточки}).
+
+    Карта в Telegram открывается на телефоне: детали 10 МИДов с районами и
+    переводами на 4 языка грузим только для страны, которую открыли.
+    """
+    countries: Mapping[str, Mapping[str, Any]] = doc["countries"]
+    summary = {
+        "built_at": doc["built_at"],
+        "methodology": doc["methodology"],
+        "countries": {code: {k: c.get(k) for k in SUMMARY_FIELDS} for code, c in countries.items()},
+    }
+    details = {code: {"built_at": doc["built_at"], **c} for code, c in countries.items()}
+    return summary, details
