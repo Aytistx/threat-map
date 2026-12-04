@@ -55,6 +55,29 @@ jobs:
           grep -oE 'href="[^"]*(json|csv|export)[^"]*"' fx/easa/page.html | sort -u > fx/easa/export_links.txt || true
           get fx/il/travel_warnings.html "https://www.gov.il/en/departments/dynamiccollectors/travel-warnings-nsc"
           get fx/il/collector.json "https://www.gov.il/he/api/DynamicCollector?collectorName=travel-warnings-nsc&skip=0&take=300"
+          # INFORM Risk (JRC): группы релизов → workflow → баллы стран и справочник индикаторов
+          mkdir -p fx/inform
+          API=https://drmkc.jrc.ec.europa.eu/informindex/API/InformAPI
+          get fx/inform/groups.json "$API/Workflows/WorkflowGroups"
+          get fx/inform/indicators.json "$API/Indicators/Index/"
+          for y in 2026 2025; do get "fx/inform/year_$y.json" "$API/Workflows/GetByYear/$y"; done
+          WF=$(python3 -c "
+          import json,glob
+          ws=[]
+          for f in sorted(glob.glob('fx/inform/year_*.json')):
+              try: ws+=json.load(open(f))
+              except Exception: pass
+          ws=[w for w in ws if isinstance(w,dict)]
+          print(json.dumps(ws[:40], ensure_ascii=False), file=open('fx/inform/workflows_sample.json','w'))
+          ids=[w.get('WorkflowId') for w in ws if 'risk' in str(w).lower()]
+          print(max([i for i in ids if isinstance(i,int)], default=''))
+          " || true)
+          echo "INFORM WorkflowId: $WF" >> fx/errors.txt
+          if [ -n "$WF" ]; then
+            get fx/inform/scores_all.json "$API/Countries/Scores/?WorkflowId=$WF&IndicatorId=INFORM,HA,VU,CC"
+            get fx/inform/scores_ukr.json "$API/Countries/Scores/?WorkflowId=$WF&Iso3=UKR"
+          fi
+          get fx/inform/results_page.html "https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Risk/Results-and-data"
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
         run: |
