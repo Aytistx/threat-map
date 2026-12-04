@@ -31,6 +31,16 @@ LATER = NOW + timedelta(hours=3)
             {K.EMBASSY_SUSPENDED, K.LEAVE_NOW},
         ),
         ("Exercise normal precautions.", set()),
+        (
+            "De Nederlandse ambassade in Sana’a is gesloten en kan u niet helpen.",
+            {K.EMBASSY_SUSPENDED},
+        ),
+        ("Bent u in Bahrein? Verlaat het land als dat op een veilige manier kan.", {K.LEAVE_NOW}),
+        ("Het personeel van de ambassade is tijdelijk vertrokken.", {K.STAFF_DEPARTURE}),
+        # «Не может помочь» и «нет посольства» — не закрытие
+        ("De Nederlandse ambassade kan u niet helpen als u in de problemen komt.", set()),
+        ("Nederland heeft geen ambassade in Nicaragua.", set()),
+        ("De ambassade is niet meer gesloten.", set()),
     ],
 )
 def test_text_flags(text: str, expected: set[K]) -> None:

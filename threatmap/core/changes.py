@@ -30,11 +30,18 @@ _TEXT_DETECTORS: dict[SignalKind, tuple[str, ...]] = {
         r"authorized (?:the )?departure",
         r"family members of (?:U\.S\. )?(?:government|embassy) (?:employees|staff)",
         r"Ausreise (?:der )?(?:Familienangehörigen|Angehörigen)",
+        # Нидерланды: формулировки по аналогии с шаблонами их текстов, на реальной
+        # эвакуации ещё не встречались — проверить при первом срабатывании
+        r"(?:personeel|medewerkers) van de (?:Nederlandse )?ambassade (?:is|zijn) "
+        r"(?:tijdelijk )?(?:vertrokken|geëvacueerd|teruggehaald)",
+        r"ambassade (?:is )?(?:tijdelijk )?geëvacueerd",
     ),
     SignalKind.EMBASSY_SUSPENDED: (
         r"suspended (?:its )?(?:operations|consular services)",
         r"embassy (?:is |has )?(?:closed|suspended)",
         r"Botschaft (?:ist |bleibt )?geschlossen",
+        # «De Nederlandse ambassade (in Sana’a) is gesloten» — так в текстах по Сирии и Йемену
+        r"ambassade(?: in [^.,]{1,40})? is (?:tijdelijk )?gesloten",
     ),
     SignalKind.LEAVE_NOW: (
         r"leave (?:the country )?(?:immediately|now)",
@@ -42,6 +49,9 @@ _TEXT_DETECTORS: dict[SignalKind, tuple[str, ...]] = {
         r"while commercial (?:options|flights) (?:are|remain) available",
         r"Ausreiseaufforderung",
         r"(?:fordert|aufgefordert)[^.]{0,60}(?:auszureisen|zu verlassen)",
+        # «Verlaat het land als dat op een veilige manier kan» — так по Бахрейну и Украине
+        r"verlaat het land",
+        r"verlaat [^.]{0,40}zo snel mogelijk",
     ),
 }
 _COMPILED = {
@@ -49,7 +59,10 @@ _COMPILED = {
     for kind, patterns in _TEXT_DETECTORS.items()
 }
 # Отрицание в той же фразе перед совпадением: «no longer on ordered departure»
-_NEGATION_RE = re.compile(r"\b(?:no longer|not|lifted|ended|nicht mehr|aufgehoben)\b", re.I)
+_NEGATION_RE = re.compile(
+    r"\b(?:no longer|not|lifted|ended|nicht mehr|aufgehoben|niet meer|opgeheven|weer open)\b",
+    re.I,
+)
 _NEGATION_WINDOW = 40
 
 
