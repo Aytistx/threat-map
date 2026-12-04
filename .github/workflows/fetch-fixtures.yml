@@ -122,6 +122,9 @@ jobs:
           probe jp_0380L.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0380L.xml"
           probe jp_0066L.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0066L.xml"
           probe jp_0091L.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0091L.xml"
+          probe at_ukraine.html "https://www.bmeia.gv.at/reise-services/reiseinformation/land/ukraine"
+          probe at_aegypten.html "https://www.bmeia.gv.at/reise-services/reiseinformation/land/aegypten"
+          probe at_frankreich.html "https://www.bmeia.gv.at/reise-services/reiseinformation/land/frankreich"
           probe jp_country.xlsx "https://www.ezairyu.mofa.go.jp/html/opendata/support/country.xlsx"
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
