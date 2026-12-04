@@ -10,7 +10,7 @@ from threatmap.core.models import Advisory, SourceId
 from threatmap.core.scoring import MIN_SOURCES_DEFAULT, Score, disagreement, score
 
 # Порядок источников в карточке; Израиль — отдельный слой, в балл не идёт
-SCORED_SOURCES: tuple[SourceId, ...] = ("us", "uk", "de", "ca", "nl", "nz")
+SCORED_SOURCES: tuple[SourceId, ...] = ("us", "uk", "de", "ca", "nl", "nz", "fi", "tw")
 
 
 @dataclass(frozen=True, slots=True)

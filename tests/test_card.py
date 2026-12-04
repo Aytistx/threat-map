@@ -42,6 +42,8 @@ def test_countries_doc_marks_states_and_missing_sources() -> None:
         {"src": "de", "state": "stale"},
         {"src": "nl", "state": "not_covered"},
         {"src": "nz", "state": "not_covered"},
+        {"src": "fi", "state": "not_covered"},
+        {"src": "tw", "state": "not_covered"},
     ]
 
 

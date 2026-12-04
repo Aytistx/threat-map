@@ -22,7 +22,19 @@ from typing import Any
 import httpx
 
 from threatmap import storage
-from threatmap.adapters import ca_gac, de_aa, easa, gdacs, inform, nl_bz, nz_mfat, uk_fcdo, us_state
+from threatmap.adapters import (
+    ca_gac,
+    de_aa,
+    easa,
+    fi_um,
+    gdacs,
+    inform,
+    nl_bz,
+    nz_mfat,
+    tw_boca,
+    uk_fcdo,
+    us_state,
+)
 from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
@@ -51,7 +63,17 @@ TIMEOUT_S = 30.0
 RETRIES = 2
 DETAIL_CONCURRENCY = 8
 # Резкое падение числа стран — признак смены формата, а не мира во всём мире
-MIN_COUNTRIES = {"us": 150, "uk": 150, "de": 150, "ca": 150, "nl": 150, "nz": 100, "easa": 3}
+MIN_COUNTRIES = {
+    "us": 150,
+    "uk": 150,
+    "de": 150,
+    "ca": 150,
+    "nl": 150,
+    "nz": 100,
+    "fi": 120,
+    "tw": 150,
+    "easa": 3,
+}
 # GOV.UK ограничивает частоту запросов — не больше нескольких параллельно
 UK_CONCURRENCY = 4
 # SafeTravel — обычный сайт, не API: страницы стран тянем бережно
@@ -166,6 +188,16 @@ async def _collect_nz(client: httpx.AsyncClient, now: datetime, cfg: dict[str, A
     return nz_mfat.parse(index, details=details, fetched_at=now)
 
 
+async def _collect_fi(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    page = (await _get_bytes(client, fi_um.URL)).decode("utf-8", "replace")
+    return fi_um.parse(page, fetched_at=now)
+
+
+async def _collect_tw(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    page = (await _get_bytes(client, tw_boca.URL)).decode("utf-8", "replace")
+    return tw_boca.parse(page, name_to_iso2=cfg["en_name_to_iso2"], fetched_at=now)
+
+
 async def _collect_easa(
     client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]
 ) -> ParseResult:
@@ -181,6 +213,8 @@ COLLECTORS: dict[str, Collector] = {
     "ca": _collect_ca,
     "nl": _collect_nl,
     "nz": _collect_nz,
+    "fi": _collect_fi,
+    "tw": _collect_tw,
     "easa": _collect_easa,
 }
 
