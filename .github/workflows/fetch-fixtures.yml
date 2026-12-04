@@ -92,6 +92,31 @@ jobs:
           get fx/nz/ukraine.html "https://www.safetravel.govt.nz/destinations/ukraine"
           get fx/nz/thailand.html "https://www.safetravel.govt.nz/destinations/thailand"
           get fx/fr/thailande.html "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/thailande/"
+          # Обзор всех МИДов с уровнями (04.12): кто доступен с GitHub и в каком формате
+          mkdir -p fx/probe
+          probe() { get "fx/probe/$1" "$2"; }
+          probe jp_00A.xml "https://www.ezairyu.mofa.go.jp/html/opendata/area/00A.xml"
+          probe jp_newarrivalL.xml "https://www.ezairyu.mofa.go.jp/html/opendata/area/newarrivalL.xml"
+          probe jp_0091A.xml "https://www.ezairyu.mofa.go.jp/html/opendata/country/0091A.xml"
+          probe tw_list.html "https://www.boca.gov.tw/sp-trwa-list-1-html"
+          probe tw_dataset.html "https://data.gov.tw/dataset/116026"
+          probe fi_list.html "https://um.fi/matkustustiedotteet"
+          probe at_reiseinfo.html "https://www.bmeia.gv.at/reise-services/reiseinformation"
+          probe at_warn.html "https://www.bmeia.gv.at/reise-services/reisewarnungen"
+          probe dk_list.html "https://um.dk/rejse-og-ophold/rejse-til-udlandet/rejsevejledninger"
+          probe be_list.html "https://diplomatie.belgium.be/nl/reisadviezen"
+          probe se_list.html "https://www.regeringen.se/uds-reseinformation/"
+          probe no_list.html "https://www.regjeringen.no/no/tema/utenrikssaker/reiseinformasjon/id2412558/"
+          probe cz_list.html "https://mzv.gov.cz/jnp/cz/cestujeme/aktualni_doporuceni_a_varovani/index.html"
+          probe ee_list.html "https://reisitargalt.vm.ee/"
+          probe lt_list.html "https://keliauk.urm.lt/"
+          probe it_list.html "https://www.viaggiaresicuri.it/"
+          probe es_list.html "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Recomendaciones-de-viaje.aspx"
+          probe ch_list.html "https://www.eda.admin.ch/eda/de/home/vertretungen-und-reisehinweise.html"
+          probe sg_list.html "https://www.mfa.gov.sg/Services/Singapore-Citizens/Travel-Page"
+          probe hk_ota.html "https://www.sb.gov.hk/eng/ota/"
+          probe kr_0404.html "https://www.0404.go.kr/"
+          probe hu_list.html "https://konzinfo.mfa.gov.hu/utazasi-figyelmeztetesek"
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
         run: |
