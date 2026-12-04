@@ -4,9 +4,9 @@
 Green/Orange/Red (ожидаемое гуманитарное воздействие), лицензия CC BY 4.0
 (указана в самом фиде). Показываем текущие события и закончившиеся недавно.
 
-Ограничение: у события на несколько стран фид даёт один ISO3 (первой страны),
-остальные — только названиями; привязываем событие к этой первой стране,
-а точка на карте ставится по координатам события.
+У события на несколько стран фид даёт один ISO3 (первой страны), остальные —
+только английскими названиями; их сопоставляем по таблице gdacs_name_to_iso2.
+Несопоставленные названия (часто это не страны: «Aleutian Islands») пропускаем.
 """
 
 from __future__ import annotations
@@ -33,7 +33,8 @@ class Event:
     id: str
     type: str
     alert: str
-    country: str | None
+    country: str | None  # страна из ISO3 фида
+    countries: list[str]  # все затронутые страны, которые удалось сопоставить
     countries_text: str
     title: str
     lat: float
@@ -59,7 +60,11 @@ def _date(value: str) -> datetime | None:
 
 
 def parse(
-    xml_text: str, *, iso3_to_iso2: Mapping[str, str], now: datetime
+    xml_text: str,
+    *,
+    iso3_to_iso2: Mapping[str, str],
+    now: datetime,
+    name_to_iso2: Mapping[str, str] | None = None,
 ) -> tuple[list[Event], list[str]]:
     try:
         root = ET.fromstring(xml_text)
@@ -91,15 +96,21 @@ def parse(
         start = _date(_text(item, "gdacs:fromdate"))
         link = _text(item, "link").replace("http://", "https://", 1)
         iso3 = _text(item, "gdacs:iso3").upper()
+        names = [p.strip() for p in _text(item, "gdacs:country").split(",") if p.strip()]
+        primary = iso3_to_iso2.get(iso3)
+        codes = [primary] if primary else []
+        for name in names:
+            code = (name_to_iso2 or {}).get(name)
+            if code and code not in codes:
+                codes.append(code)
         events.append(
             Event(
                 id=guid,
                 type=etype,
                 alert=alert,
-                country=iso3_to_iso2.get(iso3),
-                countries_text=", ".join(
-                    p.strip() for p in _text(item, "gdacs:country").split(",") if p.strip()
-                ),
+                country=primary,
+                countries=codes,
+                countries_text=", ".join(names),
                 title=_text(item, "title"),
                 lat=lat,
                 lon=lon,

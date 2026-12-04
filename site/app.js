@@ -420,7 +420,9 @@
   }
 
   function gdacsEventsFor(iso) {
-    return state.gdacs ? state.gdacs.events.filter(function (e) { return e.country === iso; }) : [];
+    return state.gdacs ? state.gdacs.events.filter(function (e) {
+      return (e.countries || [e.country]).indexOf(iso) >= 0;
+    }) : [];
   }
 
   function gdacsItem(e) {

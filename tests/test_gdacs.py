@@ -40,3 +40,23 @@ def test_old_finished_events_dropped(countries_cfg: dict[str, Any]) -> None:
 def test_broken_feed_is_failure(bad: str) -> None:
     with pytest.raises(ValueError):
         gdacs.parse(bad, iso3_to_iso2={}, now=NOW)
+
+
+def test_multi_country_event_mapped_by_names(countries_cfg: dict[str, Any]) -> None:
+    events, _ = gdacs.parse(
+        RSS,
+        iso3_to_iso2=countries_cfg["iso3_to_iso2"],
+        name_to_iso2=countries_cfg["gdacs_name_to_iso2"],
+        now=NOW,
+    )
+    # Засуха: в фиде ISO3 только Арубы, остальные страны — названиями
+    drought = next(e for e in events if e.type == "DR" and e.alert == "Orange")
+    assert drought.country == "AW"
+    assert {"AW", "BR", "CO", "VE", "GY", "SR"} <= set(drought.countries)
+    assert drought.countries[0] == "AW"
+
+
+def test_name_map_values_are_alpha2(countries_cfg: dict[str, Any]) -> None:
+    import re
+
+    assert all(re.fullmatch(r"[A-Z]{2}", c) for c in countries_cfg["gdacs_name_to_iso2"].values())
