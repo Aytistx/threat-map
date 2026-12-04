@@ -186,7 +186,7 @@ async def _get_bytes(client: httpx.AsyncClient, url: str) -> bytes:
         except httpx.HTTPError as exc:
             last = exc
             await asyncio.sleep(2**attempt)
-    raise RuntimeError(f"{url}: {last}")
+    raise RuntimeError(f"{url}: {last!r}")  # repr: у таймаутов httpx пустой str
 
 
 async def _collect_inform(
