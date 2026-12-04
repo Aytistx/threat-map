@@ -79,28 +79,18 @@ jobs:
           fi
           get fx/inform/results_page.html "https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Risk/Results-and-data"
           get fx/inform/INFORM_Risk_Mid_2026_v073.xlsx "https://drmkc.jrc.ec.europa.eu/inform-index/Portals/0/InfoRM/2026/INFORM_Risk_Mid_2026_v073.xlsx"
-          # Кандидаты в новые МИДы: Нидерланды (open data), Ирландия, Новая Зеландия, Польша
-          mkdir -p fx/nl fx/ie fx/nz fx/pl
+          # Нидерланды и Новая Зеландия. Ирландия (ireland.ie, api.ireland.ie) отвечает раннерам
+          # GitHub 403/таймаутом, Польша (Odyseusz) закрыта защитой от ботов — 04.12 убраны
+          mkdir -p fx/nl fx/nz
           NL=https://opendata.nederlandwereldwijd.nl/v2/sources/nederlandwereldwijd/infotypes
           get fx/nl/traveladvice.json "$NL/traveladvice?output=json"
           get fx/nl/traveladvice_p2.json "$NL/traveladvice?output=json&offset=25&rows=25"
           get fx/nl/traveladvice_all.json "$NL/traveladvice?output=json&rows=300"
           get fx/nl/ukraine.json "$NL/countries/ukr/traveladvice?output=json"
           get fx/nl/openapi.json "https://opendata.nederlandwereldwijd.nl/v2/sources/nederlandwereldwijd/openapi.json"
-          get fx/ie/api_index.html "https://api.ireland.ie/en/dfa/overseas-travel/advice/"
-          get fx/ie/api_ukraine.html "https://api.ireland.ie/en/dfa/overseas-travel/advice/ukraine/"
-          get fx/ie/api_senegal.html "https://api.ireland.ie/en/dfa/overseas-travel/advice/senegal/"
-          get fx/pl/emb_ukraina.html "https://www.gov.pl/web/ukraina/informacje-dla-podrozujacych"
-          get fx/pl/emb_tajlandia.html "https://www.gov.pl/web/tajlandia/informacje-dla-podrozujacych"
-          get fx/ie/advice_index.html "https://www.ireland.ie/en/dfa/overseas-travel/advice/"
-          get fx/ie/ukraine.html "https://www.ireland.ie/en/dfa/overseas-travel/advice/ukraine/"
-          get fx/ie/senegal.html "https://www.ireland.ie/en/dfa/overseas-travel/advice/senegal/"
           get fx/nz/destinations.html "https://www.safetravel.govt.nz/destinations"
           get fx/nz/ukraine.html "https://www.safetravel.govt.nz/destinations/ukraine"
           get fx/nz/thailand.html "https://www.safetravel.govt.nz/destinations/thailand"
-          get fx/pl/index.html "https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych"
-          get fx/pl/ukraina.html "https://www.gov.pl/web/dyplomacja/ukraina"
-          get fx/pl/odyseusz.html "https://odyseusz.msz.gov.pl/"
           get fx/fr/thailande.html "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/thailande/"
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
