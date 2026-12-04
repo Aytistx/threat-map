@@ -4663,6 +4663,13 @@
 "level": 0,
 "partial_level": null
 },
+"nl:VI": {
+"excerpt_hash": "3a05cc1d591290e65e813630556797fe8aa8eeb0b0e9fcd6a422c9026bb828e3",
+"flags": [],
+"has_partial": false,
+"level": 0,
+"partial_level": null
+},
 "nl:VN": {
 "excerpt_hash": "770f64874cc9f8fce91050c23ed6f2ea482fb720ec2cddf4e3bf0d7366853e3b",
 "flags": [],
@@ -9139,7 +9146,7 @@
 "VC": 0,
 "VE": 2,
 "VG": 0,
-"VI": null,
+"VI": 0,
 "VN": 0,
 "VU": 0,
 "WF": 0,
