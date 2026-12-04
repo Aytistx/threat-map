@@ -325,7 +325,15 @@
   }
 
   // ---- поделиться ----
-  function countryLink(iso) { return absUrl(location.pathname.replace(/[^/]*$/, "")) + "#country=" + iso; }
+  // Бот с включённым Main Mini App: ссылка t.me/<бот>?startapp=XX открывает карту внутри Telegram
+  var BOT_APP_URL = "https://t.me/triporskipbot";
+  function siteLink(iso) { return absUrl(location.pathname.replace(/[^/]*$/, "")) + "#country=" + iso; }
+  // Из Telegram делимся ссылкой на Mini App (откроется в Telegram), из браузера — на сайт:
+  // у получателя в браузере может не быть Telegram
+  // telegram-web-app.js создаёт объект и в обычном браузере (initData = ""), поэтому
+  // «внутри Telegram» — только при непустом initData
+  function inTelegram() { return !!(tg && tg.initData); }
+  function countryLink(iso) { return inTelegram() ? BOT_APP_URL + "?startapp=" + iso : siteLink(iso); }
 
   function toast(text) {
     var el = document.getElementById("toast");
@@ -339,7 +347,7 @@
     var url = countryLink(iso);
     var text = t("share_text", { country: countryName(iso) });
     // В Telegram — штатное окно «переслать», в браузере — системное меню или копирование
-    if (tg && tg.openTelegramLink) {
+    if (inTelegram() && tg.openTelegramLink) {
       tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text));
       return;
     }
