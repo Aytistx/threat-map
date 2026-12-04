@@ -38,8 +38,9 @@ from threatmap.adapters import (
     us_state,
 )
 from threatmap.core.changes import State, detect, snapshot
+from threatmap.core.history import level_history
 from threatmap.core.models import Advisory, ParseResult, Signal
-from threatmap.core.view import build_views
+from threatmap.core.view import CountryView, build_views
 from threatmap.output import (
     METHODOLOGY_VERSION,
     countries_doc,
@@ -401,6 +402,43 @@ def _translate(advisories: list[Advisory], signals: list[Signal]) -> Translated:
     return excerpts, evidence, region_tr
 
 
+# Когда начали вести источники, подключённые до появления поля since в state.json
+_KNOWN_SINCE = {
+    **dict.fromkeys(("us", "uk", "de", "ca", "easa"), datetime(2026, 12, 3, tzinfo=UTC)),
+    **dict.fromkeys(("nl", "nz", "fi", "tw", "at", "jp"), datetime(2026, 12, 4, tzinfo=UTC)),
+}
+
+
+def _sources_since(prev: State, current: set[str], now: datetime) -> dict[str, datetime]:
+    """Дата начала истории по каждому источнику: из прошлого снимка, иначе — сейчас."""
+    known = dict(prev.since)
+    for key in prev.advisories:
+        src = key.split(":")[0]
+        known.setdefault(src, _KNOWN_SINCE.get(src, now))
+    for src in current:
+        known.setdefault(src, now)
+    return known
+
+
+def _attach_history(
+    details: dict[str, dict[str, Any]],
+    views: dict[str, CountryView],
+    signals: list[Signal],
+    since: dict[str, datetime],
+    now: datetime,
+) -> None:
+    for code, view in views.items():
+        current = {a.source: a.reading.level for a in view.advisories}
+        history = level_history(signals, country=code, current=current, since=since, now=now)
+        details[code]["history"] = {
+            src: [
+                {"from": s.start.isoformat(), "to": s.end.isoformat(), "level": s.level}
+                for s in segments
+            ]
+            for src, segments in history.items()
+        }
+
+
 def _write_country_files(directory: Path, details: dict[str, dict[str, Any]]) -> None:
     # Старые файлы стран, которых больше нет в данных, иначе карта откроет устаревшую карточку
     if directory.exists():
@@ -464,6 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     views = build_views(advisories)
     consensus = {code: v.score.consensus_level for code, v in views.items()}
     signals: list[Signal] = []
+    since: dict[str, datetime] = {}
     if args.state is not None:
         # Источник, упавший в этом запуске, не должен выглядеть как «все его страны исчезли»:
         # его прошлый снимок переносим как есть
@@ -482,11 +521,13 @@ def main(argv: list[str] | None = None) -> int:
         stable = consensus if not failed and not joined else {}
         new_signals = detect(prev, advisories, stable, at=now)
         storage.append_changes(args.state, new_signals)
+        since = _sources_since(prev, {a.source for a in advisories}, now)
         storage.save_state(
             args.state,
             State(
                 advisories={**kept, **current.advisories},
                 consensus=current.consensus if not failed else prev.consensus,
+                since=since,
             ),
         )
         log.info("новых изменений: %d", len(new_signals))
@@ -506,6 +547,7 @@ def main(argv: list[str] | None = None) -> int:
         region_tr=region_tr,
     )
     summary, details = split_countries_doc(full_doc)
+    _attach_history(details, views, signals, since, now)
     _write_json(args.out / "countries.json", summary)
     _write_country_files(args.out / "country", details)
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now, evidence_tr=evidence_tr))

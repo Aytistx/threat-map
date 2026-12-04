@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from threatmap.core.models import Advisory, Signal, SignalKind, Strength
@@ -84,6 +84,8 @@ class State:
     advisories: Mapping[str, SnapshotEntry]  # ключ "us:UA"
     consensus: Mapping[str, int | None]
     detectors: int = DETECTORS_VERSION  # с какой версией детекторов снят снимок
+    # С какого момента ведём историю каждого источника (для графика уровней)
+    since: Mapping[str, datetime] = field(default_factory=dict)
 
 
 EMPTY_STATE = State(advisories={}, consensus={})

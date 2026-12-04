@@ -124,7 +124,10 @@ window.I18N = {
     "gdacs_type_WF": "Wildfire",
     "gdacs_type_TS": "Tsunami",
     "regions_title": "Areas with a different level",
-    "regions_note": "the ministry's own wording; level read from its standard phrase (heuristic)"
+    "regions_note": "the ministry's own wording; level read from its standard phrase (heuristic)",
+    "history_title": "Level history",
+    "history_now": "now",
+    "history_no_changes": "No ministry has changed its level since {date}. History is recorded from that day."
   },
   "es": {
     "title": "Mapa de amenazas",
@@ -250,7 +253,10 @@ window.I18N = {
     "gdacs_type_WF": "Incendio forestal",
     "gdacs_type_TS": "Tsunami",
     "regions_title": "Zonas con otro nivel",
-    "regions_note": "texto del propio ministerio; nivel según su frase estándar (heurística)"
+    "regions_note": "texto del propio ministerio; nivel según su frase estándar (heurística)",
+    "history_title": "Historial de niveles",
+    "history_now": "ahora",
+    "history_no_changes": "Ningún ministerio ha cambiado su nivel desde el {date}. El historial se registra desde ese día."
   },
   "ru": {
     "title": "Карта угроз",
@@ -376,7 +382,10 @@ window.I18N = {
     "gdacs_type_WF": "Лесной пожар",
     "gdacs_type_TS": "Цунами",
     "regions_title": "Районы с другим уровнем",
-    "regions_note": "формулировка самого МИДа; уровень — по его стандартной фразе (эвристика)"
+    "regions_note": "формулировка самого МИДа; уровень — по его стандартной фразе (эвристика)",
+    "history_title": "История уровней",
+    "history_now": "сейчас",
+    "history_no_changes": "С {date} ни один МИД не менял уровень. История ведётся с этого дня."
   },
   "uk": {
     "title": "Мапа загроз",
@@ -502,6 +511,9 @@ window.I18N = {
     "gdacs_type_WF": "Лісова пожежа",
     "gdacs_type_TS": "Цунамі",
     "regions_title": "Райони з іншим рівнем",
-    "regions_note": "формулювання самого МЗС; рівень — за його стандартною фразою (евристика)"
+    "regions_note": "формулювання самого МЗС; рівень — за його стандартною фразою (евристика)",
+    "history_title": "Історія рівнів",
+    "history_now": "зараз",
+    "history_no_changes": "З {date} жодне МЗС не змінювало рівень. Історія ведеться з цього дня."
   }
 };

@@ -173,6 +173,37 @@
     state.feedOpen = true;
   }
 
+  // ---- история уровней ----
+  // Полоса на каждый МИД: цвет — уровень, ширина — сколько времени он держался
+  function historyBlock(c) {
+    var h = c.history || {};
+    var srcs = SOURCE_ORDER.filter(function (s) { return h[s] && h[s].length; });
+    if (!srcs.length) return "";
+    var t0 = Infinity, t1 = -Infinity, changed = false;
+    srcs.forEach(function (s) {
+      t0 = Math.min(t0, new Date(h[s][0].from).getTime());
+      t1 = Math.max(t1, new Date(h[s][h[s].length - 1].to).getTime());
+      if (h[s].length > 1) changed = true;
+    });
+    var span = Math.max(t1 - t0, 1);
+    var rows = srcs.map(function (s) {
+      var segs = h[s];
+      var lead = (new Date(segs[0].from).getTime() - t0) / span * 100;
+      var bars = (lead > 0.5 ? '<i class="hist-gap" style="width:' + lead + '%"></i>' : "")
+        + segs.map(function (g) {
+          var w = (new Date(g.to).getTime() - new Date(g.from).getTime()) / span * 100;
+          var lv = g.level === null || g.level === undefined ? "none" : g.level;
+          var tip = (lv === "none" ? t("level_none") : t("level_" + lv)) + ": " + formatDate(g.from) + " — " + formatDate(g.to);
+          return '<i data-level="' + lv + '" style="width:' + w + '%" title="' + esc(tip) + '"></i>';
+        }).join("");
+      return '<div class="hist-row"><span>' + esc(t("src_" + s)) + '</span><div class="hist-bar">' + bars + "</div></div>";
+    }).join("");
+    var start = formatDate(new Date(t0).toISOString());
+    return "<h3>" + esc(t("history_title")) + "</h3>" + '<div class="hist">' + rows
+      + '<div class="hist-axis"><span></span><div><span>' + esc(start) + "</span><span>" + esc(t("history_now")) + "</span></div></div></div>"
+      + (changed ? "" : '<p class="note">' + esc(t("history_no_changes", { date: start })) + "</p>");
+  }
+
   // ---- районы внутри страны ----
   // Фразы самого МИДа о районах с другим уровнем; перевод — по умолчанию, оригинал — по кнопке
   function regionsBlock(s) {
@@ -292,6 +323,8 @@
 
     html += gdacsBlock(iso);
     html += informBlock(iso);
+
+    html += historyBlock(c);
 
     if (c.changes && c.changes.length) {
       html += "<h3>" + esc(t("recent_changes")) + "</h3>"

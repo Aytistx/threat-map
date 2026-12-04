@@ -38,6 +38,7 @@ def load_state(directory: Path) -> State:
         consensus=data["consensus"],
         # Снимки до появления версии сняты первым набором детекторов
         detectors=int(data.get("detectors", 1)),
+        since={k: datetime.fromisoformat(v) for k, v in data.get("since", {}).items()},
     )
 
 
@@ -55,6 +56,7 @@ def save_state(directory: Path, state: State) -> None:
         },
         "consensus": dict(sorted(state.consensus.items())),
         "detectors": state.detectors,
+        "since": {k: v.isoformat() for k, v in sorted(state.since.items())},
     }
     directory.mkdir(parents=True, exist_ok=True)
     (directory / STATE_FILE).write_text(

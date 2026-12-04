@@ -94,3 +94,15 @@ def test_output_is_split_into_summary_and_country_files(
     assert detail["consensus"] == summary["UA"]["consensus"] and detail["sources"]
     assert not (out / "country" / "ZZ.json").exists()
     assert {p.stem for p in (out / "country").glob("*.json")} == set(summary)
+
+
+def test_country_files_carry_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run, "collect", _fake_collect())
+    out, state = tmp_path / "out", tmp_path / "state"
+    args = ["--out", str(out), "--state", str(state), "--no-translate"]
+    assert run.main(args) == 0
+    assert run.main(args) == 0
+    detail = json.loads((out / "country" / "UA.json").read_text(encoding="utf-8"))
+    # Источник ведётся с первого запуска — один отрезок с текущим уровнем
+    us = detail["history"]["us"]
+    assert len(us) == 1 and us[0]["level"] == 3 and us[0]["from"] < us[0]["to"]

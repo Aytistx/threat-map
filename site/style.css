@@ -131,6 +131,17 @@ h3 { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
 .src-raw { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
 .src-excerpt { font-size: 14px; margin: 10px 0 0; padding: 10px 12px; background: var(--bg2); border-radius: 10px; }
 .src-tags { margin-top: 8px; }
+.hist { margin: 4px 0 6px; }
+.hist-row { display: grid; grid-template-columns: 38% 1fr; gap: 8px; align-items: center; margin: 5px 0; font-size: 11.5px; color: var(--muted); }
+.hist-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-bar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--bg2); }
+.hist-bar i { display: block; height: 100%; }
+.hist-bar i[data-level="0"] { background: var(--l0); } .hist-bar i[data-level="1"] { background: var(--l1); }
+.hist-bar i[data-level="2"] { background: var(--l2); } .hist-bar i[data-level="3"] { background: var(--l3); }
+.hist-bar i[data-level="none"] { background: var(--lnone); }
+.hist-bar i.hist-gap { background: transparent; }
+.hist-axis { display: grid; grid-template-columns: 38% 1fr; gap: 8px; font-size: 10.5px; color: var(--muted); }
+.hist-axis div { display: flex; justify-content: space-between; }
 .src-regions { margin-top: 10px; }
 .src-regions-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 .src-regions ul { list-style: none; margin: 0; padding: 0; }
