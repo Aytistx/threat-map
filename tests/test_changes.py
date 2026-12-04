@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -116,3 +117,23 @@ def test_canada_wording_change_is_not_a_signal() -> None:
     a = adv("ca", "FR", R(1), excerpt="Exercise caution. Health notice updated.")
     b = adv("ca", "FR", R(1), excerpt="Exercise caution. Entry requirements updated.")
     assert detect(snapshot([a], {}), [b], {}, at=LATER) == []
+
+
+def test_new_detectors_do_not_fire_on_old_text(tmp_path: Path) -> None:
+    from threatmap.core.changes import DETECTORS_VERSION, State
+
+    a = adv("us", "YE", R(3), text="Depart immediately.")
+    old = snapshot([a], {})
+    # Снимок снят старыми детекторами, которые эту фразу не видели
+    stale = State(
+        advisories={k: replace(v, flags=()) for k, v in old.advisories.items()},
+        consensus={},
+        detectors=DETECTORS_VERSION - 1,
+    )
+    assert detect(stale, [a], {}, at=LATER) == []
+    # Та же ситуация при той же версии — это настоящее появление фразы
+    fresh = replace(stale, detectors=DETECTORS_VERSION)
+    assert [s.kind for s in detect(fresh, [a], {}, at=LATER)] == [K.LEAVE_NOW]
+    # Версия переживает запись и чтение; старые файлы без поля читаются как версия 1
+    storage.save_state(tmp_path, fresh)
+    assert storage.load_state(tmp_path).detectors == DETECTORS_VERSION

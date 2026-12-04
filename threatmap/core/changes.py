@@ -20,6 +20,10 @@ from threatmap.core.models import Advisory, Signal, SignalKind, Strength
 from threatmap.core.text import sentences, text_hash, truncate
 
 EVIDENCE_MAX_LEN = 220
+# Версия набора текстовых детекторов. Новые фразы находят то, что висит в текстах
+# давно: в первый запуск после смены версии флаги только запоминаем, без сигналов
+# (2 — нидерландские фразы)
+DETECTORS_VERSION = 2
 # Канада кладёт в выдержку «последнее обновление» (вплоть до заметок о прививках) —
 # смена текста у неё почти всегда шум; её смену уровня ловим как обычно
 WORDING_SOURCES = frozenset({"us", "uk", "de"})
@@ -79,6 +83,7 @@ class SnapshotEntry:
 class State:
     advisories: Mapping[str, SnapshotEntry]  # ключ "us:UA"
     consensus: Mapping[str, int | None]
+    detectors: int = DETECTORS_VERSION  # с какой версией детекторов снят снимок
 
 
 EMPTY_STATE = State(advisories={}, consensus={})
@@ -153,6 +158,7 @@ def detect(
         return []
     signals: list[Signal] = []
     prev_has_easa = any(k.startswith("easa:") for k in prev.advisories)
+    same_detectors = prev.detectors == DETECTORS_VERSION
     for adv in advisories:
         old = prev.advisories.get(key(adv))
         if adv.source == "easa":
@@ -179,7 +185,7 @@ def detect(
         ):
             signals.append(_signal(SignalKind.WORDING_CHANGED, adv, Strength.LOW, adv.excerpt, at))
         for kind, evidence in text_flags(adv.text).items():
-            if kind.value not in old.flags:
+            if same_detectors and kind.value not in old.flags:
                 signals.append(_signal(kind, adv, Strength.HIGH, evidence, at))
     for country, level in consensus.items():
         old_level = prev.consensus.get(country)
