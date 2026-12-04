@@ -16,5 +16,9 @@
 - UI: en / es / ru / uk, все строки в `site/i18n.js`; выдержки переводятся на все эти языки.
 - Комментарии на русском — «почему», а не «что».
 
+## Коммиты
+- Автор — владелец репозитория: `git config user.name "Aytistx"`, `user.email "192043167+Aytistx@users.noreply.github.com"`.
+  Не `vadym@users.noreply.github.com`: этот адрес GitHub привязывает к чужому аккаунту `vadym`.
+
 ## Фикстуры
 Реальные ответы источников снимает workflow `fetch-fixtures` в ветку `fixtures`.
