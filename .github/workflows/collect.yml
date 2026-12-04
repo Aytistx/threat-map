@@ -98,6 +98,10 @@ jobs:
             git commit -qm "data $(date -u +%Y-%m-%dT%H:%MZ)"
             git push -q origin data
           fi
+      # Telegram держит старые app.js/style.css в кэше webview: версия коммита в адресе
+      # заставляет его взять новые файлы сразу после деплоя
+      - name: Cache-busting
+        run: sed -i "s/__V__/${GITHUB_SHA::7}/g" site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
