@@ -179,13 +179,22 @@
     });
     sources.forEach(function (s, i) {
       var sl = s.level === null || s.level === undefined ? "none" : s.level;
-      html += '<div class="src" data-level="' + sl + '">'
-        + '<div class="src-name">' + esc(t("src_" + s.src)) + "</div>"
-        + '<div class="src-level">' + esc(sl === "none" ? t("level_none") : t("level_" + sl)) + "</div>"
-        + '<div class="src-raw">' + esc(t("source_level")) + ": " + esc(s.raw) + "</div>";
-      if (s.partial_level !== null && s.partial_level !== undefined) {
-        html += '<div class="note">▨ ' + esc(t("regional_level", { level: t("level_" + s.partial_level) })) + "</div>";
-      } else if (s.has_partial) {
+      var pl = s.partial_level === null || s.partial_level === undefined ? null : s.partial_level;
+      // Предупреждение только по регионам (UK по Украине: страна 0, регионы 3) — крупно
+      // показываем регионы, иначе «Обычные меры» читаются как оценка всей страны
+      var regionsFirst = pl !== null && (sl === "none" || pl > sl);
+      html += '<div class="src" data-level="' + (regionsFirst ? pl : sl) + '">'
+        + '<div class="src-name">' + esc(t("src_" + s.src)) + "</div>";
+      if (regionsFirst) {
+        html += '<div class="src-level">▨ ' + esc(t("regional_level", { level: t("level_" + pl) })) + "</div>"
+          + '<div class="note">' + esc(t("rest_level", { level: sl === "none" ? t("level_none") : t("level_" + sl) })) + "</div>";
+      } else {
+        html += '<div class="src-level">' + esc(sl === "none" ? t("level_none") : t("level_" + sl)) + "</div>";
+      }
+      html += '<div class="src-raw">' + esc(t("source_level")) + ": " + esc(s.raw) + "</div>";
+      if (pl !== null && !regionsFirst) {
+        html += '<div class="note">▨ ' + esc(t("regional_level", { level: t("level_" + pl) })) + "</div>";
+      } else if (pl === null && s.has_partial) {
         html += '<div class="note">▨ ' + esc(t("partial_unknown")) + "</div>";
       }
       if (s.excerpt) {
