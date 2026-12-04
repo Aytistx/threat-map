@@ -14,8 +14,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
-from threatmap.core.normalize import normalize_tw
+from threatmap.core.normalize import normalize_tw, tw_color_level
 from threatmap.core.text import collapse_ws, text_hash
 
 URL = "https://www.boca.gov.tw/sp-trwa-list-1-html"
@@ -23,7 +24,7 @@ BASE = "https://www.boca.gov.tw"
 
 _ROW_RE = re.compile(
     r'<td data-title="國家">\s*<a href="([^"]+)" title="[^"]*" id="([^"]*)">[^<]*</a>\s*</td>\s*'
-    r'<td data-title="國家地區">[^<]*</td>\s*<td data-title="最新警示分級">\s*'
+    r'<td data-title="國家地區">([^<]*)</td>\s*<td data-title="最新警示分級">\s*'
     r'<span class="square (\w+?)block"></span>([^<]*)</td>',
     re.S,
 )
@@ -37,6 +38,7 @@ class _Country:
     whole: str | None = None
     whole_label: str = ""
     regions: list[str] = field(default_factory=list)
+    region_names: list[str] = field(default_factory=list)
 
 
 def country_code(row_id: str, name_to_iso2: Mapping[str, str]) -> str | None:
@@ -50,7 +52,7 @@ def parse(page: str, *, name_to_iso2: Mapping[str, str], fetched_at: datetime) -
     countries: dict[str, _Country] = {}
     errors: list[str] = []
     seen_ids: set[str] = set()
-    for href, row_id, color, label in rows:
+    for href, row_id, region_name, color, label in rows:
         code = country_code(row_id, name_to_iso2)
         if code is None:
             errors.append(f"TW: страна не сопоставлена: {row_id!r}")
@@ -58,6 +60,7 @@ def parse(page: str, *, name_to_iso2: Mapping[str, str], fetched_at: datetime) -
         entry = countries.setdefault(code, _Country(url=BASE + href))
         if row_id in seen_ids or row_id in REGION_OF:
             entry.regions.append(color)
+            entry.region_names.append(collapse_ws(region_name))
         else:
             seen_ids.add(row_id)
             entry.whole, entry.whole_label, entry.url = color, collapse_ws(label), BASE + href
@@ -78,6 +81,14 @@ def parse(page: str, *, name_to_iso2: Mapping[str, str], fetched_at: datetime) -
                 url=entry.url,
                 published_at=None,
                 fetched_at=fetched_at,
+                regions=regions.collect(
+                    zip(
+                        (tw_color_level(c) for c in entry.regions),
+                        entry.region_names,
+                        strict=True,
+                    ),
+                    whole=reading.level,
+                ),
             )
         )
     return ParseResult(advisories=tuple(advisories), errors=tuple(errors))

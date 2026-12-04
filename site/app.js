@@ -173,6 +173,24 @@
     state.feedOpen = true;
   }
 
+  // ---- районы внутри страны ----
+  // Фразы самого МИДа о районах с другим уровнем; перевод — по умолчанию, оригинал — по кнопке
+  function regionsBlock(s) {
+    if (!s.regions || !s.regions.length) return "";
+    var anyTr = false;
+    var items = s.regions.map(function (r) {
+      var tr = r.tr && r.tr[state.lang];
+      if (tr) anyTr = true;
+      return '<li><span class="reg-level" data-level="' + r.level + '">' + esc(t("level_" + r.level)) + "</span>"
+        + '<span class="reg-text" lang="' + state.lang + '"' + (tr ? "" : " hidden") + ">" + esc(tr || "") + "</span>"
+        + '<span class="reg-text" lang="' + srcLang(s.src) + '"' + (tr ? " hidden" : "") + ">" + esc(r.text) + "</span></li>";
+    }).join("");
+    return '<div class="src-regions"><div class="src-regions-title">' + esc(t("regions_title")) + "</div><ul>" + items + "</ul>"
+      + '<div class="excerpt-note"><span>' + esc(t(anyTr ? "machine_translation" : "original_text")) + " · " + esc(t("regions_note")) + "</span>"
+      + (anyTr ? '<button type="button" class="link-btn" data-reg-toggle>' + esc(t("show_original")) + "</button>" : "")
+      + "</div></div>";
+  }
+
   // ---- разногласия ----
   function worstLevel(s) {
     if (s.level === null || s.level === undefined) return null;
@@ -300,6 +318,7 @@
       }
       // Уровень 0 без оговорок: данные есть, просто рисков не выделено — иначе блок выглядит пустым
       if (s.state === "no_risks") html += '<div class="note src-calm">' + esc(t("src_no_risks")) + "</div>";
+      html += regionsBlock(s);
       if (s.tags && s.tags.length) {
         html += '<div class="tags src-tags">' + s.tags.map(function (tag) {
           return '<span class="tag">' + esc(t("tag_" + tag)) + "</span>";
@@ -324,6 +343,23 @@
         quotes[1].hidden = showingOriginal;
         btn.textContent = t(showingOriginal ? "show_original" : "show_translation");
         box.querySelector(".excerpt-note span").textContent = t(showingOriginal ? "machine_translation" : "original_text");
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-reg-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var box = btn.closest(".src-regions");
+        var showingOriginal = btn.dataset.orig === "1";
+        Array.prototype.forEach.call(box.querySelectorAll("li"), function (li) {
+          var spans = li.querySelectorAll(".reg-text");
+          // Пункт без перевода всегда показывает оригинал
+          if (!spans[0].textContent) return;
+          spans[0].hidden = !showingOriginal;
+          spans[1].hidden = showingOriginal;
+        });
+        btn.dataset.orig = showingOriginal ? "0" : "1";
+        btn.textContent = t(showingOriginal ? "show_original" : "show_translation");
+        box.querySelector(".excerpt-note span").textContent =
+          t(showingOriginal ? "machine_translation" : "original_text") + " · " + t("regions_note");
       });
     });
     Array.prototype.forEach.call(body.querySelectorAll(".src-link"), function (btn) {

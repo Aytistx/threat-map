@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import Any
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN, merge_by_country
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.normalize import normalize_us
 from threatmap.core.reasons import reason_tags, us_reason_clause
@@ -99,6 +100,7 @@ def parse(
                     fetched_at=fetched_at,
                     excerpt=truncate(lead, EXCERPT_MAX_LEN) if lead else "",
                     reason_tags=reason_tags(us_reason_clause(lead)),
+                    regions=regions.collect(regions.english_sentences(text), whole=reading.level),
                 )
             )
     return ParseResult(advisories=tuple(merge_by_country(advisories)), errors=tuple(errors))

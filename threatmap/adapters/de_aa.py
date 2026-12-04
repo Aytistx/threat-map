@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.normalize import normalize_de
 from threatmap.core.text import html_blocks, html_to_text, text_hash, truncate
@@ -125,6 +126,7 @@ def parse(raw: Any, *, details: Mapping[str, Any], fetched_at: datetime) -> Pars
                 published_at=_epoch(entry.get("lastModified")),
                 fetched_at=fetched_at,
                 excerpt=truncate(section, EXCERPT_MAX_LEN) if section else "",
+                regions=regions.collect(regions.german_sentences(text), whole=reading.level),
             )
         )
     return ParseResult(advisories=tuple(advisories), errors=tuple(errors))

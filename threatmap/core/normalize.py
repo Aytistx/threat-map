@@ -227,6 +227,42 @@ def normalize_jp(flags: Sequence[int], *, nationwide: int | None) -> LevelReadin
     return _combine(whole, top)
 
 
+# --- уровни отдельных фраз о районах (core/regions.py) ---
+# Английские глаголы Госдепа/SafeTravel/FCDO и немецкие AA — по смыслу их общих шкал
+_PHRASE_LEVELS = {
+    "do not travel": 3,
+    "avoid all travel": 3,
+    "all travel": 3,  # FCDO «advises against all travel to»
+    "reconsider travel": 2,
+    "avoid non-essential travel": 2,
+    "all but essential travel": 2,  # FCDO
+    "gewarnt": 3,  # AA «Vor Reisen … wird gewarnt»
+    "abgeraten": 2,  # AA «Von Reisen … wird (dringend) abgeraten»
+}
+
+
+def phrase_level(phrase: str) -> int | None:
+    """Уровень стандартной фразы МИДа о районе; неизвестная фраза — None."""
+    return _PHRASE_LEVELS.get(" ".join(phrase.lower().split()))
+
+
+def nl_color_level(color: str) -> int | None:
+    return _NL_COLORS.get(color.lower())
+
+
+def tw_color_level(color: str) -> int | None:
+    return _TW_LEVELS.get(color)
+
+
+def jp_level(level: int) -> int | None:
+    return _JP_LEVELS.get(level)
+
+
+def at_level(stufe: int) -> int | None:
+    """Sicherheitsstufe 1..4 → 0..3."""
+    return stufe - 1 if 1 <= stufe <= 4 else None
+
+
 def merge_readings(readings: Sequence[LevelReading]) -> LevelReading:
     """Несколько записей одного источника про одну страну (Газа + Западный берег → PS).
 

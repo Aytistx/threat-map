@@ -41,6 +41,7 @@ def merge_by_country(advisories: Iterable[Advisory]) -> list[Advisory]:
                 fetched_at=items[0].fetched_at,
                 excerpt=" | ".join(a.excerpt for a in items if a.excerpt),
                 reason_tags=tuple(t for t in REASON_TAGS if t in tags),
+                regions=tuple(dict.fromkeys(r for a in items for r in a.regions)),
             )
         )
     return sorted(merged, key=lambda a: a.country)

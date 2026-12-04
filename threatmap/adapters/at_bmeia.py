@@ -11,8 +11,9 @@ import re
 from datetime import UTC, datetime
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN, merge_by_country
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
-from threatmap.core.normalize import normalize_at
+from threatmap.core.normalize import at_level, normalize_at
 from threatmap.core.reasons import reason_tags
 from threatmap.core.text import html_blocks, sentences, text_hash, truncate
 
@@ -43,11 +44,16 @@ def parse_index(page: str) -> dict[str, str]:
     return {**found, **{s: c for s, c in EXTRA.items() if s in page}}
 
 
-def parse_country(page: str) -> tuple[int | None, bool, int | None, str, datetime | None]:
-    """(ступень, только регионы, ступень остальной страны, выдержка, «seit»)."""
+CountryInfo = tuple[
+    int | None, bool, int | None, str, datetime | None, list[tuple[int | None, str]]
+]
+
+
+def parse_country(page: str) -> CountryInfo:
+    """(ступень, только регионы, ступень остальной страны, выдержка, «seit», фразы по районам)."""
     side = _SIDEBAR_RE.search(page)
     if side is None:
-        return None, False, None, "", None
+        return None, False, None, "", None, []
     stufe, regional = int(side.group(1)), bool(side.group(2))
     since = None
     if side.group(3):
@@ -65,7 +71,16 @@ def parse_country(page: str) -> tuple[int | None, bool, int | None, str, datetim
             break
     blocks = html_blocks(paras[0]) if paras else []
     lead = " ".join(sentences(" ".join(blocks))[:2]) if blocks else ""
-    return stufe, regional, rest, truncate(lead, EXCERPT_MAX_LEN) if lead else "", since
+    # Каждый абзац со ступенью — отдельная фраза о районе: «Sicherheitsstufe 3 … gilt für …»
+    # Один абзац на ступень: та же ступень повторяется в карточке сверху и в разделе ниже
+    notes: list[tuple[int | None, str]] = []
+    used: set[int | None] = set()
+    for para in paras:
+        if (m := _STUFE_RE.search(para)) and (lvl := at_level(int(m.group(1)))) not in used:
+            used.add(lvl)
+            notes.append((lvl, " ".join(html_blocks(para))))
+    excerpt = truncate(lead, EXCERPT_MAX_LEN) if lead else ""
+    return stufe, regional, rest, excerpt, since, notes
 
 
 def parse(
@@ -78,7 +93,7 @@ def parse(
         if page is None:
             errors.append(f"AT: страница {slug} не загрузилась")
             continue
-        stufe, regional, rest, excerpt, since = parse_country(page)
+        stufe, regional, rest, excerpt, since, notes = parse_country(page)
         reading = normalize_at(stufe, regional=regional, rest=rest)
         if reading.level is None:
             errors.append(f"AT: ступень не найдена у {slug}")
@@ -97,6 +112,7 @@ def parse(
                 fetched_at=fetched_at,
                 excerpt=excerpt,
                 reason_tags=reason_tags(excerpt),
+                regions=regions.collect(notes, whole=reading.level),
             )
         )
     # Несколько страниц на одну страну (материк и заморские части) — сливаем

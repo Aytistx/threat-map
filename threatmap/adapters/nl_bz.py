@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Any
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN, merge_by_country
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.normalize import normalize_nl
 from threatmap.core.text import html_to_text, sentences, text_hash, truncate
@@ -93,6 +94,7 @@ def parse(raw: Any, *, fetched_at: datetime, iso3_to_iso2: Mapping[str, str]) ->
                 published_at=_modified(entry.get("lastmodified")),
                 fetched_at=fetched_at,
                 excerpt=_excerpt(text),
+                regions=regions.collect(regions.dutch_sentences(text), whole=reading.level),
             )
         )
     return ParseResult(advisories=tuple(merge_by_country(advisories)), errors=tuple(errors))

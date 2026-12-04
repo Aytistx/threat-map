@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Any
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN, merge_by_country
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.normalize import normalize_uk
 from threatmap.core.reasons import reason_tags
@@ -95,7 +96,9 @@ def parse_country(
         (p for p in parts if isinstance(p, dict) and p.get("slug") == _WARNINGS_PART), None
     )
     body = str(warnings.get("body", "")) if warnings else ""
-    excerpt = warnings_excerpt(html_blocks(body))
+    blocks = html_blocks(body)
+    excerpt = warnings_excerpt(blocks)
+    notes = regions.collect(regions.uk_blocks(blocks), whole=reading.level)
     text = html_to_text(body)
     raw_level = "; ".join(_RAW_LABELS.get(s, s) for s in statuses) or "No FCDO travel warnings"
     return [
@@ -111,6 +114,7 @@ def parse_country(
             fetched_at=fetched_at,
             excerpt=truncate(excerpt, EXCERPT_MAX_LEN) if excerpt else "",
             reason_tags=reason_tags(excerpt),
+            regions=notes,
         )
         for code in iso
     ]

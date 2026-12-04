@@ -39,7 +39,7 @@ SOURCE_LANG = {
     "nl": "nl",
     "nz": "en",
     "fi": "fi",  # выдержек нет — переводить нечего
-    "tw": "zh",  # выдержек нет — переводить нечего
+    "tw": "zh",  # выдержек нет, но названия районов — по-китайски
     "at": "de",
     "jp": "ja",
     "easa": "en",
@@ -55,6 +55,7 @@ DIRECT_PAIRS = {
     ("nl", "es"),
     ("ja", "en"),
     ("ja", "es"),
+    ("zh", "en"),
 }
 BATCH = 16
 # Потолок новых переводов за запуск: на CPU раннера GitHub первый полный перевод
@@ -154,17 +155,33 @@ def translate_excerpts(
     return out
 
 
-def translate_evidence(
-    signals: Iterable[Signal], fn: BatchFn, cache: dict[str, str], budget: int
+def translate_texts(
+    items: Iterable[tuple[str, str]], fn: BatchFn, cache: dict[str, str], budget: int
 ) -> dict[str, dict[str, str]]:
-    """{цитата: {язык: перевод}} для цитат ленты; язык оригинала — по источнику сигнала."""
-    texts = {s.evidence: SOURCE_LANG.get(s.source or "", "en") for s in signals if s.evidence}
+    """{текст: {язык: перевод}} для пар (текст, язык оригинала)."""
+    texts = dict(items)
     requests = [(t, src, lang) for t, src in texts.items() for lang in UI_LANGS if lang != src]
     done = translate_many(requests, fn, cache, budget)
     out: dict[str, dict[str, str]] = {}
     for (text, _src, lang), tr in done.items():
         out.setdefault(text, {})[lang] = tr
     return out
+
+
+def translate_evidence(
+    signals: Iterable[Signal], fn: BatchFn, cache: dict[str, str], budget: int
+) -> dict[str, dict[str, str]]:
+    """{цитата: {язык: перевод}} для цитат ленты; язык оригинала — по источнику сигнала."""
+    items = ((s.evidence, SOURCE_LANG.get(s.source or "", "en")) for s in signals if s.evidence)
+    return translate_texts(items, fn, cache, budget)
+
+
+def translate_regions(
+    advisories: Iterable[Advisory], fn: BatchFn, cache: dict[str, str], budget: int
+) -> dict[str, dict[str, str]]:
+    """{фраза о районе: {язык: перевод}}; язык оригинала — по источнику."""
+    items = ((note.text, SOURCE_LANG.get(a.source, "en")) for a in advisories for note in a.regions)
+    return translate_texts(items, fn, cache, budget)
 
 
 def load_cache(path: Path) -> dict[str, str]:
@@ -190,6 +207,7 @@ _MODELS = {
     ("nl", "es"): ("Helsinki-NLP/opus-mt-nl-es", ""),
     ("ja", "en"): ("Helsinki-NLP/opus-mt-ja-en", ""),
     ("ja", "es"): ("Helsinki-NLP/opus-mt-ja-es", ""),
+    ("zh", "en"): ("Helsinki-NLP/opus-mt-zh-en", ""),
 }
 
 

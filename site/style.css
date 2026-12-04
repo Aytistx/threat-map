@@ -131,6 +131,14 @@ h3 { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
 .src-raw { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
 .src-excerpt { font-size: 14px; margin: 10px 0 0; padding: 10px 12px; background: var(--bg2); border-radius: 10px; }
 .src-tags { margin-top: 8px; }
+.src-regions { margin-top: 10px; }
+.src-regions-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.src-regions ul { list-style: none; margin: 0; padding: 0; }
+.src-regions li { font-size: 13px; line-height: 1.4; margin: 6px 0; }
+.reg-level { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  margin-right: 6px; color: #fff; background: var(--lnone); vertical-align: 1px; }
+.reg-level[data-level="0"] { background: var(--l0); } .reg-level[data-level="1"] { background: var(--l1); color: #2a2100; }
+.reg-level[data-level="2"] { background: var(--l2); } .reg-level[data-level="3"] { background: var(--l3); }
 /* Источник без оценки по стране или недоступный — свёрнутая строка, не полноценный блок */
 .src-missing { padding: 8px 0 8px 16px; opacity: 0.75; }
 .src-missing .note { margin: 2px 0 0; }

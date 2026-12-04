@@ -15,6 +15,7 @@ from collections.abc import Mapping
 from datetime import datetime, timedelta, timezone
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN, merge_by_country
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.normalize import normalize_jp
 from threatmap.core.text import collapse_ws, text_hash, truncate
@@ -92,6 +93,7 @@ def parse(
                 published_at=when,
                 fetched_at=fetched_at,
                 excerpt=excerpt,
+                regions=regions.collect(regions.japanese_sentences(lead), whole=reading.level),
             )
         )
     return ParseResult(advisories=tuple(merge_by_country(advisories)), errors=tuple(errors))

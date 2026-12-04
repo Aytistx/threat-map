@@ -53,6 +53,7 @@ from threatmap.translate import (
     save_cache,
     translate_evidence,
     translate_excerpts,
+    translate_regions,
 )
 
 log = logging.getLogger("threatmap")
@@ -345,8 +346,11 @@ def _inform(state_dir: Path | None, cfg: dict[str, Any]) -> inform.InformLayer |
 # Цитат в ленте немного (≤100 событий + карточки за 30 дней), отдельный лимит,
 # чтобы они не ждали, пока доберутся все выдержки
 EVIDENCE_BUDGET = 300
+# Фразы о районах: их много (до 6 на источник), догружаются за несколько запусков
+REGIONS_BUDGET = 500
 
-Translated = tuple[dict[tuple[str, str], dict[str, str]], dict[str, dict[str, str]]]
+TextTr = dict[str, dict[str, str]]
+Translated = tuple[dict[tuple[str, str], dict[str, str]], TextTr, TextTr]
 
 
 async def _fetch_gdacs() -> str:
@@ -378,20 +382,22 @@ def _translate(advisories: list[Advisory], signals: list[Signal]) -> Translated:
     """Переводы выдержек карточек и цитат ленты; при любом сбое — карта без переводов."""
     fn = opus_translator()
     if fn is None:
-        return {}, {}
+        return {}, {}, {}
     cache = load_cache(TRANSLATION_CACHE)
     before = len(cache)
     excerpts: dict[tuple[str, str], dict[str, str]] = {}
-    evidence: dict[str, dict[str, str]] = {}
+    evidence: TextTr = {}
+    region_tr: TextTr = {}
     try:
         excerpts = translate_excerpts(advisories, fn, cache)
         evidence = translate_evidence(signals, fn, cache, EVIDENCE_BUDGET)
+        region_tr = translate_regions(advisories, fn, cache, REGIONS_BUDGET)
     except Exception as exc:  # перевод — удобство; карта важнее
         log.warning("перевод не удался: %s", exc)
     finally:
         save_cache(TRANSLATION_CACHE, cache)
     log.info("переводы: %d в кэше, новых %d", len(cache), len(cache) - before)
-    return excerpts, evidence
+    return excerpts, evidence, region_tr
 
 
 def _write_json(path: Path, data: object) -> None:
@@ -459,10 +465,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         log.info("новых изменений: %d", len(new_signals))
         signals = storage.load_changes(args.state)
-    translations, evidence_tr = (
+    translations, evidence_tr, region_tr = (
         _translate(advisories, published_signals(signals, now=now))
         if not args.no_translate
-        else ({}, {})
+        else ({}, {}, {})
     )
     _write_json(
         args.out / "countries.json",
@@ -473,6 +479,7 @@ def main(argv: list[str] | None = None) -> int:
             recent=recent_by_country(signals, now=now, evidence_tr=evidence_tr),
             airspace=[a for a in advisories if a.source == "easa"],
             source_ok={name: r.ok for name, r in runs.items()},
+            region_tr=region_tr,
         ),
     )
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now, evidence_tr=evidence_tr))

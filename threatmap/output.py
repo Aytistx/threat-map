@@ -28,9 +28,18 @@ EvidenceTranslations = Mapping[str, Mapping[str, str]]
 EVIDENCE_HIDDEN_KINDS = frozenset({"level_up", "level_down"})
 
 
-def advisory_to_dict(adv: Advisory, translations: Translations | None = None) -> dict[str, Any]:
-    # Полный текст не публикуем: только уровень, выдержку и ссылку на первоисточник
+# Перевод фраз о районах: текст → {язык: перевод}
+RegionTranslations = Mapping[str, Mapping[str, str]]
+
+
+def advisory_to_dict(
+    adv: Advisory,
+    translations: Translations | None = None,
+    region_tr: RegionTranslations | None = None,
+) -> dict[str, Any]:
+    # Полный текст не публикуем: только уровень, выдержку, короткие фразы о районах и ссылку
     tr = (translations or {}).get((adv.source, adv.country))
+    rtr = region_tr or {}
     return {
         "src": adv.source,
         "state": str(source_card_state(adv.reading, source_ok=True)),
@@ -42,6 +51,9 @@ def advisory_to_dict(adv: Advisory, translations: Translations | None = None) ->
         # Машинный перевод выдержки по языкам интерфейса; оригинал — в excerpt
         "excerpt_tr": dict(tr) if tr else {},
         "tags": list(adv.reason_tags),
+        "regions": [
+            {"level": n.level, "text": n.text, "tr": dict(rtr.get(n.text, {}))} for n in adv.regions
+        ],
         "url": adv.url,
         "updated": _iso(adv.published_at),
     }
@@ -131,6 +143,7 @@ def view_to_dict(
     view: CountryView,
     translations: Translations | None = None,
     source_ok: Mapping[str, bool] | None = None,
+    region_tr: RegionTranslations | None = None,
 ) -> dict[str, Any]:
     tags = {t for a in view.advisories for t in a.reason_tags}
     return {
@@ -141,7 +154,7 @@ def view_to_dict(
         "partial": view.has_partial,
         "spread": view.spread,
         "tags": [t for t in REASON_TAGS if t in tags],
-        "sources": [advisory_to_dict(a, translations) for a in view.advisories],
+        "sources": [advisory_to_dict(a, translations, region_tr) for a in view.advisories],
         "missing": missing_sources(view, source_ok),
     }
 
@@ -154,8 +167,11 @@ def countries_doc(
     recent: Mapping[str, list[dict[str, Any]]] | None = None,
     airspace: Iterable[Advisory] = (),
     source_ok: Mapping[str, bool] | None = None,
+    region_tr: RegionTranslations | None = None,
 ) -> dict[str, Any]:
-    countries = {code: view_to_dict(v, translations, source_ok) for code, v in views.items()}
+    countries = {
+        code: view_to_dict(v, translations, source_ok, region_tr) for code, v in views.items()
+    }
     # EASA — отдельный слой: в балл не входит, показывается блоком «воздушное пространство»
     for adv in airspace:
         if adv.country in countries:

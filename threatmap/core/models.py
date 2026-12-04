@@ -74,6 +74,17 @@ class LevelReading:
 
 
 @dataclass(frozen=True, slots=True)
+class RegionNote:
+    """Фраза МИДа об отдельном районе страны и её уровень по нашей шкале."""
+
+    level: int
+    text: str
+
+    def __post_init__(self) -> None:
+        _check_level(self.level, "level")
+
+
+@dataclass(frozen=True, slots=True)
 class Advisory:
     source: SourceId
     country: str  # ISO 3166-1 alpha-2
@@ -88,6 +99,8 @@ class Advisory:
     excerpt: str = ""
     # Коды причин (эвристика по ключевым словам), перевод — во фронте
     reason_tags: tuple[str, ...] = ()
+    # Районы с другим уровнем — цитаты МИДа (core/regions.py)
+    regions: tuple[RegionNote, ...] = ()
 
     def __post_init__(self) -> None:
         if not _ISO_ALPHA2_RE.match(self.country):

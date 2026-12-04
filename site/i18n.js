@@ -122,7 +122,9 @@ window.I18N = {
     "gdacs_type_VO": "Volcano",
     "gdacs_type_DR": "Drought",
     "gdacs_type_WF": "Wildfire",
-    "gdacs_type_TS": "Tsunami"
+    "gdacs_type_TS": "Tsunami",
+    "regions_title": "Areas with a different level",
+    "regions_note": "the ministry's own wording; level read from its standard phrase (heuristic)"
   },
   "es": {
     "title": "Mapa de amenazas",
@@ -246,7 +248,9 @@ window.I18N = {
     "gdacs_type_VO": "Volcán",
     "gdacs_type_DR": "Sequía",
     "gdacs_type_WF": "Incendio forestal",
-    "gdacs_type_TS": "Tsunami"
+    "gdacs_type_TS": "Tsunami",
+    "regions_title": "Zonas con otro nivel",
+    "regions_note": "texto del propio ministerio; nivel según su frase estándar (heurística)"
   },
   "ru": {
     "title": "Карта угроз",
@@ -370,7 +374,9 @@ window.I18N = {
     "gdacs_type_VO": "Извержение вулкана",
     "gdacs_type_DR": "Засуха",
     "gdacs_type_WF": "Лесной пожар",
-    "gdacs_type_TS": "Цунами"
+    "gdacs_type_TS": "Цунами",
+    "regions_title": "Районы с другим уровнем",
+    "regions_note": "формулировка самого МИДа; уровень — по его стандартной фразе (эвристика)"
   },
   "uk": {
     "title": "Мапа загроз",
@@ -494,6 +500,8 @@ window.I18N = {
     "gdacs_type_VO": "Виверження вулкана",
     "gdacs_type_DR": "Посуха",
     "gdacs_type_WF": "Лісова пожежа",
-    "gdacs_type_TS": "Цунамі"
+    "gdacs_type_TS": "Цунамі",
+    "regions_title": "Райони з іншим рівнем",
+    "regions_note": "формулювання самого МЗС; рівень — за його стандартною фразою (евристика)"
   }
 };

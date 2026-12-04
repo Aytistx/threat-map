@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN
+from threatmap.core import regions
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.normalize import normalize_nz
 from threatmap.core.reasons import reason_tags
@@ -43,13 +44,13 @@ def parse_index(page: str) -> list[dict[str, Any]]:
     raise ValueError("NZ: на странице направлений нет данных с adviceLevel")
 
 
-def parse_detail(page: str) -> tuple[bool, str]:
-    """(есть ли более высокие уровни в отдельных районах, выдержка из Overview)."""
+def parse_detail(page: str) -> tuple[bool, str, str]:
+    """(есть ли более высокие уровни в отдельных районах, выдержка, весь текст Overview)."""
     higher = bool(_HIGHER_RE.search(page))
     match = _OVERVIEW_RE.search(page)
     blocks = html_blocks(match.group(1)) if match else []
     lead = " ".join(sentences(blocks[0])[:2]) if blocks else ""
-    return higher, truncate(lead, EXCERPT_MAX_LEN) if lead else ""
+    return higher, truncate(lead, EXCERPT_MAX_LEN) if lead else "", " ".join(blocks)
 
 
 def _updated(value: Any) -> datetime | None:
@@ -83,7 +84,7 @@ def parse(
             continue
         url = detail_url(entry) or LIST_URL
         page = details.get(url)
-        higher, excerpt = parse_detail(page) if page else (False, "")
+        higher, excerpt, overview = parse_detail(page) if page else (False, "", "")
         reading = normalize_nz(level_raw, higher_in_some_areas=higher)
         if reading.level is None:
             errors.append(f"NZ: уровень не распознан у {code}: {level_raw!r}")
@@ -101,6 +102,7 @@ def parse(
                 fetched_at=fetched_at,
                 excerpt=excerpt,
                 reason_tags=reason_tags(excerpt),
+                regions=regions.collect(regions.english_sentences(overview), whole=reading.level),
             )
         )
     return ParseResult(advisories=tuple(advisories), errors=tuple(errors))
