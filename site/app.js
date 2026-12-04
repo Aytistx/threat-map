@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var LANGS = ["en", "ru", "uk"];
+  var LANGS = ["en", "es", "ru", "uk"];
   var COLORS = { 0: "#6e9f7b", 1: "#d4a73c", 2: "#d7713a", 3: "#b23a3a", none: "#a0a8b2" };
   var SOURCE_ORDER = ["us", "uk", "de", "ca"];
   var tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined
@@ -287,9 +287,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
       el.textContent = t(el.dataset.i18n);
     });
-    Array.prototype.forEach.call(document.querySelectorAll("#lang button"), function (b) {
-      b.classList.toggle("on", b.dataset.lang === state.lang);
-    });
+    document.getElementById("lang").value = state.lang;
     var legend = '<div class="scale"><span></span><span></span><span></span><span></span></div>'
       + '<div class="scale-labels">' + [0, 1, 2, 3].map(function (l) { return "<span>" + esc(t("level_" + l)) + "</span>"; }).join("") + "</div>"
       + '<div class="scale-extra"><span><i style="background:' + COLORS.none + '"></i>' + esc(t("level_none")) + "</span>"
@@ -311,12 +309,10 @@
   }
 
   function bindControls() {
-    Array.prototype.forEach.call(document.querySelectorAll("#lang button"), function (b) {
-      b.addEventListener("click", function () {
-        state.lang = b.dataset.lang;
-        storageSet("tm_lang", state.lang);
-        applyTexts();
-      });
+    document.getElementById("lang").addEventListener("change", function (e) {
+      state.lang = e.target.value;
+      storageSet("tm_lang", state.lang);
+      applyTexts();
     });
     Array.prototype.forEach.call(document.querySelectorAll("#mode button"), function (b) {
       b.addEventListener("click", function () {

@@ -19,7 +19,7 @@ def _load() -> dict[str, dict[str, str]]:
 
 def test_all_languages_have_same_keys() -> None:
     data = _load()
-    assert set(data) == {"en", "ru", "uk"}
+    assert set(data) == {"en", "es", "ru", "uk"}
     keys = set(data["en"])
     for lang, strings in data.items():
         assert set(strings) == keys, f"{lang}: {set(strings) ^ keys}"
@@ -37,5 +37,16 @@ def test_placeholders_match_across_languages() -> None:
     data = _load()
     for key, value in data["en"].items():
         expected = set(re.findall(r"\{\w+\}", value))
-        for lang in ("ru", "uk"):
+        for lang in ("es", "ru", "uk"):
             assert set(re.findall(r"\{\w+\}", data[lang][key])) == expected, (lang, key)
+
+
+def test_language_picker_matches_dictionary() -> None:
+    # Язык в словаре без пункта в выпадающем списке (или наоборот) — тихая ошибка UI
+    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    options = set(re.findall(r'<option value="(\w+)"', html))
+    langs_match = re.search(r"var LANGS = \[([^\]]*)\]", app)
+    assert langs_match
+    langs = set(re.findall(r'"(\w+)"', langs_match.group(1)))
+    assert options == langs == set(_load())

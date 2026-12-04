@@ -43,7 +43,10 @@ button { font: inherit; color: inherit; }
   padding: 8px 12px; background: var(--bg); }
 .bar-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mark { flex: none; }
-.bar-title h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.bar-title > div { min-width: 0; }
+/* Заголовок в одну строку: на узких экранах обрезаем многоточием, а не переносим */
+.bar-title h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-title p { margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; }
 .bar-controls { display: flex; gap: 6px; flex: none; }
@@ -51,6 +54,13 @@ button { font: inherit; color: inherit; }
 .seg button { border: 0; background: transparent; padding: 5px 9px; border-radius: 7px;
   font-size: 12px; font-weight: 500; cursor: pointer; color: var(--muted); }
 .seg button.on { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.lang-pick select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 9px;
+  background: var(--bg2); color: var(--fg); font: inherit; font-size: 12px; font-weight: 600;
+  padding: 7px 22px 7px 10px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 11px center, right 7px center; background-size: 4px 4px; background-repeat: no-repeat; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---- карта ---- */
 #map { position: fixed; top: var(--bar-h); bottom: var(--foot-h); left: 0; right: 0; background: var(--ocean); }
@@ -141,6 +151,14 @@ blockquote[hidden] { display: none; }
 @media (max-width: 440px) {
   .bar-title p { display: none; }
   .seg button { padding: 5px 7px; }
+  .bar-title h1 { font-size: 15px; }
+  .bar { gap: 6px; padding: 8px 8px; }
+  .bar-title { gap: 6px; }
+  .mark { width: 24px; height: 24px; }
+  .bar-controls { gap: 4px; }
+  .seg button { padding: 5px 6px; font-size: 11.5px; }
+  .lang-pick select { padding: 7px 18px 7px 7px; font-size: 11.5px;
+    background-position: right 9px center, right 5px center; }
 }
 
 /* ---- лента изменений ---- */
@@ -158,3 +176,8 @@ blockquote[hidden] { display: none; }
 .chg-text { font-size: 14px; }
 .chg-evidence { font-size: 12.5px; color: var(--muted); margin-top: 4px; font-style: italic; }
 .chg-meta { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Самые узкие телефоны (360 px): длинному заголовку (es) не хватает пары пикселей */
+@media (max-width: 380px) {
+  .bar-title h1 { font-size: 14px; letter-spacing: -0.02em; }
+}

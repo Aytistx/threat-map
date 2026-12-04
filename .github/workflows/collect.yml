@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write  # история изменений коммитится в ветку data
+  actions: write   # keepalive: повторное включение расписания
   pages: write
   id-token: write
 
@@ -69,6 +70,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  # GitHub отключает расписание в публичном репо после 60 дней без «активности»,
+  # а коммиты бота в ветку data, судя по отчётам, активностью не считаются.
+  # Повторный enable через API сбрасывает этот счётчик (неофициальный, но
+  # распространённый приём — keepalive-workflow). Падение не должно ломать сбор.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/collect.yml/enable"
 
   deploy:
     needs: build

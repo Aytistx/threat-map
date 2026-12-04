@@ -26,11 +26,16 @@
         <button type="button" data-mode="consensus" data-i18n="mode_consensus" class="on"></button>
         <button type="button" data-mode="max" data-i18n="mode_max"></button>
       </div>
-      <div class="seg" role="group" id="lang" aria-label="Language">
-        <button type="button" data-lang="en">EN</button>
-        <button type="button" data-lang="ru">RU</button>
-        <button type="button" data-lang="uk">UK</button>
-      </div>
+      <!-- Выпадающий список, а не кнопки: с 4+ языками кнопки не помещаются в шапку на телефоне -->
+      <label class="lang-pick">
+        <span class="visually-hidden" data-i18n="language"></span>
+        <select id="lang">
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="ru">RU</option>
+          <option value="uk">UK</option>
+        </select>
+      </label>
     </div>
   </header>
 
