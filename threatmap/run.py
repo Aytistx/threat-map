@@ -286,7 +286,7 @@ def _gdacs(cfg: dict[str, Any], now: datetime) -> list[gdacs.Event] | None:
         events, errors = gdacs.parse(
             asyncio.run(_fetch_gdacs()),
             iso3_to_iso2=cfg["iso3_to_iso2"],
-            name_to_iso2=cfg["gdacs_name_to_iso2"],
+            name_to_iso2=cfg["en_name_to_iso2"],
             now=now,
         )
     except Exception as exc:  # слой дополнительный: карта МИДов важнее

@@ -144,6 +144,48 @@ def normalize_nz(advice_level: object, *, higher_in_some_areas: bool) -> LevelRe
     return LevelReading(level=level, has_partial=higher_in_some_areas and level < MAX_LEVEL)
 
 
+# Финляндия: фраза-уровень из списка um.fi. «Poistu välittömästi maasta» (покиньте
+# страну немедленно) строже «не ехать», но выше 3 шкалы нет — тоже 3
+_FI_LEVELS = {
+    "noudata tavanomaista varovaisuutta": 0,
+    "noudata erityistä varovaisuutta": 1,
+    "vältä tarpeetonta matkustamista": 2,
+    "vältä kaikkea matkustamista": 3,
+    "poistu välittömästi maasta": 3,
+}
+
+
+def normalize_fi(phrase: str) -> LevelReading:
+    """Финляндия, um.fi: стандартная фраза уровня; региональных уровней список не даёт."""
+    level = _FI_LEVELS.get(" ".join(phrase.lower().split()))
+    return LevelReading(level=level)
+
+
+# Тайвань (BOCA): цвет строки таблицы — серый «提醒» (обычные меры), жёлтый,
+# оранжевый «避免前往» (избегать поездок), красный «儘速離境» (срочно покинуть)
+_TW_LEVELS = {"gray": 0, "yellow": 1, "orange": 2, "red": 3}
+
+
+def normalize_tw(whole: str | None, regions: Sequence[str]) -> LevelReading:
+    """Тайвань: цвет строки страны и строк её регионов.
+
+    Без строки на всю страну общий уровень — самый мягкий из региональных
+    (ЭВРИСТИКА, как у Нидерландов), самый строгий уходит в региональный.
+    """
+    if isinstance(regions, str):
+        raise TypeError("regions должен быть списком цветов, а не строкой")
+    region_levels = [_TW_LEVELS.get(c) for c in regions]
+    whole_level = _TW_LEVELS.get(whole) if whole is not None else None
+    if (whole is not None and whole_level is None) or any(lvl is None for lvl in region_levels):
+        return LevelReading(level=None)
+    known = [lvl for lvl in region_levels if lvl is not None]
+    if whole_level is None:
+        if not known:
+            return LevelReading(level=None)
+        whole_level = min(known)
+    return _combine(whole_level, max(known) if known else None)
+
+
 def merge_readings(readings: Sequence[LevelReading]) -> LevelReading:
     """Несколько записей одного источника про одну страну (Газа + Западный берег → PS).
 

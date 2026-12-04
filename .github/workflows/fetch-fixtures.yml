@@ -118,11 +118,11 @@ jobs:
           probe kr_0404.html "https://www.0404.go.kr/"
           probe hu_list.html "https://konzinfo.mfa.gov.hu/utazasi-figyelmeztetesek"
           probe jp_index.html "https://www.ezairyu.mofa.go.jp/html/opendata/index.html"
-          probe jp_real_00A.xml "https://www.ezairyu.mofa.go.jp/opendata/area/00A.xml"
-          probe jp_real_0091A.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0091A.xml"
-          probe jp_real_0380A.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0380A.xml"
-          probe jp_real_0066.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0066.xml"
           probe at_a_z.html "https://www.bmeia.gv.at/reise-services/laender-a-bis-z"
+          probe jp_0380L.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0380L.xml"
+          probe jp_0066L.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0066L.xml"
+          probe jp_0091L.xml "https://www.ezairyu.mofa.go.jp/opendata/country/0091L.xml"
+          probe jp_country.xlsx "https://www.ezairyu.mofa.go.jp/html/opendata/support/country.xlsx"
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
         run: |
