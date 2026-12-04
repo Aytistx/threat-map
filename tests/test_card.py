@@ -38,7 +38,11 @@ def test_countries_doc_marks_states_and_missing_sources() -> None:
     ee = doc["countries"]["EE"]
     assert [s["state"] for s in ee["sources"]] == ["no_risks", "no_risks", "risks"]
     # de упал в этом запуске → «недоступен», а не «не покрывает страну»
-    assert ee["missing"] == [{"src": "de", "state": "stale"}]
+    assert ee["missing"] == [
+        {"src": "de", "state": "stale"},
+        {"src": "nl", "state": "not_covered"},
+        {"src": "nz", "state": "not_covered"},
+    ]
 
 
 def test_missing_defaults_to_not_covered_without_run_status() -> None:

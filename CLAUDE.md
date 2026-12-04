@@ -1,6 +1,6 @@
 # Threat Map
 
-Сбор официальных travel advisories (МИДы США, UK, DE, CA + EASA, Израиль отдельным слоем)
+Сбор официальных travel advisories (МИДы США, UK, DE, CA, NL, NZ + EASA, Израиль отдельным слоем)
 → общая шкала 0..3 → статичная карта на GitHub Pages, открываемая как Telegram Mini App.
 Серверов нет: сбор и сборка в GitHub Actions.
 

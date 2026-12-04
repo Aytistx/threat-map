@@ -4,7 +4,10 @@
 
   var LANGS = ["en", "es", "ru", "uk"];
   var COLORS = { 0: "#6e9f7b", 1: "#d4a73c", 2: "#d7713a", 3: "#b23a3a", none: "#a0a8b2" };
-  var SOURCE_ORDER = ["us", "uk", "de", "ca"];
+  var SOURCE_ORDER = ["us", "uk", "de", "ca", "nl", "nz"];
+  // Язык оригинала выдержки — для атрибута lang (озвучка, переносы)
+  var SOURCE_LANG = { de: "de", nl: "nl" };
+  function srcLang(src) { return SOURCE_LANG[src] || "en"; }
   var tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined
     ? window.Telegram.WebApp : null;
 
@@ -115,7 +118,7 @@
     html += '<div class="chg-text">' + esc(describeChange(c)) + "</div>";
     if (c.evidence && c.kind !== "level_up" && c.kind !== "level_down") {
       var tr = c.evidence_tr && c.evidence_tr[state.lang];
-      var origLang = c.src === "de" ? "de" : "en";
+      var origLang = srcLang(c.src);
       // Как в карточке: перевод по умолчанию, оригинал по кнопке, перевод подписан как машинный
       html += tr
         ? '<div class="chg-ev"><div class="chg-evidence" lang="' + state.lang + '">«' + esc(tr) + "»</div>"
@@ -276,7 +279,7 @@
         html += '<div class="note">▨ ' + esc(t("partial_unknown")) + "</div>";
       }
       if (s.excerpt) {
-        var origLang = s.src === "de" ? "de" : "en";
+        var origLang = srcLang(s.src);
         var tr = s.excerpt_tr && s.excerpt_tr[state.lang];
         // Перевод по умолчанию, оригинал — по кнопке; оба подписаны, чтобы не выдавать перевод за слова МИДа
         html += '<div class="excerpt" data-idx="' + i + '">'

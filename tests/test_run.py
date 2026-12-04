@@ -46,3 +46,34 @@ def test_main_end_to_end_twice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert meta["sources"]["uk"]["ok"] is False
     assert json.loads((out / "changes.json").read_text(encoding="utf-8"))["changes"] == []
     assert (state / "state.json").exists()
+
+
+def test_new_scored_source_gives_no_consensus_signals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Добавились NL и NZ с «не ехать»: медиана выросла 0 → 2, но это смена
+    # состава источников, а не событие в мире
+    from threatmap.core.models import LevelReading
+
+    from .test_merge_view import adv
+
+    def collector(sources: dict[str, int]) -> Any:
+        async def collect(now: datetime, cfg: dict[str, Any]) -> tuple[list[Advisory], Any]:
+            items = [adv(src, "EE", LevelReading(lvl)) for src, lvl in sources.items()]  # type: ignore[arg-type]
+            return items, {src: run.SourceRun(ok=True) for src in sources}
+
+        return collect
+
+    out, state = tmp_path / "out", tmp_path / "state"
+    args = ["--out", str(out), "--state", str(state), "--no-translate"]
+    monkeypatch.setattr(run, "collect", collector({"us": 0, "ca": 0}))
+    assert run.main(args) == 0
+    monkeypatch.setattr(run, "collect", collector({"us": 0, "ca": 0, "nl": 3, "nz": 3}))
+    assert run.main(args) == 0
+    changes = json.loads((out / "changes.json").read_text(encoding="utf-8"))["changes"]
+    assert not [c for c in changes if c["kind"] == "consensus_up"]
+    # Следующий запуск с тем же составом уже ловит рост как обычно
+    monkeypatch.setattr(run, "collect", collector({"us": 3, "ca": 3, "nl": 3, "nz": 3}))
+    assert run.main(args) == 0
+    changes = json.loads((out / "changes.json").read_text(encoding="utf-8"))["changes"]
+    assert [c["kind"] for c in changes if c["kind"] == "consensus_up"] == ["consensus_up"]

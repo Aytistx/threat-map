@@ -2,7 +2,8 @@
 
 en→ru/uk — opus-mt-tc-big-en-zle (одна модель, язык задаётся меткой >>rus<< / >>ukr<<),
 en→es — opus-mt-en-es, de→es — opus-mt-de-es (напрямую: двойной перевод хуже),
-de→en — opus-mt-de-en; немецкий на ru/uk идёт через английский.
+de→en — opus-mt-de-en, nl→en/es — opus-mt-nl-en/-nl-es; немецкий и
+нидерландский на ru/uk идут через английский.
 
 Это перевод для удобства: в интерфейсе он подписан как машинный, оригинал
 доступен рядом и по ссылке на сайт МИДа. Если модели недоступны — карта
@@ -30,8 +31,25 @@ log = logging.getLogger("threatmap.translate")
 ENGINE = "opus-mt-v1"
 UI_LANGS = ("en", "es", "ru", "uk")
 # Язык выдержки по источнику: немецкий МИД пишет по-немецки, остальные по-английски
-SOURCE_LANG = {"us": "en", "uk": "en", "ca": "en", "de": "de", "easa": "en", "il_nsc": "en"}
-DIRECT_PAIRS = {("en", "ru"), ("en", "uk"), ("en", "es"), ("de", "en"), ("de", "es")}
+SOURCE_LANG = {
+    "us": "en",
+    "uk": "en",
+    "ca": "en",
+    "de": "de",
+    "nl": "nl",
+    "nz": "en",
+    "easa": "en",
+    "il_nsc": "en",
+}
+DIRECT_PAIRS = {
+    ("en", "ru"),
+    ("en", "uk"),
+    ("en", "es"),
+    ("de", "en"),
+    ("de", "es"),
+    ("nl", "en"),
+    ("nl", "es"),
+}
 BATCH = 16
 # Потолок новых переводов за запуск: на CPU раннера GitHub первый полный перевод
 # идёт часами; остаток доберётся следующими запусками (до тех пор — оригинал)
@@ -162,6 +180,8 @@ _MODELS = {
     ("en", "es"): ("Helsinki-NLP/opus-mt-en-es", ""),
     ("de", "en"): ("Helsinki-NLP/opus-mt-de-en", ""),
     ("de", "es"): ("Helsinki-NLP/opus-mt-de-es", ""),
+    ("nl", "en"): ("Helsinki-NLP/opus-mt-nl-en", ""),
+    ("nl", "es"): ("Helsinki-NLP/opus-mt-nl-es", ""),
 }
 
 

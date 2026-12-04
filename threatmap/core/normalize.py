@@ -105,6 +105,45 @@ def normalize_ca(advisory_state: object, *, has_regional_advisory: bool) -> Leve
     return LevelReading(level=advisory_state, has_partial=has_partial)
 
 
+_NL_COLORS = {"groen": 0, "geel": 1, "oranje": 2, "rood": 3}
+
+
+def normalize_nl(whole_color: str | None, colors: Sequence[str]) -> LevelReading:
+    """Нидерланды: кодовые цвета groen/geel/oranje/rood → 0..3 (шкалы совпадают по смыслу).
+
+    whole_color — цвет «для всей страны / для остальной части страны», если он
+    назван явно; colors — все упомянутые цвета. Без явного общего цвета берём
+    самый мягкий из упомянутых (ЭВРИСТИКА: строгие цвета МИД обычно даёт
+    районам), самый строгий уходит в региональный.
+    """
+    if isinstance(colors, str):
+        raise TypeError("colors должен быть списком цветов, а не строкой")
+    levels = [_NL_COLORS.get(c) for c in colors]
+    if not levels or any(lvl is None for lvl in levels):
+        return LevelReading(level=None)
+    known = [lvl for lvl in levels if lvl is not None]
+    if whole_color is not None:
+        whole = _NL_COLORS.get(whole_color)
+        if whole is None:
+            return LevelReading(level=None)
+    else:
+        whole = min(known)
+    return _combine(whole, max(known))
+
+
+# adviceLevel из списка SafeTravel; «normal» — «No advice level at this time»,
+# это отсутствие оценки, а не «обычные меры», поэтому в таблицу не входит
+_NZ_LEVELS = {"low": 0, "medium": 1, "high": 2, "avoid": 3}
+
+
+def normalize_nz(advice_level: object, *, higher_in_some_areas: bool) -> LevelReading:
+    """Новая Зеландия: low/medium/high/avoid → 0..3; уровень регионов на странице не указан."""
+    level = _NZ_LEVELS.get(advice_level) if isinstance(advice_level, str) else None
+    if level is None:
+        return LevelReading(level=None)
+    return LevelReading(level=level, has_partial=higher_in_some_areas and level < MAX_LEVEL)
+
+
 def merge_readings(readings: Sequence[LevelReading]) -> LevelReading:
     """Несколько записей одного источника про одну страну (Газа + Западный берег → PS).
 

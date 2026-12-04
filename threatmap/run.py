@@ -22,7 +22,7 @@ from typing import Any
 import httpx
 
 from threatmap import storage
-from threatmap.adapters import ca_gac, de_aa, easa, inform, uk_fcdo, us_state
+from threatmap.adapters import ca_gac, de_aa, easa, inform, nl_bz, nz_mfat, uk_fcdo, us_state
 from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
@@ -51,9 +51,11 @@ TIMEOUT_S = 30.0
 RETRIES = 2
 DETAIL_CONCURRENCY = 8
 # Резкое падение числа стран — признак смены формата, а не мира во всём мире
-MIN_COUNTRIES = {"us": 150, "uk": 150, "de": 150, "ca": 150, "easa": 3}
+MIN_COUNTRIES = {"us": 150, "uk": 150, "de": 150, "ca": 150, "nl": 150, "nz": 100, "easa": 3}
 # GOV.UK ограничивает частоту запросов — не больше нескольких параллельно
 UK_CONCURRENCY = 4
+# SafeTravel — обычный сайт, не API: страницы стран тянем бережно
+NZ_CONCURRENCY = 4
 
 
 @dataclass
@@ -129,6 +131,41 @@ async def _collect_ca(client: httpx.AsyncClient, now: datetime, cfg: dict[str, A
     return ca_gac.parse(await _get_json(client, ca_gac.URL), fetched_at=now)
 
 
+async def _collect_nl(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    entries: list[Any] = []
+    for page in range(nl_bz.MAX_PAGES):
+        url = nl_bz.LIST_URL.format(offset=page * nl_bz.PAGE_ROWS, rows=nl_bz.PAGE_ROWS)
+        chunk = await _get_json(client, url)
+        if not isinstance(chunk, list):
+            raise ValueError(f"NL: страница {page} не массив")
+        entries += chunk
+        if len(chunk) < nl_bz.PAGE_ROWS:
+            break
+    return nl_bz.parse(entries, fetched_at=now, iso3_to_iso2=cfg["iso3_to_iso2"])
+
+
+async def _collect_nz(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    index = nz_mfat.parse_index((await _get_bytes(client, nz_mfat.LIST_URL)).decode("utf-8"))
+    urls = {
+        u
+        for e in index
+        if e.get("adviceLevel") != nz_mfat.NOT_COVERED and (u := nz_mfat.detail_url(e))
+    }
+    sem = asyncio.Semaphore(NZ_CONCURRENCY)
+
+    async def one(url: str) -> tuple[str, str | None]:
+        async with sem:
+            try:
+                return url, (await _get_bytes(client, url)).decode("utf-8", "replace")
+            except RuntimeError as exc:
+                # Без страницы страна остаётся с уровнем, теряется выдержка
+                log.warning("NZ %s: %s", url, exc)
+                return url, None
+
+    details = dict(await asyncio.gather(*(one(u) for u in sorted(urls))))
+    return nz_mfat.parse(index, details=details, fetched_at=now)
+
+
 async def _collect_easa(
     client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]
 ) -> ParseResult:
@@ -142,6 +179,8 @@ COLLECTORS: dict[str, Collector] = {
     "uk": _collect_uk,
     "de": _collect_de,
     "ca": _collect_ca,
+    "nl": _collect_nl,
+    "nz": _collect_nz,
     "easa": _collect_easa,
 }
 
@@ -301,7 +340,13 @@ def main(argv: list[str] | None = None) -> int:
         kept = {k: v for k, v in prev.advisories.items() if k.split(":")[0] in failed}
         # При упавшем источнике медиана считается по меньшему числу МИДов и может
         # прыгнуть сама по себе — сигналы сводного уровня в таком запуске не даём
-        stable = consensus if not failed else {}
+        # Новый источник в балле сдвигает медианы по всему миру — это смена
+        # методики, а не событие; в первый его запуск сигналы сводного уровня не даём
+        prev_sources = {k.split(":")[0] for k in prev.advisories}
+        joined = {a.source for a in advisories} - prev_sources if prev_sources else set()
+        if joined:
+            log.info("новые источники в балле: %s — без сигналов сводного уровня", joined)
+        stable = consensus if not failed and not joined else {}
         new_signals = detect(prev, advisories, stable, at=now)
         storage.append_changes(args.state, new_signals)
         storage.save_state(

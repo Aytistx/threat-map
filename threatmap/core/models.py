@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
-SourceId = Literal["us", "uk", "de", "ca", "easa", "il_nsc"]
+SourceId = Literal["us", "uk", "de", "ca", "nl", "nz", "easa", "il_nsc"]
 
 MIN_LEVEL = 0
 MAX_LEVEL = 3
