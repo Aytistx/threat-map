@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from datetime import UTC, datetime
 
-from threatmap.adapters.common import EXCERPT_MAX_LEN
+from threatmap.adapters.common import EXCERPT_MAX_LEN, merge_by_country
 from threatmap.core.models import Advisory, ParseResult
 from threatmap.core.normalize import normalize_at
 from threatmap.core.reasons import reason_tags
@@ -24,8 +24,9 @@ _LIST_RE = re.compile(
     r'<a href="/reise-services/reiseinformation/land/([a-z0-9-]+)"><img class="rounded-circle'
     r'[^"]*" alt="[^"]*" src="/typo3temp/assets/_processed_/\w/\w/csm_([a-z]{2})_'
 )
-# Страны без флага в списке (у BMEIA — отдельные «территории»)
-EXTRA = {"taiwan-chinesisches-taipei": "TW"}
+# Страны без флага в списке и флаги, которые не совпадают со страной
+# (у Виргинских островов США — флаг США)
+EXTRA = {"taiwan-chinesisches-taipei": "TW", "us-virgin-islands": "VI"}
 _SIDEBAR_RE = re.compile(
     r"Sicherheitsstufe(?:&nbsp;|\s)+(\d)\s*(\(regional\))?\s*</a>\s*(?:seit(?:&nbsp;|\s)+([\d.]+))?"
 )
@@ -98,4 +99,5 @@ def parse(
                 reason_tags=reason_tags(excerpt),
             )
         )
-    return ParseResult(advisories=tuple(advisories), errors=tuple(errors))
+    # Несколько страниц на одну страну (материк и заморские части) — сливаем
+    return ParseResult(advisories=tuple(merge_by_country(advisories)), errors=tuple(errors))

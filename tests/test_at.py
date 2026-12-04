@@ -35,6 +35,7 @@ def test_index_has_iso_codes() -> None:
     index = at_bmeia.parse_index(_page("a_z"))
     assert len(index) >= 195
     assert index["aegypten"] == "EG" and index["taiwan-chinesisches-taipei"] == "TW"
+    assert index["us-virgin-islands"] == "VI"
 
 
 def test_parse_country_pages() -> None:
@@ -54,3 +55,11 @@ def test_parse_country_pages() -> None:
 def test_empty_index_is_failure() -> None:
     with pytest.raises(ValueError):
         at_bmeia.parse_index("<html></html>")
+
+
+def test_two_pages_for_one_country_are_merged() -> None:
+    page = _page("frankreich")
+    result = at_bmeia.parse(
+        {"usa": "US", "usa-hawaii": "US"}, pages={"usa": page, "usa-hawaii": page}, fetched_at=NOW
+    )
+    assert [a.country for a in result.advisories] == ["US"]
