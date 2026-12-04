@@ -167,6 +167,19 @@ blockquote[hidden] { display: none; }
   font-weight: 600; box-shadow: 0 2px 8px rgba(8, 20, 32, .22); cursor: pointer; }
 .feed-btn[data-count]::after { content: attr(data-count); margin-left: 6px; background: var(--l3); color: #fff;
   border-radius: 999px; padding: 0 6px; font-size: 11px; }
+.layer-btn { position: fixed; right: 10px; top: calc(var(--bar-h) + 54px); z-index: 950; border: 0;
+  background: var(--bg); color: var(--fg); border-radius: 999px; padding: 8px 14px; font-size: 13px;
+  font-weight: 600; box-shadow: 0 2px 8px rgba(8, 20, 32, .22); cursor: pointer; }
+.layer-btn.on { background: #46348a; color: #fff; }
+.layer-btn[hidden] { display: none; }
+.seg.off { opacity: .4; pointer-events: none; }
+.scale5 { grid-template-columns: repeat(5, 1fr); }
+.legend-title { font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+.inform-head { font-size: 14px; margin: 4px 0 8px; }
+.inform-head i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.inform-dims div { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; margin: 6px 0; }
+.inform-dims b { font-weight: 600; }
+.inform-dims em { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: #7b9ccc; display: block; }
 .chg { display: grid; grid-template-columns: 10px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--bg2); }
 .chg-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--lnone); }
 .chg[data-strength="high"] .chg-dot { background: var(--l3); }

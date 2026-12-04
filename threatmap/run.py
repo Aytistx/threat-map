@@ -22,7 +22,7 @@ from typing import Any
 import httpx
 
 from threatmap import storage
-from threatmap.adapters import ca_gac, de_aa, easa, uk_fcdo, us_state
+from threatmap.adapters import ca_gac, de_aa, easa, inform, uk_fcdo, us_state
 from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
@@ -161,6 +161,60 @@ async def collect(
     return advisories, runs
 
 
+INFORM_CACHE = "inform.json"
+
+
+async def _get_bytes(client: httpx.AsyncClient, url: str) -> bytes:
+    last: Exception | None = None
+    for attempt in range(RETRIES + 1):
+        try:
+            resp = await client.get(url)
+            resp.raise_for_status()
+            return resp.content
+        except httpx.HTTPError as exc:
+            last = exc
+            await asyncio.sleep(2**attempt)
+    raise RuntimeError(f"{url}: {last}")
+
+
+async def _collect_inform(
+    cached: inform.InformLayer | None, cfg: dict[str, Any]
+) -> inform.InformLayer:
+    headers = {"User-Agent": USER_AGENT}
+    async with httpx.AsyncClient(
+        headers=headers, timeout=TIMEOUT_S * 2, follow_redirects=True
+    ) as client:
+        page = (await _get_bytes(client, inform.PAGE_URL)).decode("utf-8", "replace")
+        url = inform.latest_xlsx_url(page)
+        # Выпуск дважды в год: XLSX (~2.5 МБ) качаем только при смене ссылки
+        if cached is not None and cached.url == url:
+            return cached
+        data = await _get_bytes(client, url)
+    return inform.parse_xlsx(data, iso3_to_iso2=cfg["iso3_to_iso2"], url=url)
+
+
+def _inform(state_dir: Path | None, cfg: dict[str, Any]) -> inform.InformLayer | None:
+    """Слой INFORM; при сбое — прошлый выпуск из кэша (данные полугодовые, это не устаревание)."""
+    cache_path = state_dir / INFORM_CACHE if state_dir is not None else None
+    cached = None
+    if cache_path is not None and cache_path.exists():
+        try:
+            cached = inform.layer_from_dict(json.loads(cache_path.read_text(encoding="utf-8")))
+        except ValueError:
+            cached = None
+    try:
+        layer = asyncio.run(_collect_inform(cached, cfg))
+    except Exception as exc:  # слой дополнительный: карта МИДов важнее
+        log.warning("INFORM: %s", exc)
+        return cached
+    for err in layer.errors[:20]:
+        log.info("  INFORM %s", err)
+    if cache_path is not None and layer is not cached:
+        _write_json(cache_path, layer.to_dict())
+    log.info("INFORM: %s, стран %d", layer.release, len(layer.countries))
+    return layer
+
+
 def _translate(advisories: list[Advisory]) -> dict[tuple[str, str], dict[str, str]]:
     fn = opus_translator()
     if fn is None:
@@ -250,6 +304,9 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now))
+    inform_layer = _inform(args.state, cfg)
+    if inform_layer is not None:
+        _write_json(args.out / "inform.json", inform_layer.to_dict())
     meta = {
         "built_at": now.isoformat(),
         "methodology": METHODOLOGY_VERSION,
@@ -257,6 +314,9 @@ def main(argv: list[str] | None = None) -> int:
             name: {"ok": r.ok, "count": r.count, "errors": len(r.errors), "failure": r.failure}
             for name, r in runs.items()
         },
+        "inform": {"ok": inform_layer is not None, "release": inform_layer.release}
+        if inform_layer is not None
+        else {"ok": False},
     }
     _write_json(args.out / "meta.json", meta)
     return 0

@@ -8,7 +8,10 @@
   var tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined
     ? window.Telegram.WebApp : null;
 
-  var state = { lang: "en", mode: "consensus", countries: {}, meta: null, layer: null, selected: null,
+  // INFORM: 5 классов риска, отдельная сине-фиолетовая шкала — чтобы не путать с уровнями МИДов
+  var INFORM_CLASSES = ["Very Low", "Low", "Medium", "High", "Very High"];
+  var INFORM_COLORS = ["#d4e1ee", "#a7c1de", "#7b9ccc", "#5a6db3", "#46348a"];
+  var state = { lang: "en", mode: "consensus", layerMode: "mfa", inform: null, countries: {}, meta: null, layer: null, selected: null,
     map: null, layersByIso: {}, changes: [] };
 
   // ---- язык ----
@@ -72,11 +75,18 @@
     return state.mode === "max" ? c.max : c.consensus;
   }
 
+  function informFill(iso) {
+    var s = state.inform && state.inform.countries[iso];
+    var i = s ? INFORM_CLASSES.indexOf(s.risk_class) : -1;
+    return i >= 0 ? INFORM_COLORS[i] : COLORS.none;
+  }
+
   function styleFor(feature) {
     var c = state.countries[feature.properties.iso];
     var level = levelFor(c);
     var key = level === null || level === undefined ? "none" : String(level);
-    var fill = c && c.partial ? "url(#hatch-" + key + ")" : COLORS[key];
+    var fill = state.layerMode === "inform" ? informFill(feature.properties.iso)
+      : c && c.partial ? "url(#hatch-" + key + ")" : COLORS[key];
     var selected = state.selected === feature.properties.iso;
     var dimmed = state.selected && !selected;
     var edge = getComputedStyle(document.documentElement).getPropertyValue("--land-edge").trim() || "#fff";
@@ -134,14 +144,38 @@
     state.feedOpen = true;
   }
 
+  // ---- INFORM ----
+  function fmtScore(v) { return v === null || v === undefined ? "—" : Number(v).toFixed(1); }
+
+  function informBlock(iso) {
+    if (!state.inform) return "";
+    var s = state.inform.countries[iso];
+    var html = "<h3>" + esc(t("inform_title")) + "</h3>";
+    if (!s) return html + '<p class="note">' + esc(t("inform_no_data")) + "</p>";
+    var ci = INFORM_CLASSES.indexOf(s.risk_class);
+    html += '<div class="inform-head"><i style="background:' + INFORM_COLORS[ci] + '"></i><strong>'
+      + esc(t("inform_c" + ci)) + "</strong> · " + esc(t("inform_score", { score: fmtScore(s.risk) }))
+      + (s.rank ? " · " + esc(t("inform_rank", { rank: s.rank, total: Object.keys(state.inform.countries).length })) : "") + "</div>";
+    html += '<div class="inform-dims">'
+      + [["hazard", "inform_hazard"], ["vulnerability", "inform_vulnerability"], ["coping", "inform_coping"]].map(function (d) {
+        var v = s[d[0]];
+        return '<div><span>' + esc(t(d[1])) + "</span><b>" + fmtScore(v) + '</b><em style="width:' + (v ? v * 10 : 0) + '%"></em></div>';
+      }).join("") + "</div>";
+    html += '<p class="note">' + esc(t("inform_note")) + "</p>"
+      + '<div class="chg-meta"><span>' + esc(t("inform_release", { release: state.inform.release })) + " · " + esc(state.inform.license) + "</span>"
+      + '<button type="button" class="link-btn" data-open="' + esc(state.inform.page) + '">' + esc(t("inform_open")) + " ↗</button></div>";
+    return html;
+  }
+
   // ---- карточка страны ----
   function renderSheet(iso) {
     var c = state.countries[iso];
     var body = document.getElementById("sheet-body");
     var html = '<h2 class="c-name">' + esc(countryName(iso)) + "</h2>";
     if (!c) {
-      html += '<p class="note">' + esc(t("no_data_country")) + "</p>";
+      html += '<p class="note">' + esc(t("no_data_country")) + "</p>" + informBlock(iso);
       body.innerHTML = html;
+      bindChangeLinks(body);
       return;
     }
     var lvl = c.consensus === null || c.consensus === undefined ? "none" : c.consensus;
@@ -167,6 +201,8 @@
         + '<div class="chg-meta"><span>' + esc(c.airspace.title) + ", " + esc(formatDate(c.airspace.issued)) + "</span>"
         + '<button type="button" class="link-btn" data-open="' + esc(c.airspace.url) + '">' + esc(t("open_bulletin")) + " ↗</button></div>";
     }
+
+    html += informBlock(iso);
 
     if (c.changes && c.changes.length) {
       html += "<h3>" + esc(t("recent_changes")) + "</h3>"
@@ -297,7 +333,7 @@
       el.textContent = t(el.dataset.i18n);
     });
     document.getElementById("lang").value = state.lang;
-    var legend = '<div class="scale"><span></span><span></span><span></span><span></span></div>'
+    var legend = state.layerMode === "inform" ? informLegend() : '<div class="scale"><span></span><span></span><span></span><span></span></div>'
       + '<div class="scale-labels">' + [0, 1, 2, 3].map(function (l) { return "<span>" + esc(t("level_" + l)) + "</span>"; }).join("") + "</div>"
       + '<div class="scale-extra"><span><i style="background:' + COLORS.none + '"></i>' + esc(t("level_none")) + "</span>"
       + '<span><svg width="10" height="10" style="vertical-align:-1px;margin-right:4px"><rect width="10" height="10" fill="url(#hatch-2)"/></svg>'
@@ -306,6 +342,25 @@
     renderFooter();
     if (state.selected) renderSheet(state.selected);
     else if (state.feedOpen) openFeed();
+  }
+
+  function informLegend() {
+    return '<div class="legend-title">' + esc(t("inform_legend")) + "</div>"
+      + '<div class="scale scale5">' + INFORM_COLORS.map(function (c) { return '<span style="background:' + c + '"></span>'; }).join("") + "</div>"
+      + '<div class="scale-labels scale5">' + INFORM_CLASSES.map(function (_, i) { return "<span>" + esc(t("inform_c" + i)) + "</span>"; }).join("") + "</div>"
+      + '<div class="scale-extra"><span><i style="background:' + COLORS.none + '"></i>' + esc(t("level_none")) + "</span>"
+      + "<span>" + esc(t("inform_legend_note")) + "</span></div>";
+  }
+
+  function setLayerMode(mode) {
+    state.layerMode = mode;
+    var btn = document.getElementById("layer-btn");
+    btn.classList.toggle("on", mode === "inform");
+    btn.setAttribute("aria-pressed", mode === "inform" ? "true" : "false");
+    // Консенсус/максимум — про МИДы; на слое INFORM переключатель ничего не меняет
+    document.getElementById("mode").classList.toggle("off", mode === "inform");
+    if (state.layer) state.layer.setStyle(styleFor);
+    applyTexts();
   }
 
   function renderFooter() {
@@ -334,6 +389,9 @@
     });
     document.getElementById("sheet-close").addEventListener("click", closeSheet);
     document.getElementById("feed-btn").addEventListener("click", openFeed);
+    document.getElementById("layer-btn").addEventListener("click", function () {
+      setLayerMode(state.layerMode === "inform" ? "mfa" : "inform");
+    });
   }
 
   function loadJson(path) {
@@ -397,6 +455,12 @@
     }).addTo(map);
 
     var changesReq = loadJson("data/changes.json").catch(function () { return { changes: [] }; });
+    // INFORM — дополнительный слой: без него карта МИДов работает как раньше
+    loadJson("data/inform.json").then(function (d) {
+      state.inform = d;
+      document.getElementById("layer-btn").hidden = false;
+      if (state.selected) renderSheet(state.selected);
+    }).catch(function () { /* слоя нет */ });
     Promise.all([loadJson("data/world.geojson"), loadJson("data/countries.json"), loadJson("data/meta.json"), changesReq])
       .then(function (res) {
         state.countries = res[1].countries || {};
