@@ -57,7 +57,7 @@ jobs:
           get fx/il/collector.json "https://www.gov.il/he/api/DynamicCollector?collectorName=travel-warnings-nsc&skip=0&take=300"
           # INFORM Risk (JRC): группы релизов → workflow → баллы стран и справочник индикаторов
           mkdir -p fx/inform
-          API=https://drmkc.jrc.ec.europa.eu/informindex/API/InformAPI
+          API=https://drmkc.jrc.ec.europa.eu/inform-index/API/InformAPI
           get fx/inform/groups.json "$API/Workflows/WorkflowGroups"
           get fx/inform/indicators.json "$API/Indicators/Index/"
           for y in 2026 2025; do get "fx/inform/year_$y.json" "$API/Workflows/GetByYear/$y"; done
@@ -78,6 +78,7 @@ jobs:
             get fx/inform/scores_ukr.json "$API/Countries/Scores/?WorkflowId=$WF&Iso3=UKR"
           fi
           get fx/inform/results_page.html "https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Risk/Results-and-data"
+          get fx/inform/INFORM_Risk_Mid_2026_v073.xlsx "https://drmkc.jrc.ec.europa.eu/inform-index/Portals/0/InfoRM/2026/INFORM_Risk_Mid_2026_v073.xlsx"
           ls -la fx/*/ && cat fx/errors.txt
       - name: Push to fixtures branch
         run: |
