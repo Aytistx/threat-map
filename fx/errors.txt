@@ -1,0 +1,11 @@
+FAIL https://www.smartraveller.gov.au/destinations
+FAIL https://www.smartraveller.gov.au/destinations-export
+FAIL https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP
+FAIL https://www.gov.il/en/departments/dynamiccollectors/travel-warnings-nsc
+FAIL https://www.gov.il/he/api/DynamicCollector?collectorName=travel-warnings-nsc&skip=0&take=300
+INFORM WorkflowId: 515
+FAIL https://drmkc.jrc.ec.europa.eu/inform-index/API/InformAPI/Countries/Scores/?WorkflowId=515&IndicatorId=INFORM,HA,VU,CC
+FAIL https://www.regjeringen.no/no/tema/utenrikssaker/reiseinformasjon/id2412558/
+FAIL https://keliauk.urm.lt/
+FAIL https://www.mfa.gov.sg/Services/Singapore-Citizens/Travel-Page
+FAIL https://konzinfo.mfa.gov.hu/utazasi-figyelmeztetesek

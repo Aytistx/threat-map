@@ -1,0 +1,81 @@
+{
+  "id" : "UKR",
+  "type" : "reisadvies",
+  "canonical" : "https://www.nederlandwereldwijd.nl/reisadvies/oekraine",
+  "dataurl" : "https://opendata.nederlandwereldwijd.nl/v2/sources/nederlandwereldwijd/infotypes/countries/ukr/traveladvice",
+  "title" : "Reisadvies Oekraïne | Ministerie van Buitenlandse Zaken",
+  "introduction" : "<h2>In het kort</h2>\n   <ul>  <li>Rusland voert een oorlog tegen Oekraïne. Dagelijks zijn er\n    Russische luchtaanvallen, op de hoofdstad Kyiv en andere steden.\n    Aanvallen kunnen gericht zijn op belangrijke voorzieningen. Lees\n    meer onder Actueel.</li>  <li>De kleurcode van het reisadvies voor\n    Oekraïne is rood. Wat uw situatie ook is: reis er niet heen. Het is\n    er te gevaarlijk. De Nederlandse ambassade kan u niet helpen als u\n    in de problemen komt. Bent u in Oekraïne? Verlaat het land als dat\n    op een veilige manier kan.</li> </ul><div class=\"notification attention\">E-mail ontvangen als het reisadvies\n  wijzigt en bij (dreigende) crisis? <a\n    href=\"https://informatieservice.nederlandwereldwijd.nl\">Meld u aan\n    voor de Informatieservice</a></div>",
+  "location" : "Oekraïne",
+  "locationkey" : "oekraine",
+  "isocode" : "UKR",
+  "modificationdate" : "Laatst gewijzigd op: 20-10-2026 | Nog steeds geldig op: 04-12-2026",
+  "modifications" : "Welke veiligheidsrisico’s zijn er in Oekraïne? En wat kunt u doen in geval van nood? Lees het reisadvies.",
+  "content" : [ {
+    "category" : "Welke veiligheidsrisico's zijn er in Oekraïne?",
+    "contentblocks" : [ {
+      "paragraphtitle" : "Actueel",
+      "paragraph" : "<h4>Russische militaire invasie</h4>\n   <p>Begin 2022 startte Rusland de militaire invasie in Oekraïne.\n  Dagelijks zijn er Russische luchtaanvallen, op de hoofdstad Kyiv en\n  andere steden. De veiligheidssituatie is op dit moment slechter, met\n  name door een tekort aan luchtafweer.</p>\n   <p>Raket- en droneaanvallen zijn er in het hele land. Ook Kyiv en\n  andere steden, vooral in het oosten en zuiden van het land, zijn vaak\n  doelwit. Hierbij vallen doden en gewonden. </p>\n   <p>Aanvallen kunnen gericht zijn op belangrijke voorzieningen. Zoals\n  energie- en watervoorzieningen en andere belangrijke infrastructuur.\n  Hierdoor kunnen elektriciteit, water en (stads-)verwarming plotseling\n  uitvallen. Ook kunnen voedseltekorten ontstaan, wegen en bruggen\n  beschadigd raken en routes onbegaanbaar worden. Dit geldt vooral voor\n  Kyiv, waar het aantal aanvallen is toegenomen.</p>\n   <p>Het wegvallen van basisvoorzieningen kan tot veiligheidsrisico’s\n  leiden tijdens de koude Oekraïense winters. Ook kunnen telefoon- en\n  internetverbindingen minder goed werken of uitvallen. Bij het\n  uitvallen van voorzieningen is niet bekend hoe lang dit duurt.</p>\n   <p>Bent u ondanks het negatieve reisadvies toch in Oekraïne? </p>\n   <ul>  <li>Verlaat het land als dat op een veilige manier kan.</li>\n    <li>In heel Oekraïne geldt de noodtoestand. In veel regio’s geldt\n    een avondklok. <a\n      href=\"https://visitukraine.today/blog/97/curfew-in-the-regions-of-ukraine-updated\">Lees\n      meer over de avondklok per regio</a> op de website van de overheid\n    van Oekraïne (informatie in het Engels).</li>  <li>     <a\n      href=\"https://ajax.systems/nl/blog/zastosunok-povitryana-trivoga/\">Installeer\n      de luchtalarm-app</a> op uw mobiele telefoon. Check waar de\n    dichtstbijzijnde schuilkelder is.</li>  <li>Zorg voor een geldig\n    Nederlands reisdocument. Verlengen kan bij een Nederlandse ambassade\n    in een buurland, bijvoorbeeld Polen, of bij een grensgemeente in\n  Nederland.</li>  <li>Houd uw reisdocumenten, medicijnen, mobiele\n    telefoon en andere noodzakelijke spullen bij de hand, voor het geval\n    u uw verblijfplaats snel moet verlaten.</li>  <li>     <a\n      href=\"https://www.nederlandwereldwijd.nl/crisis/regelen-in-crisissituatie\">Lees\n      wat u kunt doen in een crisissituatie</a></li> </ul>\n   <h4>Bezette gebieden</h4>\n   <p>Rusland heeft gebieden in Oekraïne bezet en illegaal uitgeroepen\n  tot Russisch grondgebied:</p>\n   <ul>  <li>het Krim-schiereiland</li>  <li>(gedeeltes van) de regio’s\n    (oblasten) Donetsk, Loehansk, Zaporizja en Cherson</li> </ul>\n   <p>Reis zeker niet naar deze gebieden. Er is hier veel militair\n  geweld. Zonder toestemming van de Russische autoriteiten komt u deze\n  gebieden niet in.</p>"
+    }, {
+      "paragraphtitle" : "Landmijnen",
+      "paragraph" : "<p>In de conflictgebieden in Oekraïne liggen landmijnen en andere\n  niet-ontplofte munitie. Vooral in de regio’s Donetsk, Loehansk,\n  Zaporizja en Cherson. En in gebieden die door Rusland bezet zijn\n  geweest. Let op:</p>\n                                           <ul>  <li>Blijf altijd op\n    hoofdwegen     of     aangegeven     (gemarkeerde)   paden.</li>\n    <li>Dwaal niet af     van     hoofdwegen of     andere (verharde)\n    wegen. Landmijnen     kunnen aan     de randen van     wegen\n  liggen.</li>     <li>Vermijd     rivieren en     ander open water,\n    vanwege het risico op   onderwater-mijnen.</li>  <li>Vermijd\n    verwoeste en verlaten     plaatsen,     gebieden en gebouwen. En\n    onbetreden paden in     bossen en   boomgaarden.</li>  <li>Let op\n    tekens     of symbolen die     wijzen op     gevarenzones, zoals\n    plastic flessen,     lappen stof     of tape aan   bomen.</li> </ul>"
+    }, {
+      "paragraphtitle" : "Wetten en gebruiken",
+      "paragraph" : "<h4>Verspreiding van militaire informatie</h4>\n      <p>Plaats geen berichten en informatie op (sociale) media over:</p>\n      <ul>  <li>het Oekraïense leger</li>  <li>de locatie van\n    beschietingen,     bombardementen en explosies</li>  <li>(de locatie\n    van) buitenlandse     militaire hulp</li> </ul>\n      <p>Plaatst u wel berichten hierover? U kunt een gevangenisstraf\n  tot   12   jaar krijgen.</p>\n      <h4>Drugs</h4>\n      <p>U mag in Oekraïne geen drugs gebruiken, bezitten of verkopen.\n  Dit   geldt ook voor softdrugs. In Oekraïne zijn straffer veel\n  zwaarder dan   in Nederland.</p>\n      <h4>Dubbele nationaliteit</h4>\n      <p>Heeft u naast de Nederlandse nationaliteit ook de Oekraïense\n  nationaliteit? Dan mag u van de Oekraïense autoriteiten alleen met een\n  Oekraïens paspoort het land in- en uitreizen.</p>\n      <h4>Lhbtiq+</h4>\n      <p>Bent u een lhbtiq+ persoon? En wilt u naar Oekraïne reizen? U\n  kunt   daar te maken krijgen met discriminatie en agressie. Niet\n  iedereen   heeft een positieve houding tegenover uw seksuele voorkeur\n  of   identiteit. Lees de tips op de pagina <a\n    href=\"https://www.nederlandwereldwijd.nl/reisadvies/lhbtiq\">Kan ik\n    veilig reizen als lhbtiq+ persoon?</a> om risico’s te verkleinen.</p>"
+    }, {
+      "paragraphtitle" : "Criminaliteit",
+      "paragraph" : "<p>Houd in Oekraïne rekening met zakkenrollers en diefstal. Door een\n  goede voorbereiding verkleint u de kans dat u wordt beroofd of\n  opgelicht. Lees meer op de pagina <a\n    href=\"https://www.nederlandwereldwijd.nl/reisadvies/criminaliteit\">Hoe\n    voorkom ik dat ik slachtoffer word van criminaliteit in het buitenland?</a></p>"
+    } ]
+  }, {
+    "category" : "Wat kan ik doen in een noodsituatie?",
+    "contentblocks" : [ {
+      "paragraphtitle" : "In geval van nood",
+      "paragraph" : "<h4>Lokale hulpdiensten</h4>\n            <p>Heeft u direct hulp nodig in Oekraïne? Neem contact op\n  met   de   lokale hulpdiensten:</p>\n            <ul>  <li>Algemeen alarmnummer : 112</li>  <li>Politie:\n  102</li>     <li>Ambulance: 103</li>  <li>Brandweer: 101</li> </ul>\n            <h4>Nood- of crisissituatie</h4>\n            <ul>  <li>Bent u in Oekraïne? <a\n      href=\"https://www.nederlandwereldwijd.nl/crisis/regelen-in-crisissituatie\">Lees\n      wat u kunt doen in een crisissituatie</a>.</li>  <li>Bent u in\n    Oekraïne en bent u in nood? Bijvoorbeeld: u bent opgenomen in het\n    ziekenhuis, of u bent bestolen. <a\n      href=\"https://www.nederlandwereldwijd.nl/hulp-bij-nood\">Lees wat u\n      kunt doen in geval van nood</a>.</li>  <li>Laat uw\n    familie/vrienden weten hoe het met u gaat.</li>  <li>Volg altijd de\n    aanwijzingen van de lokale autoriteiten.</li> </ul>\n            <h4>Contactgegevens Nederlandse ambassade in geval van nood</h4>\n            <p>Nederlandse ambassades en consulaten-generaal zijn 24 uur\n  per   dag,   7 dagen per week bereikbaar via het contactcenter van\n  NederlandWereldwijd op telefoonnummer <a>+31 247 247 247</a> of via\n  WhatsApp: <a href=\"https://wa.me/31857737400\">+31 857 737 400</a>.</p>\n            <h4>Nederlandse ambassade in Oekraïne</h4>\n            <p>De Nederlandse ambassade in Kyiv is open. Nederlanders\n  kunnen   er   terecht voor hulp bij een noodgeval, bijvoorbeeld als u\n  een   nooddocument nodig heeft. U kunt er geen visum of regulier\n  paspoort of   ID-kaart aanvragen. </p>\n            <p>Bekijk de <a\n    href=\"https://www.nederlandwereldwijd.nl/contact/ambassades-consulaten-generaal/oekraine/ambassade-kyiv\">contactgegevens\n    van de Nederlandse ambassade in Kyiv</a>.</p>"
+    } ]
+  }, {
+    "category" : "Hoe bereid ik mijn reis naar Oekraïne voor?",
+    "contentblocks" : [ {
+      "paragraphtitle" : "Reisverzekering",
+      "paragraph" : "<ul>  <li>Sluit altijd een goede reisverzekering af die extra kosten\n    dekt. Bijvoorbeeld van ziekenhuisopname, of als u naar Nederland\n    moet worden vervoerd (repatriëring). Uw basiszorgverzekering\n    vergoedt deze kosten niet altijd 100 procent.</li>  <li>Voor een\n    reis naar Oekraïne is een goede reisverzekering extra belangrijk.\n    Want de gezondheidszorg is vooral buiten de grote steden beperkt.\n    Als u in het ziekenhuis belandt, moet u mogelijk naar een ander land\n    worden overgebracht voor medische zorg.</li>  <li>Let op: Bij een\n    oranje of rood reisadvies passen veel Nederlandse verzekeraars de\n    voorwaarden van hun reisverzekeringen aan. Bepaalde risico’s of\n    kosten bij schade zijn dan niet meer gedekt. Vraag dit na bij uw\n  verzekeraar.</li> </ul><div class=\"notification attention\">Laat familie in Nederland weten hoe\n  en waar u bent verzekerd. In een noodgeval kan uw familie dan hulp\n  inschakelen van uw verzekeraar.</div>"
+    }, {
+      "paragraphtitle" : "Paspoort, visum, rijbewijs",
+      "paragraph" : "<h4>Rood: niet reizen</h4>\n        <div class=\"notification attention\">Wat uw situatie ook is: reis\n  niet   naar gebieden met kleurcode rood. Het is er te gevaarlijk. De\n  Nederlandse ambassade kan u niet helpen als u in de problemen komt.</div>\n        <h4>Paspoort</h4>\n        <ul>   <li>U heeft een geldig paspoort nodig om naar Oekraïne te\n  reizen.</li>   <li>Uw Nederlandse paspoort moet nog minimaal 3 maanden\n    geldig zijn     bij vertrek uit het land. </li> </ul>\n        <p>Deel een kopie van uw paspoort met familie in Nederland. Als\n  u   iets   overkomt, is het belangrijk dat anderen uw paspoortgegevens\n  hebben. <a\n    href=\"https://www.rijksoverheid.nl/onderwerpen/identiteitsfraude/vraag-en-antwoord/veilige-kopie-identiteitsbewijs\">Lees\n    hoe u een veilige kopie maakt van uw paspoort</a> op de website van\n  de Rijksoverheid.</p>\n        <h4>Visum</h4>\n        <p>Of u een visum nodig heeft, hangt af van hoelang u in\n  Oekraïne blijft:</p>\n        <ul>   <li>Blijft u 90 dagen of korter in Oekraïne? En reist u\n    met     een     Nederlands paspoort? Dan heeft u geen visum\n  nodig.</li>     <li>Blijft     u langer dan 90 dagen in Oekraïne? En\n    reist u met een     Nederlands     paspoort? Dan heeft u een visum\n  nodig. </li> </ul>\n        <p>   <a\n    href=\"https://www.rijksoverheid.nl/themas/migratie-en-reizen/ambassades-consulaten-en-overige-vertegenwoordigingen/overzicht-landen-en-gebieden/oekraine\n\">Neem\n    contact op met de Oekraïense ambassade in Den Haag</a> voor meer\n  informatie over visa.</p>\n        <h4>Reizen met kinderen</h4>\n        <p>Kinderen hebben ook een geldig paspoort en eventueel een\n  visum   nodig   voor een reis naar Oekraïne. Reist u alleen met 1 of\n  meer   kinderen   jonger dan 18 jaar? <a\n    href=\"https://www.rijksoverheid.nl/documenten/formulieren/2014/02/06/formulier-toestemming-reizen-met-minderjarige-naar-het-buitenland\">Check\n    welke documenten u nodig heeft om te reizen met een minderjarig\n  kind</a> en neem die mee. Zo voorkomt u problemen en lange wachttijden\n  bij grenscontroles.</p>\n        <h4>Rijbewijs</h4>\n        <p>Uw Nederlandse rijbewijs is geldig in Oekraïne. <a\n    href=\"https://www.anwb.nl/vakantie/oekraine/reisvoorbereiding/voor-vertrek\">Lees\n    meer over rijden in Oekraïne</a> op de website van de ANWB. </p>"
+    }, {
+      "paragraphtitle" : "Reisvaccinaties",
+      "paragraph" : "<ul>   <li>     <a\n      href=\"https://www.ggdreisvaccinaties.nl/land/oekraine\">Check\n      welke vaccinaties u nodig heeft voor Oekraïne</a> op de website\n    van GGD Reisvaccinaties.</li>   <li>Maak een vaccinatie-afspraak bij\n    u in de buurt. <a\n      href=\"https://www.lcr.nl/Vaccinatie-adressen\">Check alle\n      aanbieders van reisvaccinaties</a> op de website van het Landelijk\n    Coördinatiecentrum Reizigersadvisering (LCR).</li> </ul>"
+    }, {
+      "paragraphtitle" : "Medicijnen",
+      "paragraph" : "<p>Gebruikt u medicijnen?</p>\n                                             <ul>  <li>Neem voldoende\n    medicijnen     mee,     ook     voor     extra   dagen.</li>\n    <li>     <a\n      href=\"https://www.hetcak.nl/medicijnen-mee-op-reis/\">Check of u\n      een medicijnverklaring nodig heeft</a> om uw medicijnen mee te\n    mogen nemen naar Oekraïne.</li>  <li>Neem de medicijnen altijd mee\n    in de originele verpakking.</li> </ul>"
+    }, {
+      "paragraphtitle" : "Bagageregels",
+      "paragraph" : "<h4>Wat mag ik meenemen naar Oekraïne?</h4>\n     <p>   <a\n    href=\"https://www.iatatravelcentre.com/UA-Ukraine-customs-currency-airport-tax-regulations-details.htm\">Check\n    wat u mag meenemen naar Oekraïne</a> op de website van de IATA\n  (informatie in het Engels).</p>\n     <h4>Wat mag ik mee terugnemen naar Nederland?</h4>\n     <p>Bekijk wat u vanuit Oekraïne mee terug mag nemen naar Nederland\n  op   de pagina <a\n    href=\"https://www.nederlandwereldwijd.nl/reizen-naar-nederland/meenemen-nederland\">Wat\n    mag ik meenemen naar Nederland?</a></p>"
+    } ]
+  } ],
+  "files" : [ {
+    "fileurl" : "https://opendata.nederlandwereldwijd.nl/v2/sources/nederlandwereldwijd/infotypes/countries/oekraine/traveladvice/map?type=legend&t=1735570738294",
+    "mimetype" : "image/png",
+    "filesize" : 227824,
+    "filename" : "Reisadvies_Oekraïne_17-09-2024.png",
+    "filetitle" : "Reisadvies_Oekraïne_17-09-2024 (1)",
+    "fileDescription" : "Kaart bij reisadvies Oekraïne",
+    "fileModifiedDate" : "2024-12-30T14:58:58Z",
+    "mapType" : "legend"
+  }, {
+    "fileurl" : "https://opendata.nederlandwereldwijd.nl/v2/sources/nederlandwereldwijd/infotypes/countries/oekraine/traveladvice/map?type=standard&t=1735570736854",
+    "mimetype" : "image/png",
+    "filesize" : 1028112,
+    "filename" : "AppVersie_Reisadvies_Oekraïne_17-09-2024.png",
+    "filetitle" : "AppVersie_Reisadvies_Oekraïne_17-09-2024",
+    "fileDescription" : "Kaart bij reisadvies Oekraïne",
+    "fileModifiedDate" : "2024-12-30T14:58:56Z",
+    "mapType" : "standard"
+  } ],
+  "authorities" : [ "Ministerie van Buitenlandse Zaken" ],
+  "creators" : [ "Ministerie van Buitenlandse Zaken" ],
+  "lastmodified" : "2026-10-20T11:11:07.672Z",
+  "issued" : "2026-10-20T11:13:00.000Z",
+  "available" : "2012-09-04T12:03:00.000Z",
+  "license" : "CC0 1.0 Universal",
+  "rightsholders" : [ "Ministerie van Buitenlandse Zaken" ],
+  "language" : "nl",
+  "additionalinformation" : "<h2>Ook nuttig</h2>\n    <p>   <a\n    href=\"https://www.nederlandwereldwijd.nl/reisadvies/reisadviezen-kleurcodes\">Lees\n    meer over reisadviezen en kleurcodes</a></p>"
+}

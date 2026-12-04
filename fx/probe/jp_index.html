@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="keywords" content="">
+<title>外務省 海外安全情報オープンデータ</title>
+<link rel="shortcut icon" href="./img/od_favicon.ico">
+<meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="Expires" content="Thu, 23 Mar 2017 01:55:36 GMT" />
+<meta http-equiv="Cache-Control" content="max-age=300" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+<meta name="format-detection" content="telephone=no">
+<meta name="content-language" content="ja">
+<link href="./css/reset.css" rel="stylesheet">
+<link href="./css/contents.css" rel="stylesheet">
+<script src="./js/jquery-1.7.1.min.js" type="text/javascript"></script>
+<script>
+	$(function() {
+		$('#tab-container2 > .panel-box #area10 dd a:not(a[href="./country/0091.html"])').on('click',function(){
+			event.stopPropagation();
+			event.preventDefault();
+			return false;
+		});
+		$('#tab-container2').bind('easytabs:before', function() {
+			event.stopPropagation();
+			event.preventDefault();
+			return false;
+		});
+	});
+</script>
+<script src="./js/jquery.hashchange.min.js" type="text/javascript"></script>
+<script src="./js/jquery.easytabs.min.js" type="text/javascript"></script>
+<script src="./js/common.js" type="text/javascript"></script>
+<script src="./js/download.js" type="text/javascript"></script>
+<script type="text/javascript">
+$(function() {
+	$('.country_list_btn:not(#all_country)').click(function(){
+		if($(this).hasClass('active')){
+			$(this).next('.country_list_area').slideToggle();
+			$(this).toggleClass('active');
+			
+		} else {
+			$('.country_list_area').slideUp();
+			$('.country_list_btn').removeClass('active');
+			$(this).next('.country_list_area').slideToggle(
+				"300",
+				function(){
+					$(this).prev('.country_list_btn').addClass('active');
+					var clickAreaPosi = $(this).offset();
+					var clickBtnHeight = $(this).prev('.country_list_btn').height();
+					if(!$(this).hasClass('active')) {
+						$('body,html').animate({
+							scrollTop: clickAreaPosi.top - clickBtnHeight
+						}, 300);
+					}
+				}
+			);
+		}
+	return false;
+	});
+});
+</script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-49881348-4"></script>
+<script>
+ window.dataLayer = window.dataLayer || [];
+ function gtag(){dataLayer.push(arguments);}
+ gtag('js', new Date());
+ 
+ gtag('config', 'UA-49881348-4');
+</script>
+
+</head>
+<body id="index">
+<header><div class="header">
+	<h1 class="clearfix"><a href="./index.html" class="leftbox"><div class="title_area"><div class="sub_title">Ministry of Foreign Affairs/Overseas Travel Safety Information Open Data</div><div class="main_title">外務省 海外安全情報オープンデータ</div></div></a><a href="http://www.mofa.go.jp/mofaj/" class="rightbox"><img src="./images/g_logo.png" alt=""/></a></h1>
+	<nav>
+		<div id="nav-box">
+			<div id="toggle"><a href="#"></a></div>
+			<div id="header_nav">
+				<ul>
+					<li><a href="./index.html">HOME</a></li>
+					<li><a href="./support/faq.html" target="faq">FAQ</a></li>
+					<li><a href="https://www.enq.ezairyu.mofa.go.jp/m/inquiry" target="inquiry">お問い合わせ</a></li>
+					<li><a href="https://www.enq.ezairyu.mofa.go.jp/m/feedback" target="feedback">ご意見</a></li>
+					<li><a href="./support/usemanual.pdf" target="manual">利用方法</a></li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+</div></header>
+<section>
+	<div class="announce">
+		<div class="announce_inner"><h2><span class="h2_inner">海外安全情報を</span><span class="h2_inner">どなたでも。</span></h2></div>
+	</div>
+</section>
+
+<div class="contents">
+<article>
+<section>
+	<h2>海外安全情報オープンデータとは</h2>
+	<div class="site_description">
+		<p>外務省では、昨今の国際情勢を鑑みて、安全対策の強化のために国民に対して適切な情報を効果的に提供する必要があると考えています。そこで、海外の安全に関する情報を公開する、海外安全情報オープンデータサイトをオープンしました。</p>
+		<p>本サイトでは、政府CIOポータルの「オープンデータ基本指針」に沿って、外務省が保持する海外の安全に関する情報（大使館・総領事館からの安全情報や、海外安全ホームページに掲載している海外安全情報）を、二次利用可能なオープンデータ(※)という形で情報を提供しています。
+		<span class="caution">オープンデータとは、「機械判読に適したデータ形式で、二次利用が可能な利用ルールで公開されたデータ」であり「人手を多くかけずにデータの二次利用を可能とするもの」とされています。</span></p>
+	</div>
+</section>
+<section>
+	<h2>海外安全情報オープンデータの目的</h2>
+	<div class="site_description">
+		<p>海外安全情報オープンデータは、海外安全情報をシステムやアプリケーションの開発者向けに自由に使っていただくことを目的としています。このデータを使うことにより、スマートフォンアプリでサービスを提供したり、SNSと連携して海外安全情報の発信をしたりすることなどが可能です。</p>
+		<p>サイト内のオープンデータは無償であり、営利目的・非営利目的を問わず利用いただけます。</p>
+	</div>
+</section>
+<section>
+	<h2>海外安全情報オープンデータの活用事例集</h2>
+	<div class="clearfix">
+		<div class="column3">
+			<ul class="note">
+				<li><img src="./images/example_img_before.png" width="804" height="187" alt="プログラム利用のヒント"></li>
+				<li><img src="./images/example_img_after.png" width="803" height="546" alt="プログラム利用のヒント"></li>
+			</ul>
+		</div>
+	</div>
+</section>
+<section>
+	<h2>提供している情報</h2>
+	<div class="site_description">
+		<p>オープンデータは5分毎に更新されます。XML形式で公開されており、インターネット経由で直接ファイルを取得して利用することができます。公開ファイルは「新着」、「すべての地域」、「地域別」、「国別」の一覧と、「大使館・総領事館からの安全情報詳細」、「海外安全ホームページに掲載されている海外安全情報詳細」の6種類です。それぞれの公開ファイルは、含まれる情報量によって「全量」「通常」「軽量」の3種類を用意しています。</p>
+		<p>詳しい利用方法は<a href="./support/usemanual.pdf" target="manual">利用マニュアル</a>を参照してください。また、オープンデータを活用する際は必ず、<a href="./support/terms.html">利用規約</a>と<a href="./support/policy.html" target="policy">プライバシーポリシー</a>を確認してください。</p>
+	</div>
+</section>
+<section>
+	<h2>オープンデータファイルフォーマット・各種コード</h2>
+	<div class="site_description">
+	</div>
+	<div>
+		<ul class="format_description">
+			<li>オープンデータファイルフォーマット（ <a href="./support/dataformat.pdf" target="dataformat">PDF</a> ／ <a href="./support/dataformat.xlsx" target="dataformat">Excel</a> ）</li>
+			<li>地域コード（ <a href="./support/area.pdf" target="area">PDF</a> ／ <a href="./support/area.xlsx" target="area">Excel</a> ）</li>
+			<li>国コード　（ <a href="./support/country.pdf" target="country">PDF</a> ／ <a href="./support/country.xlsx" target="country">Excel</a> ）</li>
+			<li>公館コード（ <a href="./support/koukan.pdf" target="koukan">PDF</a> ／ <a href="./support/koukan.xlsx" target="koukan">Excel</a> ）</li>
+			<li>情報タイプ（ <a href="./support/infotype.pdf" target="infotype">PDF</a> ／ <a href="./support/infotype.xlsx" target="infotype">Excel</a> ）</li>
+		</ul>
+	</div>
+</section>
+<section class="relative topmargin">
+	<h2>新着情報のデータサンプル<span class="sub"></span></h2>
+	<div class="download_wrap">
+		<div class="download_area">
+			<div id="loading"><img src="./images/loading.gif" width="80" height="80" alt="loading..."></div>
+			<ul class="download"><li class="xml"><p><span>XMLファイル<br class="pcView" />ダウンロード</span></p></li><li class="btn"><a href="./area/newarrivalA.xml">全量</a></li><li class="btn"><a href="./area/newarrival.xml">通常</a></li><li class="btn"><a href="./area/newarrivalL.xml">軽量</a></li></ul>
+		</div>
+	</div>
+</section>
+
+<section>
+	<h2>地域単位/国単位のデータサンプル<span class="sub"></span></h2>
+
+	<section class="relative topmargin">
+		<p class="test3">すべての地域<span class="sub"></span></p>
+		<div class="download_wrap">
+			<div class="download_area">
+				<div id="loading"><img src="./images/loading.gif" width="80" height="80" alt="loading..."></div>
+				<ul class="download"><li class="xml"><p><span>XMLファイル<br class="pcView" />ダウンロード</span></p></li><li class="btn"><a href="./area/00A.xml">全量</a></li><li class="btn"><a href="./area/00.xml">通常</a></li><li class="btn"><a href="./area/00L.xml">軽量</a></li></ul>
+			</div>
+		</div>
+	</section>
+
+	<section class="relative topmargin">
+		<p class="test3">地域単位のデータ（例. 大洋州）<span class="sub"></span></p>
+		<div class="download_wrap">
+			<div class="download_area">
+				<div id="loading"><img src="./images/loading.gif" width="80" height="80" alt="loading..."></div>
+				<ul class="download"><li class="xml"><p><span>XMLファイル<br class="pcView" />ダウンロード</span></p></li><li class="btn"><a href="./area/20A.xml">全量</a></li><li class="btn"><a href="./area/20.xml">通常</a></li><li class="btn"><a href="./area/20L.xml">軽量</a></li></ul>
+			</div>
+		</div>
+	</section>
+
+	<section class="relative topmargin">
+		<p class="test3">国単位のデータ（例. インド）<span class="sub"></span></p>
+		<div class="download_wrap">
+			<div class="download_area">
+				<div id="loading"><img src="./images/loading.gif" width="80" height="80" alt="loading..."></div>
+				<ul class="download"><li class="xml"><p><span>XMLファイル<br class="pcView" />ダウンロード</span></p></li><li class="btn"><a href="./country/0091A.xml">全量</a></li><li class="btn"><a href="./country/0091.xml">通常</a></li><li class="btn"><a href="./country/0091L.xml">軽量</a></li></ul>
+			</div>
+		</div>
+	</section>
+</section>
+</article>
+</div><!-- contents end -->
+<aside>
+	<style>
+		.test02{
+			display: table;
+			width:100%;
+			word-break: break-all;
+			word-wrap: break-word;
+		}
+		.aside_inner .test02 .column4 {
+			display: table-cell;
+			width: 20%;
+			margin-right: 0;
+			padding:0 10px 0 0;
+			float: none;
+		}
+		.aside_inner .test02 .column4:nth-child(even){
+			width: 30%;
+		}
+		@media screen and (max-width: 768px){
+			.aside_inner .test02 .column4 {
+				display: inline-block;
+				margin:0 auto 10px;
+				width: 100%;
+			}
+			.aside_inner .test02 .column4:nth-child(even){
+				width: 100%;
+			}
+		}
+		/*
+		style="flex:1.5 1;"
+		style="flex:1.05 1;"
+		style="flex:1.5 1;"
+		style="flex:1 1;"
+		*/
+		.test3{
+			font-size: 100%;
+			font-weight: bold;
+			margin: 0;
+			padding: 15px 0 15px 1.7em;
+			background-position: center left;
+			line-height: 1;
+			background-repeat: no-repeat;
+			background-position: center left;
+		}
+	</style>
+<div class="aside_inner clearfix">
+	<h2>関連サイト</h2>
+	<div class="test02">
+		<div class="column4">
+			<div>
+				<a href="https://www.ezairyu.mofa.go.jp/tabireg/" target="_blank"><img src="./images/bnr_tabireg.png" width="290" height="60" alt="たびレジ"></a>
+				<p>在外公館などから緊急時情報提供を受けられる海外旅行登録システム</p>
+			</div>
+		</div>
+		<div class="column4">
+			<div>
+				<a href="http://www.anzen.mofa.go.jp/" target="_blank"><img src="./images/bnr_mofa.png" width="196" height="60" alt="海外安全ホームページ"></a>
+				<p>安全な海外渡航・滞在のために役立つ情報を公開</p>
+			</div>
+		</div>
+		<div class="column4">
+			<div>
+				<a href="https://www.ezairyu.mofa.go.jp/RRnet/index.html" target="_blank"><img src="./images/bnr_orrnet.png" width="290" height="60" alt="ORR net"></a>
+				<p>インターネットによる在留届電子届出システム</p>
+			</div>
+		</div>
+		<div class="column4">
+			<div>
+				<a href="http://www.mofa.go.jp/mofaj/" target="_blank"><img src="./images/bnr_mofaj.png" width="196" height="60" alt="外務省"></a>
+				<p>外務省 Ministry of Foreign Affairs of Japan.</p>
+			</div>
+		</div>
+	</div>
+</div>
+</aside>
+<footer><div class="footer_inner">
+	<nav>
+		<!--<a href="#" id="page-top" class="link_to_top">TOP</a>-->
+		<ul>
+			<li><a href="./index.html">HOME</a></li><!--
+			--><li><a href="./support/terms.html">利用規約</a></li><!--
+			--><li><a href="./support/usemanual.pdf" target="manual">利用方法</a></li><!--
+			--><li><a href="./support/faq.html" target="faq">FAQ</a></li><!--
+			--><li><a href="https://www.enq.ezairyu.mofa.go.jp/m/inquiry" target="inquiry">お問い合わせ</a></li><!--
+			--><li><a href="https://www.enq.ezairyu.mofa.go.jp/m/feedback" target="feedback">ご意見</a></li><!--
+			--><li><a href="./support/reference.html" target="reference">出典元</a></li><!--
+			--><li><a href="./support/policy.html" target="policy">プライバシーポリシー</a></li>
+		</ul>
+		<a href="http://www.mofa.go.jp/mofaj/" target="_blank" class="link_to_mofaj">外務省</a>
+	</nav>
+</div>
+<p class="copy"><small>Copyright &copy; Ministry of Foreign Affairs of Japan</small></p>
+<p class="address">外務省&nbsp;〒100-8919&nbsp;東京都千代田区霞が関2-2-1 
+<a href="http://www.mofa.go.jp/mofaj/annai/address/index.html" target="_blank" class="link-map">地図</a>　
+<br class="sp">
+&nbsp;電話（代表）03-3580-3311<br class="sp">&nbsp;法人番号　9000012040001</p>
+</footer>
+</body>
+</html>
