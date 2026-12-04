@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from threatmap.core.scoring import Score, median_round_up, score
+from threatmap.core.scoring import Score, disagreement, median_round_up, score
 
 
 @pytest.mark.parametrize(
@@ -32,3 +32,11 @@ def test_score_four_sources() -> None:
 
 def test_score_min_sources_override() -> None:
     assert score([1], min_sources=1).consensus_level == 1
+
+
+@pytest.mark.parametrize(
+    ("levels", "expected"),
+    [([], None), ([3], None), ([3, None], None), ([0, 3], 3), ([1, 1, 2], 1), ([2, 2], 0)],
+)
+def test_disagreement(levels: list[int | None], expected: int | None) -> None:
+    assert disagreement(levels) == expected

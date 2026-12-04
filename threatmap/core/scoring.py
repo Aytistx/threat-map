@@ -30,6 +30,19 @@ def median_round_up(levels: Sequence[int]) -> int:
     return -(-(low + high) // 2)
 
 
+def disagreement(levels: Sequence[int | None]) -> int | None:
+    """Разброс оценок МИДов: max − min по распознанным уровням, None — если сравнивать не с чем.
+
+    ЭВРИСТИКА: на вход идут «самые строгие» уровни источников (по стране или её
+    части), иначе UK с предупреждением только по регионам выглядел бы как спор
+    «обычные меры» против «не ехать», хотя опасные районы они видят одинаково.
+    """
+    known = [lvl for lvl in levels if lvl is not None]
+    if len(known) < MIN_SOURCES_DEFAULT:
+        return None
+    return max(known) - min(known)
+
+
 def score(levels: Sequence[int | None], *, min_sources: int = MIN_SOURCES_DEFAULT) -> Score:
     known = [lvl for lvl in levels if lvl is not None]
     if not known:

@@ -139,6 +139,7 @@ def view_to_dict(
         "alarmed": view.score.alarmed,
         "known": view.score.known,
         "partial": view.has_partial,
+        "spread": view.spread,
         "tags": [t for t in REASON_TAGS if t in tags],
         "sources": [advisory_to_dict(a, translations) for a in view.advisories],
         "missing": missing_sources(view, source_ok),

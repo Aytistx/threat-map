@@ -7,7 +7,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from threatmap.core.models import Advisory, SourceId
-from threatmap.core.scoring import MIN_SOURCES_DEFAULT, Score, score
+from threatmap.core.scoring import MIN_SOURCES_DEFAULT, Score, disagreement, score
 
 # Порядок источников в карточке; Израиль — отдельный слой, в балл не идёт
 SCORED_SOURCES: tuple[SourceId, ...] = ("us", "uk", "de", "ca")
@@ -19,6 +19,15 @@ class CountryView:
     score: Score
     has_partial: bool
     advisories: tuple[Advisory, ...]
+    spread: int | None = None  # разброс оценок МИДов (эвристика, см. scoring.disagreement)
+
+
+def worst_level(adv: Advisory) -> int | None:
+    """Самый строгий уровень источника: по всей стране или по её части."""
+    lvl, part = adv.reading.level, adv.reading.partial_level
+    if lvl is None:
+        return None
+    return max(lvl, part) if part is not None else lvl
 
 
 def build_views(
@@ -41,5 +50,6 @@ def build_views(
             score=score([a.reading.level for a in ordered], min_sources=min_sources),
             has_partial=any(a.reading.has_partial for a in ordered),
             advisories=ordered,
+            spread=disagreement([worst_level(a) for a in ordered]),
         )
     return views

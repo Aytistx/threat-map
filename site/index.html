@@ -22,10 +22,6 @@
       </div>
     </div>
     <div class="bar-controls">
-      <div class="seg" role="group" id="mode">
-        <button type="button" data-mode="consensus" data-i18n="mode_consensus" class="on"></button>
-        <button type="button" data-mode="max" data-i18n="mode_max"></button>
-      </div>
       <!-- Выпадающий список, а не кнопки: с 4+ языками кнопки не помещаются в шапку на телефоне -->
       <label class="lang-pick">
         <span class="visually-hidden" data-i18n="language"></span>
@@ -42,7 +38,16 @@
   <main id="map" aria-label="map"></main>
 
   <button type="button" class="feed-btn" id="feed-btn" data-i18n="feed_button"></button>
-  <button type="button" class="layer-btn" id="layer-btn" data-i18n="inform_button" aria-pressed="false" hidden></button>
+  <!-- Все режимы раскраски — одним списком: кнопки в шапке не помещались на телефоне -->
+  <label class="layer-pick">
+    <span class="visually-hidden" data-i18n="layer_label"></span>
+    <select id="layer">
+      <option value="consensus" data-i18n="layer_consensus"></option>
+      <option value="max" data-i18n="layer_max"></option>
+      <option value="spread" data-i18n="layer_spread"></option>
+      <option value="inform" data-i18n="layer_inform" hidden disabled></option>
+    </select>
+  </label>
 
   <div class="legend" id="legend"></div>
 

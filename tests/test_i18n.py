@@ -45,8 +45,17 @@ def test_language_picker_matches_dictionary() -> None:
     # Язык в словаре без пункта в выпадающем списке (или наоборот) — тихая ошибка UI
     html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
-    options = set(re.findall(r'<option value="(\w+)"', html))
+    lang_select = re.search(r'<select id="lang">(.*?)</select>', html, re.DOTALL)
+    assert lang_select
+    options = set(re.findall(r'<option value="(\w+)"', lang_select.group(1)))
     langs_match = re.search(r"var LANGS = \[([^\]]*)\]", app)
     assert langs_match
     langs = set(re.findall(r'"(\w+)"', langs_match.group(1)))
     assert options == langs == set(_load())
+
+
+def test_data_i18n_keys_exist() -> None:
+    # Ключ в разметке без строки в словаре показал бы пользователю сам ключ
+    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    used = set(re.findall(r'data-i18n="(\w+)"', html))
+    assert used <= set(_load()["en"]), used - set(_load()["en"])

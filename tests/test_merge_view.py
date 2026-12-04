@@ -96,3 +96,19 @@ def test_build_views() -> None:
 def test_build_views_rejects_duplicates() -> None:
     with pytest.raises(ValueError):
         build_views([adv("us", "UA", R(3)), adv("us", "UA", R(2))])
+
+
+def test_spread_uses_strictest_level_including_regions() -> None:
+    views = build_views(
+        [
+            adv("us", "UA", LevelReading(3)),
+            # Только регионы «не ехать» — это не спор с США, а та же оценка опасных районов
+            adv("uk", "UA", LevelReading(0, partial_level=3, has_partial=True)),
+            adv("us", "AE", LevelReading(0)),
+            adv("de", "AE", LevelReading(2)),
+            adv("us", "FR", LevelReading(1)),
+        ]
+    )
+    assert views["UA"].spread == 0
+    assert views["AE"].spread == 2
+    assert views["FR"].spread is None

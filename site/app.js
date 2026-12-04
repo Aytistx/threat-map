@@ -11,7 +11,9 @@
   // INFORM: 5 классов риска, отдельная сине-фиолетовая шкала — чтобы не путать с уровнями МИДов
   var INFORM_CLASSES = ["Very Low", "Low", "Medium", "High", "Very High"];
   var INFORM_COLORS = ["#d4e1ee", "#a7c1de", "#7b9ccc", "#5a6db3", "#46348a"];
-  var state = { lang: "en", mode: "consensus", layerMode: "mfa", inform: null, countries: {}, meta: null, layer: null, selected: null,
+  // Разброс оценок МИДов (0 — согласны, 3 — «обычные меры» против «не ехать»)
+  var SPREAD_COLORS = ["#d3e6d7", "#e9c8df", "#c77dba", "#8e3a85"];
+  var state = { lang: "en", view: "consensus", inform: null, countries: {}, meta: null, layer: null, selected: null,
     map: null, layersByIso: {}, changes: [] };
 
   // ---- язык ----
@@ -72,7 +74,7 @@
 
   function levelFor(c) {
     if (!c) return null;
-    return state.mode === "max" ? c.max : c.consensus;
+    return state.view === "max" ? c.max : c.consensus;
   }
 
   function informFill(iso) {
@@ -85,7 +87,8 @@
     var c = state.countries[feature.properties.iso];
     var level = levelFor(c);
     var key = level === null || level === undefined ? "none" : String(level);
-    var fill = state.layerMode === "inform" ? informFill(feature.properties.iso)
+    var fill = state.view === "inform" ? informFill(feature.properties.iso)
+      : state.view === "spread" ? (c && c.spread !== null && c.spread !== undefined ? SPREAD_COLORS[c.spread] : COLORS.none)
       : c && c.partial ? "url(#hatch-" + key + ")" : COLORS[key];
     var selected = state.selected === feature.properties.iso;
     var dimmed = state.selected && !selected;
@@ -163,6 +166,25 @@
     state.feedOpen = true;
   }
 
+  // ---- разногласия ----
+  function worstLevel(s) {
+    if (s.level === null || s.level === undefined) return null;
+    return s.partial_level !== null && s.partial_level !== undefined ? Math.max(s.level, s.partial_level) : s.level;
+  }
+
+  // Кто строже всех и кто мягче — только если МИДы реально расходятся
+  function spreadNote(c) {
+    if (!c.spread) return "";
+    var known = (c.sources || []).filter(function (s) { return worstLevel(s) !== null; });
+    var hi = known.reduce(function (a, b) { return worstLevel(b) > worstLevel(a) ? b : a; });
+    var lo = known.reduce(function (a, b) { return worstLevel(b) < worstLevel(a) ? b : a; });
+    return '<p class="spread-note"><i style="background:' + SPREAD_COLORS[c.spread] + '"></i>'
+      + esc(t("spread_card", {
+        hi: t("level_" + worstLevel(hi)), hiSrc: t("src_" + hi.src),
+        lo: t("level_" + worstLevel(lo)), loSrc: t("src_" + lo.src)
+      })) + "</p>";
+  }
+
   // ---- INFORM ----
   function fmtScore(v) { return v === null || v === undefined ? "—" : Number(v).toFixed(1); }
 
@@ -206,6 +228,7 @@
       html += '<p class="note">' + esc(t("max_label")) + ": " + esc(t("level_" + c.max)) + "</p>";
     }
     html += '<p class="note">' + esc(t("heuristic_note")) + "</p>";
+    html += spreadNote(c);
     if (c.partial) html += '<p class="partial">▨ ' + esc(t("partial_note")) + "</p>";
 
     if (c.tags && c.tags.length) {
@@ -352,7 +375,8 @@
       el.textContent = t(el.dataset.i18n);
     });
     document.getElementById("lang").value = state.lang;
-    var legend = state.layerMode === "inform" ? informLegend() : '<div class="scale"><span></span><span></span><span></span><span></span></div>'
+    document.getElementById("layer").value = state.view;
+    var legend = state.view === "inform" ? informLegend() : state.view === "spread" ? spreadLegend() : '<div class="scale"><span></span><span></span><span></span><span></span></div>'
       + '<div class="scale-labels">' + [0, 1, 2, 3].map(function (l) { return "<span>" + esc(t("level_" + l)) + "</span>"; }).join("") + "</div>"
       + '<div class="scale-extra"><span><i style="background:' + COLORS.none + '"></i>' + esc(t("level_none")) + "</span>"
       + '<span><svg width="10" height="10" style="vertical-align:-1px;margin-right:4px"><rect width="10" height="10" fill="url(#hatch-2)"/></svg>'
@@ -371,13 +395,17 @@
       + "<span>" + esc(t("inform_legend_note")) + "</span></div>";
   }
 
-  function setLayerMode(mode) {
-    state.layerMode = mode;
-    var btn = document.getElementById("layer-btn");
-    btn.classList.toggle("on", mode === "inform");
-    btn.setAttribute("aria-pressed", mode === "inform" ? "true" : "false");
-    // Консенсус/максимум — про МИДы; на слое INFORM переключатель ничего не меняет
-    document.getElementById("mode").classList.toggle("off", mode === "inform");
+  function spreadLegend() {
+    return '<div class="legend-title">' + esc(t("spread_legend")) + "</div>"
+      + '<div class="scale">' + SPREAD_COLORS.map(function (c) { return '<span style="background:' + c + '"></span>'; }).join("") + "</div>"
+      + '<div class="scale-labels">' + [0, 1, 2, 3].map(function (i) { return "<span>" + esc(t("spread_" + i)) + "</span>"; }).join("") + "</div>"
+      + '<div class="scale-extra"><span><i style="background:' + COLORS.none + '"></i>' + esc(t("spread_none")) + "</span>"
+      + "<span>" + esc(t("spread_note")) + "</span></div>";
+  }
+
+  function setView(view) {
+    state.view = view;
+    document.getElementById("layer").closest(".layer-pick").classList.toggle("on", view !== "consensus");
     if (state.layer) state.layer.setStyle(styleFor);
     applyTexts();
   }
@@ -397,20 +425,10 @@
       storageSet("tm_lang", state.lang);
       applyTexts();
     });
-    Array.prototype.forEach.call(document.querySelectorAll("#mode button"), function (b) {
-      b.addEventListener("click", function () {
-        state.mode = b.dataset.mode;
-        Array.prototype.forEach.call(document.querySelectorAll("#mode button"), function (x) {
-          x.classList.toggle("on", x === b);
-        });
-        if (state.layer) state.layer.setStyle(styleFor);
-      });
-    });
+    document.getElementById("layer").addEventListener("change", function (e) { setView(e.target.value); });
     document.getElementById("sheet-close").addEventListener("click", closeSheet);
     document.getElementById("feed-btn").addEventListener("click", openFeed);
-    document.getElementById("layer-btn").addEventListener("click", function () {
-      setLayerMode(state.layerMode === "inform" ? "mfa" : "inform");
-    });
+
   }
 
   function loadJson(path) {
@@ -477,7 +495,8 @@
     // INFORM — дополнительный слой: без него карта МИДов работает как раньше
     loadJson("data/inform.json").then(function (d) {
       state.inform = d;
-      document.getElementById("layer-btn").hidden = false;
+      var opt = document.querySelector('#layer option[value="inform"]');
+      opt.hidden = false; opt.disabled = false;
       if (state.selected) renderSheet(state.selected);
     }).catch(function () { /* слоя нет */ });
     Promise.all([loadJson("data/world.geojson"), loadJson("data/countries.json"), loadJson("data/meta.json"), changesReq])
