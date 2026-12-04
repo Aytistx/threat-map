@@ -1,6 +1,7 @@
 """Машинный перевод выдержек на языки интерфейса (Opus-MT, Helsinki-NLP, офлайн, без ключей).
 
 en→ru/uk — opus-mt-tc-big-en-zle (одна модель, язык задаётся меткой >>rus<< / >>ukr<<),
+en→es — opus-mt-en-es, de→es — opus-mt-de-es (напрямую: двойной перевод хуже),
 de→en — opus-mt-de-en; немецкий на ru/uk идёт через английский.
 
 Это перевод для удобства: в интерфейсе он подписан как машинный, оригинал
@@ -27,10 +28,10 @@ from threatmap.core.models import Advisory
 log = logging.getLogger("threatmap.translate")
 
 ENGINE = "opus-mt-v1"
-UI_LANGS = ("en", "ru", "uk")
+UI_LANGS = ("en", "es", "ru", "uk")
 # Язык выдержки по источнику: немецкий МИД пишет по-немецки, остальные по-английски
 SOURCE_LANG = {"us": "en", "uk": "en", "ca": "en", "de": "de", "easa": "en", "il_nsc": "en"}
-DIRECT_PAIRS = {("en", "ru"), ("en", "uk"), ("de", "en")}
+DIRECT_PAIRS = {("en", "ru"), ("en", "uk"), ("en", "es"), ("de", "en"), ("de", "es")}
 BATCH = 16
 # Потолок новых переводов за запуск: на CPU раннера GitHub первый полный перевод
 # идёт часами; остаток доберётся следующими запусками (до тех пор — оригинал)
@@ -81,10 +82,15 @@ def translate_many(
         for (a, b), texts in by_pair.items():
             unique = list(dict.fromkeys(texts))[:share]
             budget -= len(unique)
-            for i in range(0, len(unique), BATCH):
-                chunk = unique[i : i + BATCH]
-                for text, out in zip(chunk, fn(chunk, a, b), strict=True):
-                    cache[cache_key(text, a, b)] = out
+            try:
+                for i in range(0, len(unique), BATCH):
+                    chunk = unique[i : i + BATCH]
+                    for text, out in zip(chunk, fn(chunk, a, b), strict=True):
+                        cache[cache_key(text, a, b)] = out
+            except Exception as exc:
+                # Сломанная пара (нет модели, сбой загрузки) не должна лишать
+                # переводов остальные языки: её тексты останутся в оригинале
+                log.warning("перевод %s→%s не удался: %s", a, b, exc)
         for r in list(reqs):
             step = routes[r][hop]
             if step is None:
@@ -140,7 +146,9 @@ def save_cache(path: Path, cache: Mapping[str, str]) -> None:
 _MODELS = {
     ("en", "ru"): ("Helsinki-NLP/opus-mt-tc-big-en-zle", ">>rus<< "),
     ("en", "uk"): ("Helsinki-NLP/opus-mt-tc-big-en-zle", ">>ukr<< "),
+    ("en", "es"): ("Helsinki-NLP/opus-mt-en-es", ""),
     ("de", "en"): ("Helsinki-NLP/opus-mt-de-en", ""),
+    ("de", "es"): ("Helsinki-NLP/opus-mt-de-es", ""),
 }
 
 

@@ -20,6 +20,9 @@ def test_route() -> None:
     assert route("en", "en") == []
     assert route("en", "ru") == [("en", "ru")]
     assert route("de", "uk") == [("de", "en"), ("en", "uk")]
+    # Испанский из немецкого — напрямую, без английского посредника
+    assert route("de", "es") == [("de", "es")]
+    assert route("en", "es") == [("en", "es")]
 
 
 def test_translate_many_batches_pivots_and_caches() -> None:
@@ -44,8 +47,9 @@ def test_translate_excerpts_skips_source_language_and_empty() -> None:
         adv("ca", "MX", LevelReading(1), excerpt=""),
     ]
     result = translate_excerpts(items, fake, {})
-    assert set(result[("us", "MX")]) == {"ru", "uk"}
-    assert set(result[("de", "MX")]) == {"en", "ru", "uk"}
+    assert set(result[("us", "MX")]) == {"es", "ru", "uk"}
+    assert set(result[("de", "MX")]) == {"en", "es", "ru", "uk"}
+    assert result[("de", "MX")]["es"] == "[de>es]Vorsicht"
     assert ("ca", "MX") not in result
 
 
@@ -72,3 +76,14 @@ def test_budget_is_shared_between_languages() -> None:
     done = translate_many(reqs, fake, {}, budget=6)
     assert sum(1 for r in done if r[2] == "uk") == 3
     assert sum(1 for r in done if r[2] == "ru") == 3
+
+
+def test_broken_pair_does_not_drop_other_languages() -> None:
+    def flaky(texts: Sequence[str], src: str, dst: str) -> list[str]:
+        if dst == "es":
+            raise OSError("модель не найдена")
+        return [f"[{src}>{dst}]{t}" for t in texts]
+
+    cache: dict[str, str] = {}
+    done = translate_many([("Hi", "en", "es"), ("Hi", "en", "ru")], flaky, cache)
+    assert done == {("Hi", "en", "ru"): "[en>ru]Hi"}
