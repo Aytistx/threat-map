@@ -3,7 +3,7 @@
 en→ru/uk — opus-mt-tc-big-en-zle (одна модель, язык задаётся меткой >>rus<< / >>ukr<<),
 en→es — opus-mt-en-es, de→es — opus-mt-de-es (напрямую: двойной перевод хуже),
 de→en — opus-mt-de-en, nl→en/es — opus-mt-nl-en/-nl-es; немецкий и
-нидерландский на ru/uk идут через английский.
+нидерландский на ru/uk идут через английский; ja→en/es — opus-mt-ja-en/-ja-es.
 
 Это перевод для удобства: в интерфейсе он подписан как машинный, оригинал
 доступен рядом и по ссылке на сайт МИДа. Если модели недоступны — карта
@@ -41,6 +41,7 @@ SOURCE_LANG = {
     "fi": "fi",  # выдержек нет — переводить нечего
     "tw": "zh",  # выдержек нет — переводить нечего
     "at": "de",
+    "jp": "ja",
     "easa": "en",
     "il_nsc": "en",
 }
@@ -52,6 +53,8 @@ DIRECT_PAIRS = {
     ("de", "es"),
     ("nl", "en"),
     ("nl", "es"),
+    ("ja", "en"),
+    ("ja", "es"),
 }
 BATCH = 16
 # Потолок новых переводов за запуск: на CPU раннера GitHub первый полный перевод
@@ -185,6 +188,8 @@ _MODELS = {
     ("de", "es"): ("Helsinki-NLP/opus-mt-de-es", ""),
     ("nl", "en"): ("Helsinki-NLP/opus-mt-nl-en", ""),
     ("nl", "es"): ("Helsinki-NLP/opus-mt-nl-es", ""),
+    ("ja", "en"): ("Helsinki-NLP/opus-mt-ja-en", ""),
+    ("ja", "es"): ("Helsinki-NLP/opus-mt-ja-es", ""),
 }
 
 

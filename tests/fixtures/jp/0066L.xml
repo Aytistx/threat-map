@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<opendata dataType="L" lastModified="2026/12/05 01:55:58" mailCount="97" odType="04">
+    <area>
+        <cd>10</cd>
+    </area>
+    <country areaCd="10" countryCd="7">
+        <cd>0066</cd>
+    </country>
+    <infoUrl>https://www.anzen.mofa.go.jp/od/ryojiMail.html?countryCd=007</infoUrl>
+    <xmlAllUrl>https://www.ezairyu.mofa.go.jp/opendata/country/0066A.xml</xmlAllUrl>
+    <xmlNormalUrl>https://www.ezairyu.mofa.go.jp/opendata/country/0066.xml</xmlNormalUrl>
+    <xmlLightUrl>https://www.ezairyu.mofa.go.jp/opendata/country/0066L.xml</xmlLightUrl>
+    <blankMapUrl>https://www.anzen.mofa.go.jp/info/map/commongetmap_007.html</blankMapUrl>
+    <riskMapUrl>https://www.anzen.mofa.go.jp/info/map/2026T076_1_Detail.html</riskMapUrl>
+    <riskLevel4>0</riskLevel4>
+    <riskLevel3>1</riskLevel3>
+    <riskLevel2>1</riskLevel2>
+    <riskLevel1>0</riskLevel1>
+    <infectionLevel4>0</infectionLevel4>
+    <infectionLevel3>0</infectionLevel3>
+    <infectionLevel2>0</infectionLevel2>
+    <infectionLevel1>0</infectionLevel1>
+    <riskLeaveDate keyCd="2026T076">2026/07/02 00:00:00</riskLeaveDate>
+    <riskTitle>タイの危険情報【一部地域の危険レベル引下げ】</riskTitle>
+    <riskLead>●タイ・カンボジア国境付近では重火器の撤去が進んでおらず、国境に近い地域（カンボジア国境から30km以内）では、今後も不測の事態が発生する可能性が否定できないことから、危険レベル３を継続します。どのような目的であってもこれら地域への渡航は止めてください。
+●一方、国境から30kmを越えて50km以内の地域については、緊張状態は継続しているものの、約６か月にわたり大規模な軍事衝突は発生しておらず、状況が一時期に比べて安定していることから危険レベルを２に引き下げます。</riskLead>
+    <riskUrl>https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2026T076.html</riskUrl>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C054">2026/12/01 00:00:00</leaveDate>
+        <title>年末年始を利用して海外に渡航される方への注意喚起</title>
+        <lead>●年末年始に海外に渡航される方は、渡航先の法律や習慣に関する情報などを事前に確認することや十分な準備をする（「たびレジ」登録や海外旅行保険に加入する等）ことで、トラブル等に迅速に対応できるようにしておくことが重要です。
+●また、渡航中に日本人が一般犯罪や凶悪犯罪、自然災害、テロ等に巻き込まれる事例もありますので、渡航先での情報収集や行動には十分注意をしてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C054.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C054">2026/12/01 00:00:00</leaveDate>
+        <title>年末年始を利用して海外に渡航される方への注意喚起</title>
+        <lead>●年末年始に海外に渡航される方は、渡航先の法律や習慣に関する情報などを事前に確認することや十分な準備をする（「たびレジ」登録や海外旅行保険に加入する等）ことで、トラブル等に迅速に対応できるようにしておくことが重要です。
+●また、渡航中に日本人が一般犯罪や凶悪犯罪、自然災害、テロ等に巻き込まれる事例もありますので、渡航先での情報収集や行動には十分注意をしてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C054.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C038">2026/07/21 00:00:00</leaveDate>
+        <title>中東情勢を受けた注意喚起</title>
+        <lead>●米国東部時間７月20日、米国国務省は、全世界の米国民向けの渡航情報として、中東地域以外でも米国の外交施設が攻撃の標的とされてきたことに触れ、世界各地の米国や米国人に関連する施設がイランを支持する勢力の標的とされる可能性がある旨の注意喚起を発出しました。
+●特に、中東地域に滞在中の方は、７月18日に日本政府が発出した広域情報（中東情勢の急激な変化の可能性に関する注意喚起）を確認し、自らの安全確保に努めてください。また、中東地域以外でも不測の事態が発生する可能性が排除されませんので、最新情報を収集し、周囲の状況に普段以上に注意してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C038.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C038">2026/07/21 00:00:00</leaveDate>
+        <title>中東情勢を受けた注意喚起</title>
+        <lead>●米国東部時間７月20日、米国国務省は、全世界の米国民向けの渡航情報として、中東地域以外でも米国の外交施設が攻撃の標的とされてきたことに触れ、世界各地の米国や米国人に関連する施設がイランを支持する勢力の標的とされる可能性がある旨の注意喚起を発出しました。
+●特に、中東地域に滞在中の方は、７月18日に日本政府が発出した広域情報（中東情勢の急激な変化の可能性に関する注意喚起）を確認し、自らの安全確保に努めてください。また、中東地域以外でも不測の事態が発生する可能性が排除されませんので、最新情報を収集し、周囲の状況に普段以上に注意してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C038.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C031">2026/06/03 00:00:00</leaveDate>
+        <title>【広域情報】海外における写真・動画撮影及びＳＮＳ等への投稿に関する注意喚起</title>
+        <lead>【広域情報】海外における写真・動画撮影及びＳＮＳ等への投稿に関する注意喚起</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C031.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C031">2026/06/03 00:00:00</leaveDate>
+        <title>【広域情報】海外における写真・動画撮影及びＳＮＳ等への投稿に関する注意喚起</title>
+        <lead>【広域情報】海外における写真・動画撮影及びＳＮＳ等への投稿に関する注意喚起</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C031.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C029">2026/05/28 00:00:00</leaveDate>
+        <title>台風シーズンに際しての注意喚起（日本海、北太平洋、南シナ海等）</title>
+        <lead>日本海、北西太平洋及び南シナ海等に面する国・地域においては、例年6月から11月頃までが台風シーズンとなっています。日頃から気象情報に十分注意し、防災用品や飲料水・食料を備蓄するなど、事前の安全対策に努めてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C029.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C029">2026/05/28 00:00:00</leaveDate>
+        <title>台風シーズンに際しての注意喚起（日本海、北太平洋、南シナ海等）</title>
+        <lead>日本海、北西太平洋及び南シナ海等に面する国・地域においては、例年6月から11月頃までが台風シーズンとなっています。日頃から気象情報に十分注意し、防災用品や飲料水・食料を備蓄するなど、事前の安全対策に努めてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C029.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C023">2026/05/01 00:00:00</leaveDate>
+        <title>匿名・流動型犯罪グループ（トクリュウ）を含めた犯罪組織による海外における闇バイトに関する注意喚起（加害者にならないために）（その２）</title>
+        <lead>【ポイント】
+●これまで、特殊詐欺や違法薬物（大麻等）の密輸に関する注意喚起を発出してきていますが、海外における闇バイトに応募し、犯罪組織等に「かけ子」として海外で特殊詐欺に加担させられるケースや、意図せず違法薬物（大麻等）の運び屋として犯罪に加担してしまい、その結果、現地警察に拘束又は保護される事案が引き続き発生しています。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C023.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2026C023">2026/05/01 00:00:00</leaveDate>
+        <title>匿名・流動型犯罪グループ（トクリュウ）を含めた犯罪組織による海外における闇バイトに関する注意喚起（加害者にならないために）（その２）</title>
+        <lead>【ポイント】
+●これまで、特殊詐欺や違法薬物（大麻等）の密輸に関する注意喚起を発出してきていますが、海外における闇バイトに応募し、犯罪組織等に「かけ子」として海外で特殊詐欺に加担させられるケースや、意図せず違法薬物（大麻等）の運び屋として犯罪に加担してしまい、その結果、現地警察に拘束又は保護される事案が引き続き発生しています。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C023.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2026C010">2026/02/03 00:00:00</leaveDate>
+        <title>デング熱に関する注意喚起（内容の更新）</title>
+        <lead>● 高熱、発疹、筋肉痛などの症状を引き起こすデング熱が、中南米、大洋州、東南アジア、アフリカ地域などで発生しています。
+● デング熱は、デングウイルスに感染した蚊に刺されることで感染しますので、上記地域においては、長袖の着用や虫除けスプレーの使用など、以下1(4)記載の予防措置をとるよう心がけてください。
+● 感染が疑われる場合は早期に医療機関を受診してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C010.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2026C010">2026/02/03 00:00:00</leaveDate>
+        <title>デング熱に関する注意喚起（内容の更新）</title>
+        <lead>● 高熱、発疹、筋肉痛などの症状を引き起こすデング熱が、中南米、大洋州、東南アジア、アフリカ地域などで発生しています。
+● デング熱は、デングウイルスに感染した蚊に刺されることで感染しますので、上記地域においては、長袖の着用や虫除けスプレーの使用など、以下1(4)記載の予防措置をとるよう心がけてください。
+● 感染が疑われる場合は早期に医療機関を受診してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C010.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2026C009">2026/01/30 00:00:00</leaveDate>
+        <title>薬剤耐性（AMR）に関する注意喚起（内容の更新）</title>
+        <lead>● 薬剤耐性（AMR）とは、細菌による感染症の治療薬である抗菌薬が効きにくくなる、もしくは効かなくなる問題であり、細菌感染症ではないのに抗菌薬を使用したり、抗菌薬の使用を自己判断で止めてしまったりするなどの不適切な使用によって出現・拡大するおそれがあります。
+● 薬剤耐性（AMR）の拡大を防ぐために、抗菌薬を使用する際には、医師や薬剤師の指示に従い、適切な量・回数・期間を守って服用してください。
+● 日本とは異なり、薬局で抗菌薬を買えてしまう国もありますが、自分の判断で不要な抗菌薬を内服しないようにしましょう。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C009.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2026C009">2026/01/30 00:00:00</leaveDate>
+        <title>薬剤耐性（AMR）に関する注意喚起（内容の更新）</title>
+        <lead>● 薬剤耐性（AMR）とは、細菌による感染症の治療薬である抗菌薬が効きにくくなる、もしくは効かなくなる問題であり、細菌感染症ではないのに抗菌薬を使用したり、抗菌薬の使用を自己判断で止めてしまったりするなどの不適切な使用によって出現・拡大するおそれがあります。
+● 薬剤耐性（AMR）の拡大を防ぐために、抗菌薬を使用する際には、医師や薬剤師の指示に従い、適切な量・回数・期間を守って服用してください。
+● 日本とは異なり、薬局で抗菌薬を買えてしまう国もありますが、自分の判断で不要な抗菌薬を内服しないようにしましょう。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2026C009.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C057">2025/12/16 00:00:00</leaveDate>
+        <title>特殊詐欺についての注意喚起（被害に遭わないために）</title>
+        <lead>●非対面の方法で相手に接触し金銭をだまし取る、いわゆる特殊詐欺が海外でも発生しています。日本国大使館職員、日本国総領事館職員、日本の警察官や税関職員等の日本政府の職員を騙るケースも確認されております。
+
+●日本国大使館、日本国総領事館、警察官や税関職員等といった日本の公的機関が正式な手続によらず送金を要求することはありません。身に覚えのない不審な電話、電子メール、ＳＮＳ等に安易に反応しないなどの対策をとってください。
+
+●日本以外に居られる際に、少しでも不安を感じたら、お近くの日本国大使館、日本国総領事館に御相談ください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C057.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C057">2025/12/16 00:00:00</leaveDate>
+        <title>特殊詐欺についての注意喚起（被害に遭わないために）</title>
+        <lead>●非対面の方法で相手に接触し金銭をだまし取る、いわゆる特殊詐欺が海外でも発生しています。日本国大使館職員、日本国総領事館職員、日本の警察官や税関職員等の日本政府の職員を騙るケースも確認されております。
+
+●日本国大使館、日本国総領事館、警察官や税関職員等といった日本の公的機関が正式な手続によらず送金を要求することはありません。身に覚えのない不審な電話、電子メール、ＳＮＳ等に安易に反応しないなどの対策をとってください。
+
+●日本以外に居られる際に、少しでも不安を感じたら、お近くの日本国大使館、日本国総領事館に御相談ください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C057.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C056">2025/12/16 00:00:00</leaveDate>
+        <title>【広域情報】匿名・流動型犯罪グループ（トクリュウ）を含めた犯罪組織による海外における闇バイトに関する注意喚起（加害者にならないために）</title>
+        <lead>●海外における闇バイトに応募し、犯罪組織等に「かけ子」として海外で特殊詐欺に加担させられるケースや意図せず違法薬物（大麻等）の運び屋として犯罪に加担してしまい、現地警察に拘束又は保護される事案が引き続き発生しています。
+
+●万が一、海外における闇バイトに応募してしまったと感じた場合、一人で悩み、抱え込むことなく、家族等の近しい人や外務省、警察等に助けを求めてください。
+
+●海外における闇バイトに応募した結果、特殊詐欺や違法薬物の密輸等の犯罪に加担してしまった(加担させられた)と感じた場合には、現地の日本大使館・総領事館にも遠慮無くご連絡・相談をしてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C056.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C056">2025/12/16 00:00:00</leaveDate>
+        <title>【広域情報】匿名・流動型犯罪グループ（トクリュウ）を含めた犯罪組織による海外における闇バイトに関する注意喚起（加害者にならないために）</title>
+        <lead>●海外における闇バイトに応募し、犯罪組織等に「かけ子」として海外で特殊詐欺に加担させられるケースや意図せず違法薬物（大麻等）の運び屋として犯罪に加担してしまい、現地警察に拘束又は保護される事案が引き続き発生しています。
+
+●万が一、海外における闇バイトに応募してしまったと感じた場合、一人で悩み、抱え込むことなく、家族等の近しい人や外務省、警察等に助けを求めてください。
+
+●海外における闇バイトに応募した結果、特殊詐欺や違法薬物の密輸等の犯罪に加担してしまった(加担させられた)と感じた場合には、現地の日本大使館・総領事館にも遠慮無くご連絡・相談をしてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C056.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C048">2025/11/21 00:00:00</leaveDate>
+        <title>ジカウイルス感染症に関する注意喚起（内容の更新）</title>
+        <lead>● 発熱、発疹などの症状を引き起こすほか、胎児に小頭症などの先天性障害をもたらす可能性があるジカウイルス感染症の症例数は2017年以降、世界的に減少しましたが、中南米、アフリカ、アジア太平洋地域などで、少ない数ではあるものの感染が続いています。
+● ジカウイルス感染症は、ジカウイルスに感染した蚊に刺されることで感染しますので、上記地域においては、長袖の着用や虫除けスプレーの使用など、以下1(4)に記載の予防措置をとるよう心がけてください。
+● 感染が疑われる場合は早期に医療機関を受診してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C048.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C048">2025/11/21 00:00:00</leaveDate>
+        <title>ジカウイルス感染症に関する注意喚起（内容の更新）</title>
+        <lead>● 発熱、発疹などの症状を引き起こすほか、胎児に小頭症などの先天性障害をもたらす可能性があるジカウイルス感染症の症例数は2017年以降、世界的に減少しましたが、中南米、アフリカ、アジア太平洋地域などで、少ない数ではあるものの感染が続いています。
+● ジカウイルス感染症は、ジカウイルスに感染した蚊に刺されることで感染しますので、上記地域においては、長袖の着用や虫除けスプレーの使用など、以下1(4)に記載の予防措置をとるよう心がけてください。
+● 感染が疑われる場合は早期に医療機関を受診してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C048.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C047">2025/11/21 00:00:00</leaveDate>
+        <title>チクングニア熱に関する注意喚起</title>
+        <lead>● 発熱、関節痛、発疹などの症状を引き起こすチクングニア熱が、中南米、アフリカ、アジアなどで流行しています。
+● チクングニア熱は、チクングニアウイルスに感染した蚊に刺されることで感染しますので、上記地域においては、長袖の着用や虫除けスプレーの使用など、以下1(4)記載の予防措置をとるよう心がけてください。
+● 感染が疑われる場合は早期に医療機関を受診してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C047.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C047">2025/11/21 00:00:00</leaveDate>
+        <title>チクングニア熱に関する注意喚起</title>
+        <lead>● 発熱、関節痛、発疹などの症状を引き起こすチクングニア熱が、中南米、アフリカ、アジアなどで流行しています。
+● チクングニア熱は、チクングニアウイルスに感染した蚊に刺されることで感染しますので、上記地域においては、長袖の着用や虫除けスプレーの使用など、以下1(4)記載の予防措置をとるよう心がけてください。
+● 感染が疑われる場合は早期に医療機関を受診してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C047.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C042">2025/09/12 00:00:00</leaveDate>
+        <title>エムポックスにかかる感染症危険情報の解除</title>
+        <lead>●コンゴ民主共和国、ブルンジ、ケニア、ルワンダ、ウガンダ、コンゴ共和国及び中央アフリカ共和国に対して発出しているエムポックスに関する感染症危険情報レベル1（十分注意してください）を解除します。
+●世界的には未だ散発的な感染は見られていますので、滞在・渡航先の感染状況などについて最新情報を入手するとともに、感染予防に努めてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C042.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C042">2025/09/12 00:00:00</leaveDate>
+        <title>エムポックスにかかる感染症危険情報の解除</title>
+        <lead>●コンゴ民主共和国、ブルンジ、ケニア、ルワンダ、ウガンダ、コンゴ共和国及び中央アフリカ共和国に対して発出しているエムポックスに関する感染症危険情報レベル1（十分注意してください）を解除します。
+●世界的には未だ散発的な感染は見られていますので、滞在・渡航先の感染状況などについて最新情報を入手するとともに、感染予防に努めてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C042.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C036">2025/08/15 00:00:00</leaveDate>
+        <title>アジア海域における海賊等事案に関する注意喚起</title>
+        <lead>【ポイント】
+●アジア海域では武装集団による乗り込み事案を始めとする海賊等事案（注）が多発しており、特にシンガポール海峡における事案総数は近年再び増加傾向にあります。
+●アジア海域を航行する船舶の運航事業者及び当該船舶に乗船を予定されている方は、同海域において海賊等事案に遭遇する危険性を十分認識し、最新情報の入手に努め、安全の確保に細心の注意を払うとともに、情勢によってはこれらの海域を航行する船舶への乗船を控えてください。
+
+注：「海賊等事案」は、公海上で発生した「海賊」と領海内で発生した「武装強盗」を含む。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C036.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C036">2025/08/15 00:00:00</leaveDate>
+        <title>アジア海域における海賊等事案に関する注意喚起</title>
+        <lead>【ポイント】
+●アジア海域では武装集団による乗り込み事案を始めとする海賊等事案（注）が多発しており、特にシンガポール海峡における事案総数は近年再び増加傾向にあります。
+●アジア海域を航行する船舶の運航事業者及び当該船舶に乗船を予定されている方は、同海域において海賊等事案に遭遇する危険性を十分認識し、最新情報の入手に努め、安全の確保に細心の注意を払うとともに、情勢によってはこれらの海域を航行する船舶への乗船を控えてください。
+
+注：「海賊等事案」は、公海上で発生した「海賊」と領海内で発生した「武装強盗」を含む。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C036.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C030">2025/07/24 00:00:00</leaveDate>
+        <title>カンボジア・タイ国境における両軍の衝突</title>
+        <lead>●7月24日、カンボジア・タイ国境付近（カンボジア側：ウドーミエンチェイ州、プレアビヒア州、タイ側：シーサケート県、スリン県、ブリラム県、ウボンラチャタニ県）において、両国軍による本格的な攻撃が発生した模様です。
+●上記の国境線付近だけでなく、両国の国境に近い地域に滞在している方は、避難を検討するとともに、当局による避難の指示や誘導があれば、当局に従ってください。
+●両国の国境に近い地域では、今後も不測の事態が発生する可能性が否定できないことから、複数の情報源から最新の情報を入手し、同国境に近い地域には近づかない等の十分な安全対策を講じてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C030.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C030">2025/07/24 00:00:00</leaveDate>
+        <title>カンボジア・タイ国境における両軍の衝突</title>
+        <lead>●7月24日、カンボジア・タイ国境付近（カンボジア側：ウドーミエンチェイ州、プレアビヒア州、タイ側：シーサケート県、スリン県、ブリラム県、ウボンラチャタニ県）において、両国軍による本格的な攻撃が発生した模様です。
+●上記の国境線付近だけでなく、両国の国境に近い地域に滞在している方は、避難を検討するとともに、当局による避難の指示や誘導があれば、当局に従ってください。
+●両国の国境に近い地域では、今後も不測の事態が発生する可能性が否定できないことから、複数の情報源から最新の情報を入手し、同国境に近い地域には近づかない等の十分な安全対策を講じてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C030.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C024">2025/05/30 00:00:00</leaveDate>
+        <title>台風シーズンに際しての注意喚起（日本海、北太平洋、南シナ海等）</title>
+        <lead>●日本海、北西太平洋及び南シナ海等に面する国・地域においては、例年6月から11月頃までが台風シーズンとなっています。日頃から気象情報に十分注意し、防災用品や飲料水・食料を備蓄するなど、事前の安全対策に努めてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C024.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C024">2025/05/30 00:00:00</leaveDate>
+        <title>台風シーズンに際しての注意喚起（日本海、北太平洋、南シナ海等）</title>
+        <lead>●日本海、北西太平洋及び南シナ海等に面する国・地域においては、例年6月から11月頃までが台風シーズンとなっています。日頃から気象情報に十分注意し、防災用品や飲料水・食料を備蓄するなど、事前の安全対策に努めてください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C024.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C022">2025/05/21 00:00:00</leaveDate>
+        <title>狂犬病に関する注意喚起（内容の更新）</title>
+        <lead>狂犬病に関する情報を更新しました。
+発生件数の増加等の特異な状況は見られませんが、世界では依然としてアジア・アフリカを中心に狂犬病が発生していますので、引き続きご注意ください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C022.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C022">2025/05/21 00:00:00</leaveDate>
+        <title>狂犬病に関する注意喚起（内容の更新）</title>
+        <lead>狂犬病に関する情報を更新しました。
+発生件数の増加等の特異な状況は見られませんが、世界では依然としてアジア・アフリカを中心に狂犬病が発生していますので、引き続きご注意ください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C022.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C016">2025/04/30 00:00:00</leaveDate>
+        <title>違法薬物（大麻等）の密輸に関する注意喚起</title>
+        <lead>違法薬物（大麻等）の密輸に関する注意喚起をご案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C016.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C016">2025/04/30 00:00:00</leaveDate>
+        <title>違法薬物（大麻等）の密輸に関する注意喚起</title>
+        <lead>違法薬物（大麻等）の密輸に関する注意喚起をご案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C016.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C015">2025/04/30 00:00:00</leaveDate>
+        <title>【広域情報】国際ロマンス詐欺に関する注意喚起</title>
+        <lead>国際ロマンス詐欺に関する注意喚起をご案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C015.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C015">2025/04/30 00:00:00</leaveDate>
+        <title>【広域情報】国際ロマンス詐欺に関する注意喚起</title>
+        <lead>国際ロマンス詐欺に関する注意喚起をご案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C015.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C012">2025/04/24 00:00:00</leaveDate>
+        <title>中東呼吸器症候群（MERS）に関する注意喚起</title>
+        <lead>● 中東地域において重症呼吸器感染症である中東呼吸器症候群（MERS）が散発的に発生しています。
+● 中東地域を訪れる際には、感染を避けるために十分注意してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C012.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C012">2025/04/24 00:00:00</leaveDate>
+        <title>中東呼吸器症候群（MERS）に関する注意喚起</title>
+        <lead>● 中東地域において重症呼吸器感染症である中東呼吸器症候群（MERS）が散発的に発生しています。
+● 中東地域を訪れる際には、感染を避けるために十分注意してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C012.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C011">2025/03/28 00:00:00</leaveDate>
+        <title>海外における麻しん（はしか）に関する注意喚起</title>
+        <lead>● 海外において、麻しん（はしか）の流行が報告されており、渡航先で麻しんに感染するリスクがあります。
+● 海外渡航される場合には、予防接種歴を確認し、定期接種を受けた記録がない場合は、あらかじめ予防接種を受けることを検討してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C011.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C011">2025/03/28 00:00:00</leaveDate>
+        <title>海外における麻しん（はしか）に関する注意喚起</title>
+        <lead>● 海外において、麻しん（はしか）の流行が報告されており、渡航先で麻しんに感染するリスクがあります。
+● 海外渡航される場合には、予防接種歴を確認し、定期接種を受けた記録がない場合は、あらかじめ予防接種を受けることを検討してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C011.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C30</typeCd>
+        <leaveDate keyCd="2025C006">2025/02/27 00:00:00</leaveDate>
+        <title>ミャンマー・タイ国境付近の詐欺拠点に関する注意喚起（タイ）</title>
+        <lead>タイのスポット情報を掲載しました。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcspotinfo_2025C006.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C30</typeCd>
+        <leaveDate keyCd="2025C006">2025/02/27 00:00:00</leaveDate>
+        <title>ミャンマー・タイ国境付近の詐欺拠点に関する注意喚起（タイ）</title>
+        <lead>タイのスポット情報を掲載しました。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcspotinfo_2025C006.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C005">2025/02/25 00:00:00</leaveDate>
+        <title>【広域情報】特殊詐欺事件に関する相談窓口のお知らせ</title>
+        <lead>「特殊詐欺事件に関する相談窓口のお知らせ」を発出します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C005.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C005">2025/02/25 00:00:00</leaveDate>
+        <title>【広域情報】特殊詐欺事件に関する相談窓口のお知らせ</title>
+        <lead>「特殊詐欺事件に関する相談窓口のお知らせ」を発出します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C005.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C004">2025/02/21 00:00:00</leaveDate>
+        <title>ポリオに関する注意喚起（ポリオ発生国・地域に渡航する際は、追加の予防接種をご検討ください）</title>
+        <lead>● ポリオの発生国・地域に渡航される方は、現地での感染状況等に応じて、追加の予防接種を検討してください。
+● WHOは、2014年5月5日にポリオの発生状況が「国際的に懸念される公衆衛生上の緊急事態（PHEIC）」であると決定した後、現在も引き続きポリオの発生状況がPHEICに該当すると公表しています。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C004.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C51</typeCd>
+        <leaveDate keyCd="2025C004">2025/02/21 00:00:00</leaveDate>
+        <title>ポリオに関する注意喚起（ポリオ発生国・地域に渡航する際は、追加の予防接種をご検討ください）</title>
+        <lead>● ポリオの発生国・地域に渡航される方は、現地での感染状況等に応じて、追加の予防接種を検討してください。
+● WHOは、2014年5月5日にポリオの発生状況が「国際的に懸念される公衆衛生上の緊急事態（PHEIC）」であると決定した後、現在も引き続きポリオの発生状況がPHEICに該当すると公表しています。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C004.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C003">2025/02/20 00:00:00</leaveDate>
+        <title>【広域情報】特殊詐欺事件に関する注意喚起（加害者にならないために（その３））</title>
+        <lead>特殊詐欺事件に関する注意喚起（加害者にならないために（その３））をご案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C003.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2025C003">2025/02/20 00:00:00</leaveDate>
+        <title>【広域情報】特殊詐欺事件に関する注意喚起（加害者にならないために（その３））</title>
+        <lead>特殊詐欺事件に関する注意喚起（加害者にならないために（その３））をご案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2025C003.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2024C053">2024/12/16 00:00:00</leaveDate>
+        <title>特殊詐欺事件に関する注意喚起（加害者にならないために（その２））</title>
+        <lead>特殊詐欺事件に関する注意喚起（加害者にならないために（その２））を御案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2024C053.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2024C053">2024/12/16 00:00:00</leaveDate>
+        <title>特殊詐欺事件に関する注意喚起（加害者にならないために（その２））</title>
+        <lead>特殊詐欺事件に関する注意喚起（加害者にならないために（その２））を御案内します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2024C053.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2024C049">2024/11/29 00:00:00</leaveDate>
+        <title>特殊詐欺についての注意喚起（被害に遭わないために）</title>
+        <lead>特殊詐欺に関する広域情報を発出します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2024C049.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2024C049">2024/11/29 00:00:00</leaveDate>
+        <title>特殊詐欺についての注意喚起（被害に遭わないために）</title>
+        <lead>特殊詐欺に関する広域情報を発出します。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2024C049.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2023C035">2023/08/09 00:00:00</leaveDate>
+        <title>特殊詐欺事件に関する注意喚起（加害者にならないために）</title>
+        <lead>【ポイント】　
+○「海外で短期間に高収入」「簡単な翻訳作業」といった、いわゆる闇バイトの謳い文句に誘われ、海外において特殊詐欺事件のいわゆる「かけ子」や「受け子」として犯罪に加担させられた結果、組織内のトラブルにより暴行を受けるなどの被害や、加害者として現地警察に拘束される事案が多く発生しています。
+○このような求人に安易に応募することがないよう、また、意図せず犯罪の加害者になることがないよう、十分慎重に行動してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2023C035.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2023C035">2023/08/09 00:00:00</leaveDate>
+        <title>特殊詐欺事件に関する注意喚起（加害者にならないために）</title>
+        <lead>【ポイント】　
+○「海外で短期間に高収入」「簡単な翻訳作業」といった、いわゆる闇バイトの謳い文句に誘われ、海外において特殊詐欺事件のいわゆる「かけ子」や「受け子」として犯罪に加担させられた結果、組織内のトラブルにより暴行を受けるなどの被害や、加害者として現地警察に拘束される事案が多く発生しています。
+○このような求人に安易に応募することがないよう、また、意図せず犯罪の加害者になることがないよう、十分慎重に行動してください。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2023C035.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2019C086">2019/07/23 00:00:00</leaveDate>
+        <title>渡航先からの「いきもの（動植物や昆虫等）」の持ち出しに関する注意喚起</title>
+        <lead>　最近，海外の空港において，絶滅危惧種に指定され持ち出しが禁じられている，または輸出許可が必要な動植物や昆虫を無断で日本に持ち帰ろうとした日本人が逮捕される事案が散見されます。「知らなかった」では済まされませんので，安易に動植物を持ち出さないようにして下さい。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2019C086.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2019C086">2019/07/23 00:00:00</leaveDate>
+        <title>渡航先からの「いきもの（動植物や昆虫等）」の持ち出しに関する注意喚起</title>
+        <lead>　最近，海外の空港において，絶滅危惧種に指定され持ち出しが禁じられている，または輸出許可が必要な動植物や昆虫を無断で日本に持ち帰ろうとした日本人が逮捕される事案が散見されます。「知らなかった」では済まされませんので，安易に動植物を持ち出さないようにして下さい。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2019C086.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2018C065">2018/04/27 00:00:00</leaveDate>
+        <title>国際的詐欺事件に対する注意喚起</title>
+        <lead>【ポイント】
+●国際的詐欺メールの手口は，通称「419事件（ナイジェリアの刑法第４１９号に抵触する詐欺犯罪）」とも呼ばれ，遺産相続を名目としたもの，宝くじの当選を装うもの，マネーロンダリングや投資の協力を持ちかけるもの，最近ではラインやツイッターなどを通じた結婚詐欺など，多種多様な手口があります。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2018C065.html</url>
+    </wideareaSpot>
+    <wideareaSpot>
+        <typeCd>C50</typeCd>
+        <leaveDate keyCd="2018C065">2018/04/27 00:00:00</leaveDate>
+        <title>国際的詐欺事件に対する注意喚起</title>
+        <lead>【ポイント】
+●国際的詐欺メールの手口は，通称「419事件（ナイジェリアの刑法第４１９号に抵触する詐欺犯罪）」とも呼ばれ，遺産相続を名目としたもの，宝くじの当選を装うもの，マネーロンダリングや投資の協力を持ちかけるもの，最近ではラインやツイッターなどを通じた結婚詐欺など，多種多様な手口があります。</lead>
+        <url>https://www.anzen.mofa.go.jp/info/pcwideareaspecificinfo_2018C065.html</url>
+    </wideareaSpot>
+    <infectionspothazardUrl>https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_007.html</infectionspothazardUrl>
+    <safetyMeasureLastModified keyCd="2026Z094">2026/11/02 00:00:00</safetyMeasureLastModified>
+    <safetyMeasureUrl>https://www.anzen.mofa.go.jp/info/pcsafetymeasure_007.html</safetyMeasureUrl>
+    <terroKidnapLastModified keyCd="2025G114">2024/12/31 00:00:00</terroKidnapLastModified>
+    <terroKidnapUrl>https://www.anzen.mofa.go.jp/info/pcterror_007.html</terroKidnapUrl>
+    <safetyGuideUrl>https://www.th.emb-japan.go.jp/files/000207735.pdf</safetyGuideUrl>
+    <medicalSituationUrl>http://www.mofa.go.jp/mofaj/toko/medi/asia/thailand.html</medicalSituationUrl>
+    </opendata>

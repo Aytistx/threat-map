@@ -204,6 +204,29 @@ def normalize_at(stufe: int | None, *, regional: bool, rest: int | None) -> Leve
     return _combine(whole, top)
 
 
+# Япония: 危険レベル1 «十分注意» ≈ повышенная осторожность, 2 «不要不急の渡航は止めて»,
+# 3 «渡航中止勧告» (не ехать), 4 «退避勧告» (уехать) — строже 3 шкалы нет
+_JP_LEVELS = {1: 1, 2: 2, 3: 3, 4: 3}
+
+
+def normalize_jp(flags: Sequence[int], *, nationwide: int | None) -> LevelReading:
+    """Япония: какие 危険レベル действуют где-то в стране + уровень «на всю страну» (全土).
+
+    Флаги не говорят, покрыта ли вся страна: без явного «全土» общий уровень — 0
+    (ЭВРИСТИКА: у МИД Японии уровни почти всегда региональные), а самый строгий
+    флаг уходит в региональный. Нет флагов — МИД особых рисков не выделяет: 0.
+    """
+    if isinstance(flags, str):
+        raise TypeError("flags должен быть списком уровней")
+    if any(f not in _JP_LEVELS for f in flags) or (
+        nationwide is not None and nationwide not in _JP_LEVELS
+    ):
+        return LevelReading(level=None)
+    top = max((_JP_LEVELS[f] for f in flags), default=MIN_LEVEL)
+    whole = _JP_LEVELS[nationwide] if nationwide is not None else MIN_LEVEL
+    return _combine(whole, top)
+
+
 def merge_readings(readings: Sequence[LevelReading]) -> LevelReading:
     """Несколько записей одного источника про одну страну (Газа + Западный берег → PS).
 

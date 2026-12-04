@@ -30,6 +30,7 @@ from threatmap.adapters import (
     fi_um,
     gdacs,
     inform,
+    jp_mofa,
     nl_bz,
     nz_mfat,
     tw_boca,
@@ -74,6 +75,7 @@ MIN_COUNTRIES = {
     "fi": 120,
     "tw": 150,
     "at": 150,
+    "jp": 150,
     "easa": 3,
 }
 # GOV.UK ограничивает частоту запросов — не больше нескольких параллельно
@@ -81,6 +83,7 @@ UK_CONCURRENCY = 4
 # SafeTravel и BMEIA — обычные сайты, не API: страницы стран тянем бережно
 NZ_CONCURRENCY = 4
 AT_CONCURRENCY = 4
+JP_CONCURRENCY = 4
 
 
 @dataclass
@@ -218,6 +221,23 @@ async def _collect_at(client: httpx.AsyncClient, now: datetime, cfg: dict[str, A
     return at_bmeia.parse(index, pages=pages, fetched_at=now)
 
 
+async def _collect_jp(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    codes: dict[str, str] = cfg["jp_code_to_iso2"]
+    sem = asyncio.Semaphore(JP_CONCURRENCY)
+
+    async def one(code: str) -> tuple[str, str | None]:
+        async with sem:
+            try:
+                url = jp_mofa.COUNTRY_URL.format(code=code)
+                return code, (await _get_bytes(client, url)).decode("utf-8", "replace")
+            except RuntimeError as exc:
+                log.warning("JP %s: %s", code, exc)
+                return code, None
+
+    files = dict(await asyncio.gather(*(one(c) for c in sorted(codes))))
+    return jp_mofa.parse(files, code_to_iso2=codes, fetched_at=now)
+
+
 async def _collect_easa(
     client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]
 ) -> ParseResult:
@@ -236,6 +256,7 @@ COLLECTORS: dict[str, Collector] = {
     "fi": _collect_fi,
     "tw": _collect_tw,
     "at": _collect_at,
+    "jp": _collect_jp,
     "easa": _collect_easa,
 }
 
