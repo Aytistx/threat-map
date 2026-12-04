@@ -111,7 +111,15 @@
     if (withCountry) html += '<button type="button" class="chg-country" data-iso="' + esc(c.country) + '">' + esc(countryName(c.country)) + "</button>";
     html += '<div class="chg-text">' + esc(describeChange(c)) + "</div>";
     if (c.evidence && c.kind !== "level_up" && c.kind !== "level_down") {
-      html += '<div class="chg-evidence">«' + esc(c.evidence) + "»</div>";
+      var tr = c.evidence_tr && c.evidence_tr[state.lang];
+      var origLang = c.src === "de" ? "de" : "en";
+      // Как в карточке: перевод по умолчанию, оригинал по кнопке, перевод подписан как машинный
+      html += tr
+        ? '<div class="chg-ev"><div class="chg-evidence" lang="' + state.lang + '">«' + esc(tr) + "»</div>"
+          + '<div class="chg-evidence" lang="' + origLang + '" hidden>«' + esc(c.evidence) + "»</div>"
+          + '<div class="excerpt-note"><span>' + esc(t("machine_translation")) + "</span>"
+          + '<button type="button" class="link-btn" data-ev-toggle>' + esc(t("show_original")) + "</button></div></div>"
+        : '<div class="chg-evidence" lang="' + origLang + '">«' + esc(c.evidence) + "»</div>";
     }
     html += '<div class="chg-meta"><span>' + esc(formatDate(c.at)) + "</span>";
     if (c.url) html += '<button type="button" class="link-btn" data-open="' + esc(c.url) + '">' + esc(t("open_source")) + " ↗</button>";
@@ -125,6 +133,17 @@
     });
     Array.prototype.forEach.call(root.querySelectorAll(".chg-country"), function (b) {
       b.addEventListener("click", function () { openCountry(b.dataset.iso); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-ev-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var box = btn.closest(".chg-ev");
+        var quotes = box.querySelectorAll(".chg-evidence");
+        var showingOriginal = !quotes[1].hidden;
+        quotes[0].hidden = !showingOriginal;
+        quotes[1].hidden = showingOriginal;
+        btn.textContent = t(showingOriginal ? "show_original" : "show_translation");
+        box.querySelector(".excerpt-note span").textContent = t(showingOriginal ? "machine_translation" : "original_text");
+      });
     });
   }
 

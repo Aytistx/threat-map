@@ -26,8 +26,20 @@ from threatmap.adapters import ca_gac, de_aa, easa, inform, uk_fcdo, us_state
 from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
-from threatmap.output import METHODOLOGY_VERSION, countries_doc, feed_doc, recent_by_country
-from threatmap.translate import load_cache, opus_translator, save_cache, translate_excerpts
+from threatmap.output import (
+    METHODOLOGY_VERSION,
+    countries_doc,
+    feed_doc,
+    published_signals,
+    recent_by_country,
+)
+from threatmap.translate import (
+    load_cache,
+    opus_translator,
+    save_cache,
+    translate_evidence,
+    translate_excerpts,
+)
 
 log = logging.getLogger("threatmap")
 
@@ -215,21 +227,31 @@ def _inform(state_dir: Path | None, cfg: dict[str, Any]) -> inform.InformLayer |
     return layer
 
 
-def _translate(advisories: list[Advisory]) -> dict[tuple[str, str], dict[str, str]]:
+# Цитат в ленте немного (≤100 событий + карточки за 30 дней), отдельный лимит,
+# чтобы они не ждали, пока доберутся все выдержки
+EVIDENCE_BUDGET = 300
+
+Translated = tuple[dict[tuple[str, str], dict[str, str]], dict[str, dict[str, str]]]
+
+
+def _translate(advisories: list[Advisory], signals: list[Signal]) -> Translated:
+    """Переводы выдержек карточек и цитат ленты; при любом сбое — карта без переводов."""
     fn = opus_translator()
     if fn is None:
-        return {}
+        return {}, {}
     cache = load_cache(TRANSLATION_CACHE)
     before = len(cache)
+    excerpts: dict[tuple[str, str], dict[str, str]] = {}
+    evidence: dict[str, dict[str, str]] = {}
     try:
-        result = translate_excerpts(advisories, fn, cache)
+        excerpts = translate_excerpts(advisories, fn, cache)
+        evidence = translate_evidence(signals, fn, cache, EVIDENCE_BUDGET)
     except Exception as exc:  # перевод — удобство; карта важнее
         log.warning("перевод не удался: %s", exc)
-        return {}
     finally:
         save_cache(TRANSLATION_CACHE, cache)
     log.info("переводы: %d в кэше, новых %d", len(cache), len(cache) - before)
-    return result
+    return excerpts, evidence
 
 
 def _write_json(path: Path, data: object) -> None:
@@ -291,19 +313,23 @@ def main(argv: list[str] | None = None) -> int:
         )
         log.info("новых изменений: %d", len(new_signals))
         signals = storage.load_changes(args.state)
-    translations = _translate(advisories) if not args.no_translate else {}
+    translations, evidence_tr = (
+        _translate(advisories, published_signals(signals, now=now))
+        if not args.no_translate
+        else ({}, {})
+    )
     _write_json(
         args.out / "countries.json",
         countries_doc(
             views,
             built_at=now,
             translations=translations,
-            recent=recent_by_country(signals, now=now),
+            recent=recent_by_country(signals, now=now, evidence_tr=evidence_tr),
             airspace=[a for a in advisories if a.source == "easa"],
             source_ok={name: r.ok for name, r in runs.items()},
         ),
     )
-    _write_json(args.out / "changes.json", feed_doc(signals, built_at=now))
+    _write_json(args.out / "changes.json", feed_doc(signals, built_at=now, evidence_tr=evidence_tr))
     inform_layer = _inform(args.state, cfg)
     if inform_layer is not None:
         _write_json(args.out / "inform.json", inform_layer.to_dict())

@@ -22,6 +22,10 @@ def _iso(value: datetime | None) -> str | None:
 
 
 Translations = Mapping[tuple[str, str], Mapping[str, str]]
+# Перевод цитат ленты: текст цитаты → {язык: перевод}
+EvidenceTranslations = Mapping[str, Mapping[str, str]]
+# Для смены уровня цитата в интерфейсе не показывается — и переводить её незачем
+EVIDENCE_HIDDEN_KINDS = frozenset({"level_up", "level_down"})
 
 
 def advisory_to_dict(adv: Advisory, translations: Translations | None = None) -> dict[str, Any]:
@@ -43,7 +47,10 @@ def advisory_to_dict(adv: Advisory, translations: Translations | None = None) ->
     }
 
 
-def signal_to_public(sig: Signal) -> dict[str, Any]:
+def signal_to_public(
+    sig: Signal, evidence_tr: EvidenceTranslations | None = None
+) -> dict[str, Any]:
+    tr = (evidence_tr or {}).get(sig.evidence) if sig.evidence else None
     return {
         "kind": str(sig.kind),
         "country": sig.country,
@@ -52,27 +59,59 @@ def signal_to_public(sig: Signal) -> dict[str, Any]:
         "before": sig.before,
         "after": sig.after,
         "evidence": sig.evidence,
+        "evidence_tr": dict(tr) if tr else {},
         "url": sig.url,
         "at": sig.detected_at.isoformat(),
     }
 
 
-def feed_doc(signals: list[Signal], *, built_at: datetime) -> dict[str, Any]:
-    """Лента: последние изменения, новые сверху."""
-    ordered = sorted(signals, key=lambda s: s.detected_at, reverse=True)[:FEED_LIMIT]
-    return {"built_at": built_at.isoformat(), "changes": [signal_to_public(s) for s in ordered]}
+def _feed_signals(signals: Iterable[Signal]) -> list[Signal]:
+    return sorted(signals, key=lambda s: s.detected_at, reverse=True)[:FEED_LIMIT]
 
 
-def recent_by_country(signals: list[Signal], *, now: datetime) -> dict[str, list[dict[str, Any]]]:
+def _recent_signals(signals: Iterable[Signal], now: datetime) -> dict[str, list[Signal]]:
     since = now - timedelta(days=COUNTRY_CHANGES_DAYS)
-    out: dict[str, list[dict[str, Any]]] = {}
+    out: dict[str, list[Signal]] = {}
     for sig in sorted(signals, key=lambda s: s.detected_at, reverse=True):
         if sig.detected_at < since:
             break
         items = out.setdefault(sig.country, [])
         if len(items) < COUNTRY_CHANGES_LIMIT:
-            items.append(signal_to_public(sig))
+            items.append(sig)
     return out
+
+
+def published_signals(signals: list[Signal], *, now: datetime) -> list[Signal]:
+    """Сигналы, которые попадут в ленту или карточки, — только их цитаты стоит переводить."""
+    seen = {id(s): s for s in _feed_signals(signals)}
+    for items in _recent_signals(signals, now).values():
+        seen.update({id(s): s for s in items})
+    return [s for s in seen.values() if s.evidence and str(s.kind) not in EVIDENCE_HIDDEN_KINDS]
+
+
+def feed_doc(
+    signals: list[Signal],
+    *,
+    built_at: datetime,
+    evidence_tr: EvidenceTranslations | None = None,
+) -> dict[str, Any]:
+    """Лента: последние изменения, новые сверху."""
+    return {
+        "built_at": built_at.isoformat(),
+        "changes": [signal_to_public(s, evidence_tr) for s in _feed_signals(signals)],
+    }
+
+
+def recent_by_country(
+    signals: list[Signal],
+    *,
+    now: datetime,
+    evidence_tr: EvidenceTranslations | None = None,
+) -> dict[str, list[dict[str, Any]]]:
+    return {
+        code: [signal_to_public(s, evidence_tr) for s in items]
+        for code, items in _recent_signals(signals, now).items()
+    }
 
 
 def missing_sources(

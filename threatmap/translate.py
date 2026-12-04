@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from threatmap.core.models import Advisory
+from threatmap.core.models import Advisory, Signal
 
 log = logging.getLogger("threatmap.translate")
 
@@ -127,6 +127,19 @@ def translate_excerpts(
         }
         if langs:
             out[(a.source, a.country)] = langs
+    return out
+
+
+def translate_evidence(
+    signals: Iterable[Signal], fn: BatchFn, cache: dict[str, str], budget: int
+) -> dict[str, dict[str, str]]:
+    """{цитата: {язык: перевод}} для цитат ленты; язык оригинала — по источнику сигнала."""
+    texts = {s.evidence: SOURCE_LANG.get(s.source or "", "en") for s in signals if s.evidence}
+    requests = [(t, src, lang) for t, src in texts.items() for lang in UI_LANGS if lang != src]
+    done = translate_many(requests, fn, cache, budget)
+    out: dict[str, dict[str, str]] = {}
+    for (text, _src, lang), tr in done.items():
+        out.setdefault(text, {})[lang] = tr
     return out
 
 

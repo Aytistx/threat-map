@@ -1,11 +1,19 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import timedelta
 
-from threatmap.core.models import LevelReading
-from threatmap.output import advisory_to_dict
-from threatmap.translate import cache_key, route, translate_excerpts, translate_many
+from threatmap.core.models import LevelReading, Signal, SignalKind, Strength
+from threatmap.output import advisory_to_dict, feed_doc, published_signals, recent_by_country
+from threatmap.translate import (
+    cache_key,
+    route,
+    translate_evidence,
+    translate_excerpts,
+    translate_many,
+)
 
+from .conftest import NOW
 from .test_merge_view import adv
 
 CALLS: list[tuple[int, str, str]] = []
@@ -87,3 +95,43 @@ def test_broken_pair_does_not_drop_other_languages() -> None:
     cache: dict[str, str] = {}
     done = translate_many([("Hi", "en", "es"), ("Hi", "en", "ru")], flaky, cache)
     assert done == {("Hi", "en", "ru"): "[en>ru]Hi"}
+
+
+def _sig(kind: str, src: str | None, evidence: str, days_ago: int = 0) -> Signal:
+    return Signal(
+        kind=SignalKind(kind),
+        country="UA",
+        source=src,  # type: ignore[arg-type]
+        strength=Strength.HIGH,
+        evidence=evidence,
+        url="https://example.org",
+        detected_at=NOW - timedelta(days=days_ago),
+    )
+
+
+def test_evidence_translated_from_source_language() -> None:
+    sigs = [
+        _sig("leave_now", "us", "Depart immediately"),
+        _sig("staff_departure", "de", "Ausreise empfohlen"),
+    ]
+    out = translate_evidence(sigs, fake, {}, budget=100)
+    assert set(out["Depart immediately"]) == {"es", "ru", "uk"}
+    assert out["Ausreise empfohlen"]["es"] == "[de>es]Ausreise empfohlen"
+    assert out["Ausreise empfohlen"]["en"] == "[de>en]Ausreise empfohlen"
+
+
+def test_published_signals_skip_hidden_and_empty_evidence() -> None:
+    sigs = [
+        _sig("level_up", "us", "Level 4"),  # цитата в UI не показывается
+        _sig("consensus_up", None, ""),
+        _sig("leave_now", "uk", "Leave now", days_ago=2),
+    ]
+    assert [s.evidence for s in published_signals(sigs, now=NOW)] == ["Leave now"]
+
+
+def test_feed_carries_evidence_translation() -> None:
+    sig = _sig("leave_now", "us", "Depart immediately")
+    doc = feed_doc([sig], built_at=NOW, evidence_tr={"Depart immediately": {"ru": "Уезжайте"}})
+    assert doc["changes"][0]["evidence_tr"] == {"ru": "Уезжайте"}
+    recent = recent_by_country([sig], now=NOW)
+    assert recent["UA"][0]["evidence_tr"] == {}
