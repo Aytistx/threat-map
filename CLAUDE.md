@@ -1,4 +1,4 @@
-# Threat Map
+# Trip or Skip (репозиторий threat-map, прежнее название — Threat Map)
 
 Сбор официальных travel advisories (МИДы США, UK, DE, CA, NL, NZ, FI, TW, AT, JP + EASA, Израиль отдельным слоем)
 → общая шкала 0..3 → статичная карта на GitHub Pages, открываемая как Telegram Mini App.

@@ -81,6 +81,37 @@ def test_wording_change_only_when_level_same() -> None:
     b = adv("uk", "FR", R(0), excerpt="Large demonstrations expected this week.")
     [sig] = detect(snapshot([a], {}), [b], {}, at=LATER)
     assert sig.kind is K.WORDING_CHANGED and sig.strength is Strength.LOW
+    # Прежний текст сохраняется — чтобы показать «было / стало»
+    assert sig.previous == "Demonstrations possible."
+    assert sig.evidence == "Large demonstrations expected this week."
+
+
+def test_wording_previous_survives_storage(tmp_path: Path) -> None:
+    a = adv("us", "FR", R(1), excerpt="Old text.")
+    b = adv("us", "FR", R(1), excerpt="New text.")
+    state = snapshot([a], {})
+    storage.save_state(tmp_path, state)
+    loaded = storage.load_state(tmp_path)
+    assert loaded == state
+    [sig] = detect(loaded, [b], {}, at=LATER)
+    storage.append_changes(tmp_path, [sig])
+    assert storage.load_changes(tmp_path)[0].previous == "Old text."
+
+
+def test_snapshot_keeps_excerpt_only_for_wording_sources() -> None:
+    # Выдержки остальных источников не нужны детекторам — state.json не раздуваем
+    st = snapshot([adv("ca", "FR", R(1), excerpt="X."), adv("uk", "FR", R(1), excerpt="Y.")], {})
+    assert st.advisories["ca:FR"].excerpt == ""
+    assert st.advisories["uk:FR"].excerpt == "Y."
+
+
+def test_wording_change_from_old_state_without_excerpt() -> None:
+    # Снимки до этой версии выдержку не хранили: сигнал есть, «было» пустое
+    a = adv("uk", "FR", R(0), excerpt="A.")
+    prev = snapshot([a], {})
+    prev = replace(prev, advisories={k: replace(v, excerpt="") for k, v in prev.advisories.items()})
+    [sig] = detect(prev, [adv("uk", "FR", R(0), excerpt="B.")], {}, at=LATER)
+    assert sig.previous == ""
 
 
 def test_new_country_is_not_event() -> None:

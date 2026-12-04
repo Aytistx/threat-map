@@ -10,3 +10,9 @@ site/data/meta.json
 site/data/*.tmp
 .cache/
 data-store/
+site/data/changes.json
+site/data/country/
+site/data/feed.xml
+site/data/feed/
+site/data/inform.json
+site/data/gdacs.json

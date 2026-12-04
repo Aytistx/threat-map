@@ -1,0 +1,84 @@
+# Настройка бота через Bot API: кнопка Mini App слева от поля ввода, имя, описания на 4 языках.
+# Токен — только из секрета TELEGRAM_BOT_TOKEN. Запускается при изменении этого файла и вручную.
+name: telegram-setup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/telegram-setup.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure bot
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          MAP_URL: https://aytistx.github.io/threat-map/
+        shell: python
+        run: |
+          import json, os, sys, urllib.error, urllib.request
+
+          token = os.environ.get("TOKEN", "")
+          if not token:
+              # Без секрета не падаем красным: просто напоминаем, что его нужно добавить
+              print("::warning::Секрет TELEGRAM_BOT_TOKEN не задан — бот не настроен")
+              sys.exit(0)
+
+          def call(method, soft=False, **params):
+              req = urllib.request.Request(
+                  f"https://api.telegram.org/bot{token}/{method}",
+                  data=json.dumps(params).encode(),
+                  headers={"Content-Type": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      res = json.load(r)
+              except urllib.error.HTTPError as e:
+                  res = json.load(e)
+              print(method, params.get("language_code", ""), "ok" if res.get("ok") else res)
+              if not res.get("ok") and not soft:
+                  sys.exit(1)
+              return res.get("result")
+
+          me = call("getMe")
+          print("bot:", "@" + me["username"])
+
+          url = os.environ["MAP_URL"]
+          # Кнопка меню — для всех чатов с ботом, работает без сервера
+          call("setChatMenuButton", menu_button={"type": "web_app", "text": "Map", "web_app": {"url": url}})
+
+          texts = {
+              "": ("Trip or Skip",
+                   "Official travel advisories from 10 foreign ministries on one map.",
+                   "Should you go? Trip or Skip shows what 10 foreign ministries (US, UK, Germany, Canada, "
+                   "Netherlands, New Zealand, Finland, Taiwan, Austria, Japan) say about every country: "
+                   "level, reasons, regional warnings, recent changes and a link to each official page.\n\n"
+                   "Tap the Map button at the bottom left to open the map."),
+              "es": ("Trip or Skip",
+                     "Alertas de viaje oficiales de 10 ministerios en un solo mapa.",
+                     "¿Vas o no vas? Trip or Skip muestra qué dicen 10 ministerios de Exteriores sobre cada país: "
+                     "nivel, motivos, alertas regionales, cambios recientes y enlace a cada página oficial.\n\n"
+                     "Pulsa el botón Map abajo a la izquierda para abrir el mapa."),
+              "ru": ("Trip or Skip",
+                     "Официальные оценки 10 МИДов для путешественников на одной карте.",
+                     "Ехать или нет? Trip or Skip показывает, что 10 МИДов (США, Великобритания, Германия, "
+                     "Канада, Нидерланды, Новая Зеландия, Финляндия, Тайвань, Австрия, Япония) говорят о каждой "
+                     "стране: уровень, причины, опасные регионы, последние изменения и ссылка на официальную страницу.\n\n"
+                     "Нажмите кнопку Map слева внизу, чтобы открыть карту."),
+              "uk": ("Trip or Skip",
+                     "Офіційні оцінки 10 МЗС для мандрівників на одній мапі.",
+                     "Їхати чи ні? Trip or Skip показує, що 10 МЗС (США, Велика Британія, Німеччина, Канада, "
+                     "Нідерланди, Нова Зеландія, Фінляндія, Тайвань, Австрія, Японія) кажуть про кожну країну: "
+                     "рівень, причини, небезпечні регіони, останні зміни та посилання на офіційну сторінку.\n\n"
+                     "Натисніть кнопку Map ліворуч унизу, щоб відкрити мапу."),
+          }
+          # Имя у Telegram жёстко ограничено по частоте — ставим одно общее и не валимся на 429
+          call("setMyName", soft=True, name="Trip or Skip")
+          for lang, (_name, short, full) in texts.items():
+              call("setMyShortDescription", short_description=short, language_code=lang)
+              call("setMyDescription", description=full, language_code=lang)

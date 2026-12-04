@@ -32,6 +32,7 @@ def load_state(directory: Path) -> State:
                 has_partial=v["has_partial"],
                 excerpt_hash=v["excerpt_hash"],
                 flags=tuple(v["flags"]),
+                excerpt=v.get("excerpt", ""),
             )
             for k, v in data["advisories"].items()
         },
@@ -51,6 +52,8 @@ def save_state(directory: Path, state: State) -> None:
                 "has_partial": e.has_partial,
                 "excerpt_hash": e.excerpt_hash,
                 "flags": [str(f) for f in e.flags],
+                # Пустую выдержку не пишем: у большинства источников её нет, файл не раздуваем
+                **({"excerpt": e.excerpt} if e.excerpt else {}),
             }
             for k, e in sorted(state.advisories.items())
         },
@@ -65,6 +68,7 @@ def save_state(directory: Path, state: State) -> None:
 
 
 def signal_to_dict(sig: Signal) -> dict[str, Any]:
+    extra = {"previous": sig.previous} if sig.previous else {}
     return {
         "kind": str(sig.kind),
         "country": sig.country,
@@ -75,6 +79,7 @@ def signal_to_dict(sig: Signal) -> dict[str, Any]:
         "evidence": sig.evidence,
         "url": sig.url,
         "at": sig.detected_at.isoformat(),
+        **extra,
     }
 
 
@@ -89,6 +94,7 @@ def signal_from_dict(d: dict[str, Any]) -> Signal:
         detected_at=datetime.fromisoformat(d["at"]),
         before=d.get("before"),
         after=d.get("after"),
+        previous=d.get("previous", ""),
     )
 
 

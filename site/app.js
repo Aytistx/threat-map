@@ -20,7 +20,7 @@
   var GDACS_COLORS = { Green: "#3f9a5c", Orange: "#e3892b", Red: "#c4352b" };
   var GDACS_RADIUS = { Green: 4, Orange: 7, Red: 9 };
   var state = { lang: "en", view: "consensus", details: {}, detailErrors: {}, inform: null, gdacs: null, gdacsLayer: null, countries: {}, meta: null, layer: null, selected: null,
-    map: null, layersByIso: {}, changes: [] };
+    map: null, layersByIso: {}, changes: [], panel: null, query: "", listSort: "risk" };
 
   // ---- язык ----
   function storageGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -131,10 +131,55 @@
           + '<button type="button" class="link-btn" data-ev-toggle>' + esc(t("show_original")) + "</button></div></div>"
         : '<div class="chg-evidence" lang="' + origLang + '">«' + esc(c.evidence) + "»</div>";
     }
+    if (c.kind === "wording_changed" && c.previous) {
+      html += '<div class="diff-box"><button type="button" class="link-btn" data-diff-toggle>' + esc(t("compare_prev")) + "</button>"
+        + '<div class="diff" hidden>' + diffHtml(c.previous, c.evidence, srcLang(c.src))
+        + '<p class="note">' + esc(t("diff_note")) + "</p></div></div>";
+    }
     html += '<div class="chg-meta"><span>' + esc(formatDate(c.at)) + "</span>";
     if (c.url) html += '<button type="button" class="link-btn" data-open="' + esc(c.url) + '">' + esc(t("open_source")) + " ↗</button>";
+    // Архив страницы — чтобы проверить формулировку, даже если МИД её уже поменял снова
+    if (c.url && c.kind === "wording_changed") {
+      html += '<button type="button" class="link-btn" data-open="https://web.archive.org/web/*/' + esc(c.url) + '">' + esc(t("archive_link")) + " ↗</button>";
+    }
     html += "</div></div></div>";
     return html;
+  }
+
+  // ---- «было / стало»: пословное сравнение двух выдержек ----
+  // Выдержки короткие (до ~300 символов), поэтому хватает простой таблицы LCS
+  function wordDiff(a, b) {
+    var x = a.split(/\s+/).filter(Boolean), y = b.split(/\s+/).filter(Boolean);
+    var n = x.length, m = y.length, i, j;
+    var dp = [];
+    for (i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
+    for (i = n - 1; i >= 0; i--) {
+      for (j = m - 1; j >= 0; j--) {
+        dp[i][j] = x[i] === y[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    var out = [];
+    i = 0; j = 0;
+    while (i < n && j < m) {
+      if (x[i] === y[j]) { out.push(["=", x[i]]); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push(["-", x[i]]); i++; }
+      else { out.push(["+", y[j]]); j++; }
+    }
+    for (; i < n; i++) out.push(["-", x[i]]);
+    for (; j < m; j++) out.push(["+", y[j]]);
+    return out;
+  }
+
+  function diffHtml(before, after, lang) {
+    var ops = wordDiff(before, after);
+    var was = ops.filter(function (o) { return o[0] !== "+"; }).map(function (o) {
+      return o[0] === "-" ? "<del>" + esc(o[1]) + "</del>" : esc(o[1]);
+    }).join(" ");
+    var now = ops.filter(function (o) { return o[0] !== "-"; }).map(function (o) {
+      return o[0] === "+" ? "<ins>" + esc(o[1]) + "</ins>" : esc(o[1]);
+    }).join(" ");
+    return '<div class="diff-row" lang="' + lang + '"><b>' + esc(t("before_label")) + "</b>" + was + "</div>"
+      + '<div class="diff-row" lang="' + lang + '"><b>' + esc(t("after_label")) + "</b>" + now + "</div>";
   }
 
   function bindChangeLinks(root) {
@@ -143,6 +188,13 @@
     });
     Array.prototype.forEach.call(root.querySelectorAll(".chg-country"), function (b) {
       b.addEventListener("click", function () { openCountry(b.dataset.iso); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-diff-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var box = btn.parentNode.querySelector(".diff");
+        box.hidden = !box.hidden;
+        btn.textContent = t(box.hidden ? "compare_prev" : "hide_compare");
+      });
     });
     Array.prototype.forEach.call(root.querySelectorAll("[data-ev-toggle]"), function (btn) {
       btn.addEventListener("click", function () {
@@ -157,20 +209,159 @@
     });
   }
 
-  function openFeed() {
+  function absUrl(path) { return new URL(path, location.href).href; }
+
+  // Панели без страны (лента, список, «как считается») — в той же выдвижной карточке
+  function showPanel(name, html) {
     state.selected = null;
+    state.panel = name;
     if (state.layer) state.layer.setStyle(styleFor);
     var body = document.getElementById("sheet-body");
-    var html = '<h2 class="c-name">' + esc(t("feed_title")) + "</h2>";
-    html += state.changes.length
-      ? state.changes.map(function (c) { return changeItem(c, true); }).join("") + '<p class="note">' + esc(t("signal_note")) + "</p>"
-      : '<p class="note">' + esc(t("feed_empty")) + "</p>";
     body.innerHTML = html;
     bindChangeLinks(body);
     var sheet = document.getElementById("sheet");
     sheet.classList.add("open");
     sheet.setAttribute("aria-hidden", "false");
-    state.feedOpen = true;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* file:// */ }
+    return body;
+  }
+
+  function openFeed() {
+    var html = '<h2 class="c-name">' + esc(t("feed_title")) + "</h2>";
+    html += '<div class="feed-links"><button type="button" class="link-btn" data-open="' + esc(absUrl("data/feed.xml")) + '">' + esc(t("rss_feed")) + " ↗</button>"
+      + '<button type="button" class="link-btn" data-open="' + esc(absUrl("data/changes.json")) + '">JSON ↗</button></div>';
+    html += state.changes.length
+      ? state.changes.map(function (c) { return changeItem(c, true); }).join("") + '<p class="note">' + esc(t("signal_note")) + "</p>"
+      : '<p class="note">' + esc(t("feed_empty")) + "</p>";
+    showPanel("feed", html);
+  }
+
+  // ---- поиск и список стран ----
+  // Мелкие страны (Сингапур, Мальта, острова) на телефоне пальцем не попасть — нужен список
+  function normalizeName(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function englishName(iso) {
+    try {
+      if (!regionNames.en) regionNames.en = new Intl.DisplayNames(["en"], { type: "region" });
+      return regionNames.en.of(iso) || iso;
+    } catch (e) { return iso; }
+  }
+
+  function listItems() {
+    var q = normalizeName(state.query || "");
+    var items = Object.keys(state.countries).map(function (iso) {
+      var c = state.countries[iso];
+      return { iso: iso, name: countryName(iso), level: levelFor(c) };
+    }).filter(function (it) {
+      return !q || normalizeName(it.name).indexOf(q) >= 0 || normalizeName(englishName(it.iso)).indexOf(q) >= 0
+        || it.iso.toLowerCase() === q;
+    });
+    items.sort(function (a, b) {
+      if (state.listSort === "risk") {
+        var la = a.level === null || a.level === undefined ? -1 : a.level;
+        var lb = b.level === null || b.level === undefined ? -1 : b.level;
+        if (la !== lb) return lb - la;
+      }
+      return a.name.localeCompare(b.name, state.lang);
+    });
+    return items;
+  }
+
+  function renderListItems() {
+    var items = listItems();
+    var ul = document.getElementById("c-list");
+    if (!ul) return;
+    ul.innerHTML = items.length ? items.map(function (it) {
+      var lv = it.level === null || it.level === undefined ? "none" : it.level;
+      return '<li><button type="button" data-iso="' + esc(it.iso) + '"><i data-level="' + lv + '"></i><span>' + esc(it.name)
+        + '</span><span class="lvl">' + esc(lv === "none" ? t("level_none") : t("level_" + lv)) + "</span></button></li>";
+    }).join("") : '<li class="note">' + esc(t("search_empty")) + "</li>";
+    Array.prototype.forEach.call(ul.querySelectorAll("button[data-iso]"), function (b) {
+      b.addEventListener("click", function () { openCountry(b.dataset.iso); });
+    });
+  }
+
+  function openList() {
+    if (!state.listSort) state.listSort = "risk";
+    var html = '<h2 class="c-name">' + esc(t("search_title")) + "</h2>"
+      + '<input type="search" class="search-input" id="search-input" autocomplete="off" placeholder="' + esc(t("search_placeholder")) + '" value="' + esc(state.query || "") + '">'
+      + '<div class="list-sort"><button type="button" data-sort="risk">' + esc(t("sort_risk")) + '</button><button type="button" data-sort="name">' + esc(t("sort_name")) + "</button></div>"
+      + '<ul class="c-list" id="c-list"></ul>'
+      + '<p class="note">' + esc(t(state.view === "max" ? "list_note_max" : "list_note")) + "</p>";
+    var body = showPanel("list", html);
+    var input = document.getElementById("search-input");
+    input.addEventListener("input", function () { state.query = input.value; renderListItems(); });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-sort]"), function (b) {
+      b.classList.toggle("on", b.dataset.sort === state.listSort);
+      b.addEventListener("click", function () {
+        state.listSort = b.dataset.sort;
+        Array.prototype.forEach.call(body.querySelectorAll("[data-sort]"), function (o) { o.classList.toggle("on", o === b); });
+        renderListItems();
+      });
+    });
+    renderListItems();
+  }
+
+  // ---- «как это считается» ----
+  function openAbout() {
+    var meta = state.meta;
+    var statusList = meta ? '<ul class="src-status">' + SOURCE_ORDER.filter(function (k) { return meta.sources[k]; }).map(function (k) {
+      return "<li>" + (meta.sources[k].ok ? "✓ " : "⚠ ") + esc(t("src_" + k)) + (meta.sources[k].ok ? "" : " — " + esc(t("src_stale_short"))) + "</li>";
+    }).join("") + "</ul>"
+      + '<p class="note">' + esc(t("last_build")) + ": " + esc(new Date(meta.built_at).toLocaleString(state.lang)) + "</p>" : "";
+    var points = ["about_what", "about_scale", "about_combined", "about_hatch", "about_bias", "about_changes", "about_green",
+      "about_translation", "about_layers", "about_missing"];
+    var html = '<div class="about"><h2 class="c-name">' + esc(t("about_title")) + "</h2>"
+      + "<ul>" + points.map(function (k) { return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ul>"
+      + "<h3>" + esc(t("about_sources_title")) + "</h3>" + statusList
+      + "<h3>" + esc(t("about_data_title")) + "</h3><p>" + esc(t("about_data")) + "</p>"
+      + '<div class="feed-links"><button type="button" class="link-btn" data-open="' + esc(absUrl("data/feed.xml")) + '">' + esc(t("rss_feed")) + " ↗</button>"
+      + '<button type="button" class="link-btn" data-open="' + esc(absUrl("data/countries.json")) + '">countries.json ↗</button>'
+      + '<button type="button" class="link-btn" data-open="https://github.com/Aytistx/threat-map">GitHub ↗</button></div>'
+      + '<p class="note">' + esc(t("disclaimer")) + "</p></div>";
+    showPanel("about", html);
+  }
+
+  // ---- поделиться ----
+  function countryLink(iso) { return absUrl(location.pathname.replace(/[^/]*$/, "")) + "#country=" + iso; }
+
+  function toast(text) {
+    var el = document.getElementById("toast");
+    el.textContent = text;
+    el.classList.add("on");
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () { el.classList.remove("on"); }, 1800);
+  }
+
+  function shareCountry(iso) {
+    var url = countryLink(iso);
+    var text = t("share_text", { country: countryName(iso) });
+    // В Telegram — штатное окно «переслать», в браузере — системное меню или копирование
+    if (tg && tg.openTelegramLink) {
+      tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text));
+      return;
+    }
+    if (navigator.share) {
+      navigator.share({ title: "Trip or Skip", text: text, url: url }).catch(function () { /* отменили */ });
+      return;
+    }
+    copyText(url);
+  }
+
+  function copyText(text) {
+    var done = function () { toast(t("link_copied")); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt("", text); });
+    } else {
+      window.prompt("", text);
+    }
+  }
+
+  function countryHead(iso) {
+    return '<div class="c-head"><h2 class="c-name">' + esc(countryName(iso)) + "</h2>"
+      + '<button type="button" class="share-btn" data-share="' + esc(iso) + '">' + esc(t("share")) + "</button></div>";
   }
 
   // ---- история уровней ----
@@ -283,10 +474,11 @@
   function renderSheet(iso) {
     var c = state.details[iso];
     var body = document.getElementById("sheet-body");
-    var html = '<h2 class="c-name">' + esc(countryName(iso)) + "</h2>";
+    var html = countryHead(iso);
     if (!c && state.countries[iso]) {
       html += '<p class="note">' + esc(t(state.detailErrors[iso] ? "load_error" : "loading")) + "</p>";
       body.innerHTML = html;
+      bindShare(body);
       if (!state.detailErrors[iso]) loadDetail(iso);
       return;
     }
@@ -294,6 +486,7 @@
       html += '<p class="note">' + esc(t("no_data_country")) + "</p>" + gdacsBlock(iso) + informBlock(iso);
       body.innerHTML = html;
       bindChangeLinks(body);
+      bindShare(body);
       return;
     }
     var lvl = c.consensus === null || c.consensus === undefined ? "none" : c.consensus;
@@ -386,8 +579,12 @@
         + '<div class="note">' + esc(t(m.state === "stale" ? "src_stale" : "src_not_covered")) + "</div></div>";
     });
     if (c.consensus === 0) html += '<p class="note">' + esc(t("green_note")) + "</p>";
+    html += '<div class="feed-links"><button type="button" class="link-btn" data-open="' + esc(absUrl("data/feed/" + iso + ".xml")) + '">'
+      + esc(t("rss_country")) + " ↗</button>"
+      + '<button type="button" class="link-btn" data-copy="' + esc(countryLink(iso)) + '">' + esc(t("copy_link")) + "</button></div>";
     body.innerHTML = html;
     bindChangeLinks(body);
+    bindShare(body);
     Array.prototype.forEach.call(body.querySelectorAll("[data-toggle]"), function (btn) {
       btn.addEventListener("click", function () {
         var box = btn.closest(".excerpt");
@@ -421,6 +618,15 @@
     });
   }
 
+  function bindShare(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-share]"), function (b) {
+      b.addEventListener("click", function () { shareCountry(b.dataset.share); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-copy]"), function (b) {
+      b.addEventListener("click", function () { copyText(b.dataset.copy); });
+    });
+  }
+
   function openLink(url) {
     // Ссылки только на страницы МИДов из данных; в Telegram — внешний браузер
     if (!/^https:\/\//.test(url)) return;
@@ -428,7 +634,7 @@
   }
 
   function openCountry(iso) {
-    state.feedOpen = false;
+    state.panel = null;
     state.detailErrors[iso] = false;  // повторное открытие — новая попытка загрузки
     state.selected = iso;
     renderSheet(iso);
@@ -457,9 +663,15 @@
     if (m && m[1] !== state.selected) openCountry(m[1]);
   }
 
+  // Ссылка t.me/<бот>?startapp=TR открывает Mini App с параметром — сразу на нужной стране
+  function openFromStartParam() {
+    var p = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (p && /^[A-Za-z]{2}$/.test(p) && !/country=/.test(location.hash)) openCountry(p.toUpperCase());
+  }
+
   function closeSheet() {
     state.selected = null;
-    state.feedOpen = false;
+    state.panel = null;
     var sheet = document.getElementById("sheet");
     sheet.classList.remove("open");
     sheet.setAttribute("aria-hidden", "true");
@@ -473,6 +685,10 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
       el.textContent = t(el.dataset.i18n);
     });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-label]"), function (el) {
+      el.setAttribute("aria-label", t(el.dataset.i18nLabel));
+      el.title = t(el.dataset.i18nLabel);
+    });
     document.getElementById("lang").value = state.lang;
     document.getElementById("layer").value = state.view;
     var legend = state.view === "gdacs" ? gdacsLegend() : state.view === "inform" ? informLegend() : state.view === "spread" ? spreadLegend() : '<div class="scale"><span></span><span></span><span></span><span></span></div>'
@@ -483,7 +699,9 @@
     document.getElementById("legend").innerHTML = legend;
     renderFooter();
     if (state.selected) renderSheet(state.selected);
-    else if (state.feedOpen) openFeed();
+    else if (state.panel === "feed") openFeed();
+    else if (state.panel === "list") openList();
+    else if (state.panel === "about") openAbout();
   }
 
   function informLegend() {
@@ -571,6 +789,8 @@
     document.getElementById("layer").addEventListener("change", function (e) { setView(e.target.value); });
     document.getElementById("sheet-close").addEventListener("click", closeSheet);
     document.getElementById("feed-btn").addEventListener("click", openFeed);
+    document.getElementById("search-btn").addEventListener("click", openList);
+    document.getElementById("about-btn").addEventListener("click", openAbout);
 
   }
 
@@ -667,6 +887,7 @@
         }).addTo(map);
         showMessage("");
         renderFooter();
+        openFromStartParam();
         openFromHash();
         // Ссылка из уведомления бота может сменить только #country=…, без перезагрузки
         window.addEventListener("hashchange", openFromHash);

@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <title>Threat Map</title>
+  <title>Trip or Skip — official travel advisories on one map</title>
+  <meta name="description" content="Trip or Skip compares official travel advice from 10 foreign ministries on one map: levels, reasons, regional warnings, history of changes and links to the original pages.">
+  <meta property="og:title" content="Trip or Skip">
+  <meta property="og:description" content="Official travel advisories from 10 foreign ministries, compared on one map.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aytistx.github.io/threat-map/">
+  <link rel="alternate" type="application/rss+xml" title="Trip or Skip: what changed" href="data/feed.xml">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,11 +23,15 @@
     <div class="bar-title">
       <img class="mark" src="mark.svg" alt="" width="32" height="32">
       <div>
-        <h1 data-i18n="title">Threat Map</h1>
+        <h1 data-i18n="title">Trip or Skip</h1>
         <p data-i18n="subtitle"></p>
       </div>
     </div>
     <div class="bar-controls">
+      <button type="button" class="icon-btn" id="search-btn" data-i18n-label="search_button">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="about-btn" data-i18n-label="about_button">?</button>
       <!-- Выпадающий список, а не кнопки: с 4+ языками кнопки не помещаются в шапку на телефоне -->
       <label class="lang-pick">
         <span class="visually-hidden" data-i18n="language"></span>
@@ -63,6 +73,8 @@
     <span id="foot-stale"></span>
     <span class="foot-disclaimer" data-i18n="disclaimer"></span>
   </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Узоры штриховки для стран с региональными предупреждениями -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -46,6 +47,11 @@ def test_main_end_to_end_twice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert meta["sources"]["uk"]["ok"] is False
     assert json.loads((out / "changes.json").read_text(encoding="utf-8"))["changes"] == []
     assert (state / "state.json").exists()
+    # RSS: общая лента и пустая лента у каждой страны — подписаться можно заранее
+    assert ET.parse(out / "feed.xml").getroot().tag == "rss"
+    ua = ET.parse(out / "feed" / "UA.xml").getroot()
+    assert ua.findtext("channel/title") == "Trip or Skip: Ukraine"
+    assert {p.stem for p in (out / "feed").glob("*.xml")} == set(countries)
 
 
 def test_new_scored_source_gives_no_consensus_signals(

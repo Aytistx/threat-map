@@ -74,6 +74,8 @@ def signal_to_public(
         "evidence_tr": dict(tr) if tr else {},
         "url": sig.url,
         "at": sig.detected_at.isoformat(),
+        # Прежний текст — в оригинале: дифф перевода показывал бы разницу переводчика
+        **({"previous": sig.previous} if sig.previous else {}),
     }
 
 

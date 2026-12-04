@@ -77,6 +77,9 @@ class SnapshotEntry:
     has_partial: bool
     excerpt_hash: str
     flags: tuple[str, ...]  # сработавшие текстовые детекторы
+    # Сама выдержка — только у источников со сменой формулировки: без неё сигнал
+    # «изменили текст» нечем подтвердить («было / стало»), а хэша для этого мало
+    excerpt: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +122,7 @@ def snapshot(advisories: Sequence[Advisory], consensus: Mapping[str, int | None]
                 has_partial=a.reading.has_partial,
                 excerpt_hash=text_hash(a.excerpt),
                 flags=tuple(sorted(text_flags(a.text))),
+                excerpt=a.excerpt if a.source in WORDING_SOURCES else "",
             )
             for a in advisories
         },
@@ -134,6 +138,7 @@ def _signal(
     at: datetime,
     before: int | None = None,
     after: int | None = None,
+    previous: str = "",
 ) -> Signal:
     return Signal(
         kind=kind,
@@ -145,6 +150,7 @@ def _signal(
         detected_at=at,
         before=before,
         after=after,
+        previous=previous,
     )
 
 
@@ -185,7 +191,16 @@ def detect(
             and adv.excerpt
             and text_hash(adv.excerpt) != old.excerpt_hash
         ):
-            signals.append(_signal(SignalKind.WORDING_CHANGED, adv, Strength.LOW, adv.excerpt, at))
+            signals.append(
+                _signal(
+                    SignalKind.WORDING_CHANGED,
+                    adv,
+                    Strength.LOW,
+                    adv.excerpt,
+                    at,
+                    previous=old.excerpt,
+                )
+            )
         for kind, evidence in text_flags(adv.text).items():
             if same_detectors and kind.value not in old.flags:
                 signals.append(_signal(kind, adv, Strength.HIGH, evidence, at))

@@ -128,6 +128,8 @@ class Signal:
     detected_at: datetime
     before: int | None = None  # уровень до (для сигналов смены уровня)
     after: int | None = None
+    # Прежняя выдержка для «смены формулировки»; пусто, если её не сохраняли
+    previous: str = ""
 
     def __post_init__(self) -> None:
         if not _ISO_ALPHA2_RE.match(self.country):

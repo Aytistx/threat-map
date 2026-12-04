@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import functools
 import json
 import logging
 import sys
@@ -21,7 +22,7 @@ from typing import Any
 
 import httpx
 
-from threatmap import storage
+from threatmap import feeds, storage
 from threatmap.adapters import (
     at_bmeia,
     ca_gac,
@@ -42,11 +43,13 @@ from threatmap.core.history import level_history
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import CountryView, build_views
 from threatmap.output import (
+    FEED_LIMIT,
     METHODOLOGY_VERSION,
     countries_doc,
     feed_doc,
     published_signals,
     recent_by_country,
+    signal_to_public,
     split_countries_doc,
 )
 from threatmap.translate import (
@@ -64,6 +67,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "countries.json"
 TRANSLATION_CACHE = ROOT / ".cache" / "translations.json"
 USER_AGENT = "threat-map/0.2 (+https://github.com/Aytistx/threat-map)"
+SITE_URL = "https://aytistx.github.io/threat-map/"
+BRAND = "Trip or Skip"
+I18N_FILE = ROOT / "site" / "i18n.js"
 TIMEOUT_S = 30.0
 RETRIES = 2
 DETAIL_CONCURRENCY = 8
@@ -464,6 +470,54 @@ def _log_sizes(out: Path) -> None:
         )
 
 
+def _ui_strings(lang: str) -> dict[str, str]:
+    """Строки интерфейса из i18n.js — чтобы RSS говорил теми же фразами, что карта."""
+    src = I18N_FILE.read_text(encoding="utf-8")
+    body = src[src.index("{") : src.rindex("}") + 1]
+    data: dict[str, dict[str, str]] = json.loads(body)
+    return data[lang]
+
+
+def _write_feeds(
+    out: Path,
+    signals: list[Signal],
+    codes: list[str],
+    names: dict[str, str],
+    now: datetime,
+) -> None:
+    strings = _ui_strings("en")
+    public = [
+        signal_to_public(s) for s in sorted(signals, key=lambda s: s.detected_at, reverse=True)
+    ]
+    render = functools.partial(
+        feeds.rss, site_url=SITE_URL, built_at=now, strings=strings, names=names
+    )
+    (out / "feed.xml").write_text(
+        render(
+            public[:FEED_LIMIT],
+            title=f"{BRAND}: what changed",
+            description=strings["subtitle"],
+            self_url=f"{SITE_URL}data/feed.xml",
+        ),
+        encoding="utf-8",
+    )
+    per_country = feeds.by_country(public)
+    directory = out / "feed"
+    directory.mkdir(parents=True, exist_ok=True)
+    # Лента есть у каждой страны, даже без событий: подписаться можно заранее
+    for code in codes:
+        name = names.get(code, code)
+        (directory / f"{code}.xml").write_text(
+            render(
+                per_country.get(code, []),
+                title=f"{BRAND}: {name}",
+                description=f"Changes in official travel advice for {name}",
+                self_url=f"{SITE_URL}data/feed/{code}.xml",
+            ),
+            encoding="utf-8",
+        )
+
+
 def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -551,6 +605,13 @@ def main(argv: list[str] | None = None) -> int:
     _write_json(args.out / "countries.json", summary)
     _write_country_files(args.out / "country", details)
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now, evidence_tr=evidence_tr))
+    _write_feeds(
+        args.out,
+        signals,
+        sorted(summary["countries"]),
+        feeds.country_names(cfg["en_name_to_iso2"]),
+        now,
+    )
     inform_layer = _inform(args.state, cfg)
     gdacs_events = _gdacs(cfg, now)
     if gdacs_events is not None:
