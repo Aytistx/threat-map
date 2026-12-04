@@ -23,6 +23,7 @@ import httpx
 
 from threatmap import storage
 from threatmap.adapters import (
+    at_bmeia,
     ca_gac,
     de_aa,
     easa,
@@ -72,12 +73,14 @@ MIN_COUNTRIES = {
     "nz": 100,
     "fi": 120,
     "tw": 150,
+    "at": 150,
     "easa": 3,
 }
 # GOV.UK ограничивает частоту запросов — не больше нескольких параллельно
 UK_CONCURRENCY = 4
-# SafeTravel — обычный сайт, не API: страницы стран тянем бережно
+# SafeTravel и BMEIA — обычные сайты, не API: страницы стран тянем бережно
 NZ_CONCURRENCY = 4
+AT_CONCURRENCY = 4
 
 
 @dataclass
@@ -198,6 +201,23 @@ async def _collect_tw(client: httpx.AsyncClient, now: datetime, cfg: dict[str, A
     return tw_boca.parse(page, name_to_iso2=cfg["en_name_to_iso2"], fetched_at=now)
 
 
+async def _collect_at(client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]) -> ParseResult:
+    index = at_bmeia.parse_index((await _get_bytes(client, at_bmeia.LIST_URL)).decode("utf-8"))
+    sem = asyncio.Semaphore(AT_CONCURRENCY)
+
+    async def one(slug: str) -> tuple[str, str | None]:
+        async with sem:
+            try:
+                url = at_bmeia.COUNTRY_URL.format(slug=slug)
+                return slug, (await _get_bytes(client, url)).decode("utf-8", "replace")
+            except RuntimeError as exc:
+                log.warning("AT %s: %s", slug, exc)
+                return slug, None
+
+    pages = dict(await asyncio.gather(*(one(s) for s in sorted(index))))
+    return at_bmeia.parse(index, pages=pages, fetched_at=now)
+
+
 async def _collect_easa(
     client: httpx.AsyncClient, now: datetime, cfg: dict[str, Any]
 ) -> ParseResult:
@@ -215,6 +235,7 @@ COLLECTORS: dict[str, Collector] = {
     "nz": _collect_nz,
     "fi": _collect_fi,
     "tw": _collect_tw,
+    "at": _collect_at,
     "easa": _collect_easa,
 }
 

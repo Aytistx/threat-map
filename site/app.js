@@ -4,9 +4,9 @@
 
   var LANGS = ["en", "es", "ru", "uk"];
   var COLORS = { 0: "#6e9f7b", 1: "#d4a73c", 2: "#d7713a", 3: "#b23a3a", none: "#a0a8b2" };
-  var SOURCE_ORDER = ["us", "uk", "de", "ca", "nl", "nz", "fi", "tw"];
+  var SOURCE_ORDER = ["us", "uk", "de", "ca", "nl", "nz", "fi", "tw", "at"];
   // Язык оригинала выдержки — для атрибута lang (озвучка, переносы)
-  var SOURCE_LANG = { de: "de", nl: "nl", fi: "fi", tw: "zh-Hant" };
+  var SOURCE_LANG = { de: "de", nl: "nl", fi: "fi", tw: "zh-Hant", at: "de" };
   function srcLang(src) { return SOURCE_LANG[src] || "en"; }
   var tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined
     ? window.Telegram.WebApp : null;

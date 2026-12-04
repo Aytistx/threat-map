@@ -186,6 +186,24 @@ def normalize_tw(whole: str | None, regions: Sequence[str]) -> LevelReading:
     return _combine(whole_level, max(known) if known else None)
 
 
+def normalize_at(stufe: int | None, *, regional: bool, rest: int | None) -> LevelReading:
+    """Австрия, BMEIA: Sicherheitsstufe 1..4 → 0..3 (шкалы совпадают по смыслу).
+
+    regional — высшая ступень действует только для регионов («(regional)»), rest —
+    ступень «для остальной страны», если её удалось найти в тексте. Без неё общий
+    уровень регионального предупреждения неизвестен — берём на ступень ниже
+    (ЭВРИСТИКА: так BMEIA обычно и описывает остальную страну).
+    """
+    if stufe is None or not 1 <= stufe <= 4:
+        return LevelReading(level=None)
+    top = stufe - 1
+    if not regional:
+        return LevelReading(level=top)
+    known_rest = rest is not None and 1 <= rest <= 4
+    whole = rest - 1 if known_rest and rest is not None else max(top - 1, MIN_LEVEL)
+    return _combine(whole, top)
+
+
 def merge_readings(readings: Sequence[LevelReading]) -> LevelReading:
     """Несколько записей одного источника про одну страну (Газа + Западный берег → PS).
 

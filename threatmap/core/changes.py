@@ -26,7 +26,7 @@ EVIDENCE_MAX_LEN = 220
 DETECTORS_VERSION = 2
 # Канада кладёт в выдержку «последнее обновление» (вплоть до заметок о прививках) —
 # смена текста у неё почти всегда шум; её смену уровня ловим как обычно
-WORDING_SOURCES = frozenset({"us", "uk", "de"})
+WORDING_SOURCES = frozenset({"us", "uk", "de"})  # остальные — только смена уровня
 
 _TEXT_DETECTORS: dict[SignalKind, tuple[str, ...]] = {
     SignalKind.STAFF_DEPARTURE: (
