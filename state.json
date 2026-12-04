@@ -3314,7 +3314,9 @@
 },
 "nl:BH": {
 "excerpt_hash": "f4673e9442a996301f316c1f6dad686425a17dadafc0635b0abcbe07d7728970",
-"flags": [],
+"flags": [
+"leave_now"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -3762,7 +3764,9 @@
 },
 "nl:HT": {
 "excerpt_hash": "b99c420539b397c226c06d6e9fcb5b44277b45988f557102f0868f3826dfab32",
-"flags": [],
+"flags": [
+"leave_now"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -3811,7 +3815,9 @@
 },
 "nl:IR": {
 "excerpt_hash": "c59b4659801337e0375020fce4470ce17052db9bbd1f58636635a5b2a89a0ff0",
-"flags": [],
+"flags": [
+"leave_now"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -3937,7 +3943,9 @@
 },
 "nl:LB": {
 "excerpt_hash": "cf11b2b8ba2af89d182b5d5aeeb39c4b8933a602045e25af26ddb4dcf2ad7ad6",
-"flags": [],
+"flags": [
+"leave_now"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -4462,7 +4470,9 @@
 },
 "nl:SS": {
 "excerpt_hash": "c8267429f9c266285127f29c55c188b5ee636db3855f40a5e5e84212a38f1184",
-"flags": [],
+"flags": [
+"leave_now"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -4490,7 +4500,9 @@
 },
 "nl:SY": {
 "excerpt_hash": "038334c7cc1cd074afe8567dc8ac6c2b689c6f9c9d372b6c152e3c0a10854c9b",
-"flags": [],
+"flags": [
+"embassy_suspended"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -4609,7 +4621,9 @@
 },
 "nl:UA": {
 "excerpt_hash": "af19020d6532be2866f28479085a001dde038ffc50bccab19fbaf7b27991aaf5",
-"flags": [],
+"flags": [
+"leave_now"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -4707,7 +4721,10 @@
 },
 "nl:YE": {
 "excerpt_hash": "16a08df17be73b0000f6ccff7a7f353cef530e9a3915860cadf625f68263510c",
-"flags": [],
+"flags": [
+"embassy_suspended",
+"leave_now"
+],
 "has_partial": false,
 "level": 3,
 "partial_level": null
@@ -5868,7 +5885,7 @@
 "partial_level": null
 },
 "uk:AU": {
-"excerpt_hash": "3538d4e3e662d6f1ebafdeb7ddeb95d01278559ea17888de8d4640e3d7d83d7a",
+"excerpt_hash": "f1854159a9795a1e314587ac70d636742d08730993572e295990266875debcc6",
 "flags": [],
 "has_partial": false,
 "level": 0,
@@ -9157,5 +9174,6 @@
 "ZA": 1,
 "ZM": 0,
 "ZW": 1
-}
+},
+"detectors": 2
 }
