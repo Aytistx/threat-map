@@ -59,3 +59,12 @@ def test_data_i18n_keys_exist() -> None:
     html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     used = set(re.findall(r'data-i18n="(\w+)"', html))
     assert used <= set(_load()["en"]), used - set(_load()["en"])
+
+
+def test_gdacs_codes_translated() -> None:
+    from threatmap.adapters import gdacs
+
+    en = _load()["en"]
+    needed = {f"gdacs_type_{t}" for t in gdacs.EVENT_TYPES}
+    needed |= {f"gdacs_alert_{a}" for a in gdacs.ALERT_LEVELS}
+    assert needed <= set(en), needed - set(en)

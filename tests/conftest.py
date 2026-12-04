@@ -30,3 +30,13 @@ def _offline_inform(monkeypatch: pytest.MonkeyPatch) -> None:
         raise RuntimeError("offline")
 
     monkeypatch.setattr(run, "_collect_inform", offline)
+
+
+@pytest.fixture(autouse=True)
+def _offline_gdacs(monkeypatch: pytest.MonkeyPatch) -> None:
+    import threatmap.run as run
+
+    async def offline() -> str:
+        raise RuntimeError("offline")
+
+    monkeypatch.setattr(run, "_fetch_gdacs", offline)

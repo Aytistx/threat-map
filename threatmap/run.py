@@ -22,7 +22,7 @@ from typing import Any
 import httpx
 
 from threatmap import storage
-from threatmap.adapters import ca_gac, de_aa, easa, inform, nl_bz, nz_mfat, uk_fcdo, us_state
+from threatmap.adapters import ca_gac, de_aa, easa, gdacs, inform, nl_bz, nz_mfat, uk_fcdo, us_state
 from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.view import build_views
@@ -273,6 +273,28 @@ EVIDENCE_BUDGET = 300
 Translated = tuple[dict[tuple[str, str], dict[str, str]], dict[str, dict[str, str]]]
 
 
+async def _fetch_gdacs() -> str:
+    async with httpx.AsyncClient(
+        headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT_S, follow_redirects=True
+    ) as client:
+        return (await _get_bytes(client, gdacs.URL)).decode("utf-8", "replace")
+
+
+def _gdacs(cfg: dict[str, Any], now: datetime) -> list[gdacs.Event] | None:
+    """События GDACS; None — фид недоступен (слой просто не показывается)."""
+    try:
+        events, errors = gdacs.parse(
+            asyncio.run(_fetch_gdacs()), iso3_to_iso2=cfg["iso3_to_iso2"], now=now
+        )
+    except Exception as exc:  # слой дополнительный: карта МИДов важнее
+        log.warning("GDACS: %s", exc)
+        return None
+    for err in errors[:20]:
+        log.info("  %s", err)
+    log.info("GDACS: событий %d", len(events))
+    return events
+
+
 def _translate(advisories: list[Advisory], signals: list[Signal]) -> Translated:
     """Переводы выдержек карточек и цитат ленты; при любом сбое — карта без переводов."""
     fn = opus_translator()
@@ -376,6 +398,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now, evidence_tr=evidence_tr))
     inform_layer = _inform(args.state, cfg)
+    gdacs_events = _gdacs(cfg, now)
+    if gdacs_events is not None:
+        _write_json(args.out / "gdacs.json", gdacs.to_doc(gdacs_events, built_at=now))
     if inform_layer is not None:
         _write_json(args.out / "inform.json", inform_layer.to_dict())
     meta = {
@@ -385,6 +410,7 @@ def main(argv: list[str] | None = None) -> int:
             name: {"ok": r.ok, "count": r.count, "errors": len(r.errors), "failure": r.failure}
             for name, r in runs.items()
         },
+        "gdacs": {"ok": gdacs_events is not None},
         "inform": {"ok": inform_layer is not None, "release": inform_layer.release}
         if inform_layer is not None
         else {"ok": False},

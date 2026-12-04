@@ -16,7 +16,10 @@
   var INFORM_COLORS = ["#d4e1ee", "#a7c1de", "#7b9ccc", "#5a6db3", "#46348a"];
   // Разброс оценок МИДов (0 — согласны, 3 — «обычные меры» против «не ехать»)
   var SPREAD_COLORS = ["#d3e6d7", "#e9c8df", "#c77dba", "#8e3a85"];
-  var state = { lang: "en", view: "consensus", inform: null, countries: {}, meta: null, layer: null, selected: null,
+  // GDACS: уровни оповещения о бедствиях — свои цвета, это не шкала МИДов
+  var GDACS_COLORS = { Green: "#3f9a5c", Orange: "#e3892b", Red: "#c4352b" };
+  var GDACS_RADIUS = { Green: 4, Orange: 7, Red: 9 };
+  var state = { lang: "en", view: "consensus", inform: null, gdacs: null, gdacsLayer: null, countries: {}, meta: null, layer: null, selected: null,
     map: null, layersByIso: {}, changes: [] };
 
   // ---- язык ----
@@ -90,7 +93,8 @@
     var c = state.countries[feature.properties.iso];
     var level = levelFor(c);
     var key = level === null || level === undefined ? "none" : String(level);
-    var fill = state.view === "inform" ? informFill(feature.properties.iso)
+    var fill = state.view === "gdacs" ? (document.documentElement.dataset.theme === "dark" ? "#3a4552" : "#c9d1d9")
+      : state.view === "inform" ? informFill(feature.properties.iso)
       : state.view === "spread" ? (c && c.spread !== null && c.spread !== undefined ? SPREAD_COLORS[c.spread] : COLORS.none)
       : c && c.partial ? "url(#hatch-" + key + ")" : COLORS[key];
     var selected = state.selected === feature.properties.iso;
@@ -217,7 +221,7 @@
     var body = document.getElementById("sheet-body");
     var html = '<h2 class="c-name">' + esc(countryName(iso)) + "</h2>";
     if (!c) {
-      html += '<p class="note">' + esc(t("no_data_country")) + "</p>" + informBlock(iso);
+      html += '<p class="note">' + esc(t("no_data_country")) + "</p>" + gdacsBlock(iso) + informBlock(iso);
       body.innerHTML = html;
       bindChangeLinks(body);
       return;
@@ -247,6 +251,7 @@
         + '<button type="button" class="link-btn" data-open="' + esc(c.airspace.url) + '">' + esc(t("open_bulletin")) + " ↗</button></div>";
     }
 
+    html += gdacsBlock(iso);
     html += informBlock(iso);
 
     if (c.changes && c.changes.length) {
@@ -379,7 +384,7 @@
     });
     document.getElementById("lang").value = state.lang;
     document.getElementById("layer").value = state.view;
-    var legend = state.view === "inform" ? informLegend() : state.view === "spread" ? spreadLegend() : '<div class="scale"><span></span><span></span><span></span><span></span></div>'
+    var legend = state.view === "gdacs" ? gdacsLegend() : state.view === "inform" ? informLegend() : state.view === "spread" ? spreadLegend() : '<div class="scale"><span></span><span></span><span></span><span></span></div>'
       + '<div class="scale-labels">' + [0, 1, 2, 3].map(function (l) { return "<span>" + esc(t("level_" + l)) + "</span>"; }).join("") + "</div>"
       + '<div class="scale-extra"><span><i style="background:' + COLORS.none + '"></i>' + esc(t("level_none")) + "</span>"
       + '<span><svg width="10" height="10" style="vertical-align:-1px;margin-right:4px"><rect width="10" height="10" fill="url(#hatch-2)"/></svg>'
@@ -406,8 +411,50 @@
       + "<span>" + esc(t("spread_note")) + "</span></div>";
   }
 
+  function gdacsLegend() {
+    return '<div class="legend-title">' + esc(t("gdacs_legend")) + "</div>"
+      + '<div class="scale-extra gdacs-legend">' + ["Green", "Orange", "Red"].map(function (a) {
+        return '<span><i style="background:' + GDACS_COLORS[a] + ';border-radius:50%"></i>' + esc(t("gdacs_alert_" + a)) + "</span>";
+      }).join("") + "</div>"
+      + '<div class="scale-extra"><span>' + esc(t("gdacs_note")) + "</span></div>";
+  }
+
+  function gdacsEventsFor(iso) {
+    return state.gdacs ? state.gdacs.events.filter(function (e) { return e.country === iso; }) : [];
+  }
+
+  function gdacsItem(e) {
+    var dates = [e.start, e.end].filter(Boolean).map(formatDate).join(" — ");
+    return '<div class="chg"><span class="chg-dot" style="background:' + GDACS_COLORS[e.alert] + '"></span><div>'
+      + '<div class="chg-text"><b>' + esc(t("gdacs_type_" + e.type)) + "</b> · " + esc(t("gdacs_alert_" + e.alert)) + "</div>"
+      + (e.countries_text ? '<div class="note">' + esc(e.countries_text) + "</div>" : "")
+      + '<div class="chg-meta"><span>' + esc(dates) + (e.current ? " · " + esc(t("gdacs_current")) : "") + "</span>"
+      + '<button type="button" class="link-btn" data-open="' + esc(e.url) + '">GDACS ↗</button></div></div></div>';
+  }
+
+  function gdacsBlock(iso) {
+    var list = gdacsEventsFor(iso);
+    if (!list.length) return "";
+    return "<h3>" + esc(t("gdacs_title")) + "</h3>" + list.map(gdacsItem).join("")
+      + '<p class="note">' + esc(t("gdacs_note")) + " · " + esc(state.gdacs.license) + "</p>";
+  }
+
+  // Точки событий — только на слое «Бедствия»: на картах МИДов они бы спорили с цветом стран
+  function syncGdacsMarkers() {
+    if (!state.map || !state.gdacs) return;
+    if (!state.gdacsLayer) {
+      state.gdacsLayer = L.layerGroup(state.gdacs.events.slice().reverse().map(function (e) {
+        return L.circleMarker([e.lat, e.lon], {
+          radius: GDACS_RADIUS[e.alert], color: "#fff", weight: 1, fillColor: GDACS_COLORS[e.alert], fillOpacity: 0.9
+        }).on("click", function () { if (e.country) openCountry(e.country); });
+      }));
+    }
+    if (state.view === "gdacs") state.gdacsLayer.addTo(state.map); else state.gdacsLayer.remove();
+  }
+
   function setView(view) {
     state.view = view;
+    syncGdacsMarkers();
     document.getElementById("layer").closest(".layer-pick").classList.toggle("on", view !== "consensus");
     if (state.layer) state.layer.setStyle(styleFor);
     applyTexts();
@@ -495,6 +542,13 @@
     }).addTo(map);
 
     var changesReq = loadJson("data/changes.json").catch(function () { return { changes: [] }; });
+    loadJson("data/gdacs.json").then(function (d) {
+      state.gdacs = d;
+      var opt = document.querySelector('#layer option[value="gdacs"]');
+      opt.hidden = false; opt.disabled = false;
+      syncGdacsMarkers();
+      if (state.selected) renderSheet(state.selected);
+    }).catch(function () { /* слоя нет */ });
     // INFORM — дополнительный слой: без него карта МИДов работает как раньше
     loadJson("data/inform.json").then(function (d) {
       state.inform = d;
