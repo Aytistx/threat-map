@@ -369,7 +369,8 @@
 
   function countryHead(iso) {
     return '<div class="c-head"><h2 class="c-name">' + esc(countryName(iso)) + "</h2>"
-      + '<button type="button" class="share-btn" data-share="' + esc(iso) + '">' + esc(t("share")) + "</button></div>";
+      + '<button type="button" class="share-btn" data-share="' + esc(iso) + '">' + esc(t("share")) + "</button></div>"
+      + followButton(iso);
   }
 
   // ---- история уровней ----
@@ -633,6 +634,153 @@
     Array.prototype.forEach.call(root.querySelectorAll("[data-copy]"), function (b) {
       b.addEventListener("click", function () { copyText(b.dataset.copy); });
     });
+    bindSubs(root);
+  }
+
+  // ---- подписки на страны (воркер Cloudflare, адрес — в worker.json) ----
+  // Работают только внутри Telegram: личность подтверждает подписанный initData.
+  // Срочные события бесплатно; Plus пока без оплаты — витрина и замер спроса (план 05.12)
+  var subs = { url: null, me: null, busy: false };
+  function subsEnabled() { return inTelegram() && !!subs.url && !!subs.me; }
+  function isFollowed(iso) {
+    return !!(subs.me && subs.me.subs.some(function (x) { return x.country === iso; }));
+  }
+
+  function subsApi(method, path, body) {
+    var init = { method: method, headers: { authorization: "tma " + tg.initData } };
+    if (body) {
+      init.headers["content-type"] = "application/json";
+      init.body = JSON.stringify(body);
+    }
+    return fetch(subs.url + path, init).then(function (r) {
+      return r.json().then(function (data) { return { status: r.status, data: data }; });
+    });
+  }
+
+  function loadSubs() {
+    if (!inTelegram() || !subs.url) return;
+    subsApi("GET", "/api/me?lang=" + state.lang).then(function (res) {
+      if (res.status !== 200) return;
+      subs.me = res.data;
+      document.getElementById("subs-btn").hidden = false;
+      // Карточка могла открыться раньше ответа — дорисовываем кнопку «Следить»
+      if (state.selected) renderSheet(state.selected);
+    }).catch(function () { /* воркер недоступен — карта работает без подписок */ });
+  }
+
+  function followButton(iso) {
+    if (!subsEnabled()) return "";
+    var on = isFollowed(iso);
+    // Отдельной строкой под названием: рядом с «Поделиться» длинные названия обрезались
+    return '<div class="follow-row"><button type="button" class="share-btn follow-btn' + (on ? " on" : "") + '" data-follow="' + esc(iso)
+      + '" aria-pressed="' + on + '">' + esc(t(on ? "following" : "follow")) + "</button></div>";
+  }
+
+  // Бот может писать человеку, только если тот разрешил: спрашиваем один раз штатным окном
+  function ensureWrite(cb) {
+    var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.allows_write_to_pm) { cb(true); return; }
+    if (tg.requestWriteAccess) tg.requestWriteAccess(function (ok) { cb(!!ok); });
+    else cb(false);
+  }
+
+  function afterSubs(res) {
+    subs.busy = false;
+    if (res.data && res.data.subs) subs.me = res.data;
+    // Перерисовка не должна сдвигать карточку: браузер подкручивает её к кнопке под фокусом
+    var body = document.getElementById("sheet-body");
+    var top = body.scrollTop;
+    if (state.selected) renderSheet(state.selected);
+    else if (state.panel === "subs") openSubs();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    body.scrollTop = top;
+  }
+
+  function toggleFollow(iso) {
+    if (subs.busy) return;
+    if (isFollowed(iso)) {
+      subs.busy = true;
+      subsApi("POST", "/api/unfollow", { country: iso }).then(afterSubs, function () { subs.busy = false; toast(t("subs_error")); });
+      return;
+    }
+    ensureWrite(function (ok) {
+      if (!ok) { toast(t("follow_need_write")); return; }
+      subs.busy = true;
+      subsApi("POST", "/api/follow", { country: iso, name: countryName(iso), lang: state.lang, write_ok: true }).then(function (res) {
+        if (res.status === 409) { subs.busy = false; if (res.data.subs) subs.me.subs = res.data.subs; openSubs(true); return; }
+        afterSubs(res);
+        if (res.status === 200) {
+          toast(t("follow_done"));
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        } else toast(t("subs_error"));
+      }, function () { subs.busy = false; toast(t("subs_error")); });
+    });
+  }
+
+  function openSubs(limitHit) {
+    var me = subs.me;
+    if (!me) return;
+    var html = '<h2 class="c-name">' + esc(t("subs_title")) + "</h2>";
+    if (limitHit) html += '<p class="subs-limit">' + esc(t("subs_limit", { n: me.limit })) + "</p>";
+    html += me.subs.length
+      ? '<ul class="subs-list">' + me.subs.map(function (x) {
+        return '<li><button type="button" class="link-btn subs-name" data-iso="' + esc(x.country) + '">' + esc(countryName(x.country)) + "</button>"
+          + '<button type="button" class="share-btn" data-unfollow="' + esc(x.country) + '">' + esc(t("unfollow")) + "</button></li>";
+      }).join("") + "</ul>"
+      : '<p class="note">' + esc(t("subs_empty")) + "</p>";
+    if (me.plan !== "plus") {
+      html += '<p class="note">' + esc(t("subs_free_note", { n: me.limit })) + "</p>"
+        + '<button type="button" class="plus-btn" data-plus>' + esc(t("plus_button")) + "</button>";
+    }
+    html += '<p class="note">' + esc(t("subs_bot_note")) + "</p>";
+    var body = showPanel("subs", html);
+    Array.prototype.forEach.call(body.querySelectorAll(".subs-name"), function (b) {
+      b.addEventListener("click", function () { openCountry(b.dataset.iso); });
+    });
+    bindSubs(body);
+  }
+
+  var PLUS_FEATURES = ["plus_f1", "plus_f2", "plus_f3", "plus_f4", "plus_f5", "plus_f6", "plus_f7", "plus_f8"];
+  function openPlus() {
+    var waiting = subs.me && subs.me.notify_me;
+    var html = '<h2 class="c-name">' + esc(t("plus_title")) + "</h2>"
+      + '<p class="note">' + esc(t("plus_intro")) + "</p>"
+      + '<ul class="plus-list">' + PLUS_FEATURES.map(function (k) { return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ul>"
+      + '<div class="plus-actions"><button type="button" class="plus-btn" disabled>' + esc(t("plus_soon")) + "</button>"
+      + '<button type="button" class="share-btn" data-notify-me' + (waiting ? " disabled" : "") + ">"
+      + esc(t(waiting ? "plus_notify_done" : "plus_notify")) + "</button></div>"
+      + '<p class="note">' + esc(t("plus_free_note")) + "</p>";
+    bindSubs(showPanel("plus", html));
+  }
+
+  function bindSubs(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-follow]"), function (b) {
+      b.addEventListener("click", function () { toggleFollow(b.dataset.follow); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-unfollow]"), function (b) {
+      b.addEventListener("click", function () {
+        if (subs.busy) return;
+        subs.busy = true;
+        subsApi("POST", "/api/unfollow", { country: b.dataset.unfollow }).then(afterSubs, function () { subs.busy = false; toast(t("subs_error")); });
+      });
+    });
+    // Главный показатель спроса — каждое нажатие «Оформить подписку»
+    Array.prototype.forEach.call(root.querySelectorAll("[data-plus]"), function (b) {
+      b.addEventListener("click", function () {
+        subsApi("POST", "/api/click", { name: "subscribe" }).catch(function () { /* счётчик не критичен */ });
+        openPlus();
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-notify-me]"), function (b) {
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        subsApi("POST", "/api/click", { name: "notify_me" }).then(function (res) {
+          if (res.status !== 200) { b.disabled = false; toast(t("subs_error")); return; }
+          subs.me.notify_me = true;
+          b.textContent = t("plus_notify_done");
+        }, function () { b.disabled = false; toast(t("subs_error")); });
+      });
+    });
   }
 
   function openLink(url) {
@@ -710,6 +858,8 @@
     else if (state.panel === "feed") openFeed();
     else if (state.panel === "list") openList();
     else if (state.panel === "about") openAbout();
+    else if (state.panel === "subs") openSubs();
+    else if (state.panel === "plus") openPlus();
   }
 
   function informLegend() {
@@ -799,6 +949,7 @@
     document.getElementById("feed-btn").addEventListener("click", openFeed);
     document.getElementById("search-btn").addEventListener("click", openList);
     document.getElementById("about-btn").addEventListener("click", openAbout);
+    document.getElementById("subs-btn").addEventListener("click", function () { openSubs(false); });
 
   }
 
@@ -870,6 +1021,12 @@
       syncGdacsMarkers();
       if (state.selected) renderSheet(state.selected);
     }).catch(function () { /* слоя нет */ });
+    // Подписки: worker.json появляется после первого деплоя воркера (deploy-worker.yml)
+    if (inTelegram()) {
+      loadJson("worker.json").then(function (w) {
+        if (w && /^https:\/\//.test(w.url)) { subs.url = w.url.replace(/\/$/, ""); loadSubs(); }
+      }).catch(function () { /* воркера ещё нет */ });
+    }
     // INFORM — дополнительный слой: без него карта МИДов работает как раньше
     loadJson("data/inform.json").then(function (d) {
       state.inform = d;

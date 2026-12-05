@@ -1,0 +1,18 @@
+# Воркер подписок Trip or Skip. Деплой — .github/workflows/deploy-worker.yml:
+# он подставляет id базы D1 вместо __D1_ID__ (база создаётся при первом деплое).
+name = "triporskip"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+SITE_URL = "https://aytistx.github.io/threat-map/"
+SITE_ORIGIN = "https://aytistx.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "triporskip"
+database_id = "__D1_ID__"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true

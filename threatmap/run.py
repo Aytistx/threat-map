@@ -532,6 +532,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-translate", action="store_true", help="собрать без машинного перевода"
     )
+    parser.add_argument(
+        "--notify-out",
+        type=Path,
+        default=None,
+        help="куда записать изменения этого запуска для рассылки подписчикам",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -556,6 +562,7 @@ def main(argv: list[str] | None = None) -> int:
     views = build_views(advisories)
     consensus = {code: v.score.consensus_level for code, v in views.items()}
     signals: list[Signal] = []
+    new_signals: list[Signal] = []
     since: dict[str, datetime] = {}
     if args.state is not None:
         # Источник, упавший в этом запуске, не должен выглядеть как «все его страны исчезли»:
@@ -600,6 +607,9 @@ def main(argv: list[str] | None = None) -> int:
         source_ok={name: r.ok for name, r in runs.items()},
         region_tr=region_tr,
     )
+    if args.notify_out is not None:
+        # С переводом цитат: подписчику — на его языке. Вне site/, чтобы не публиковать
+        _write_json(args.notify_out, [signal_to_public(s, evidence_tr) for s in new_signals])
     summary, details = split_countries_doc(full_doc)
     _attach_history(details, views, signals, since, now)
     _write_json(args.out / "countries.json", summary)

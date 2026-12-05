@@ -2,7 +2,9 @@
 
 Сбор официальных travel advisories (МИДы США, UK, DE, CA, NL, NZ, FI, TW, AT, JP + EASA, Израиль отдельным слоем)
 → общая шкала 0..3 → статичная карта на GitHub Pages, открываемая как Telegram Mini App.
-Серверов нет: сбор и сборка в GitHub Actions.
+Сбор и сборка — в GitHub Actions. Единственный сервер — воркер подписок на Cloudflare (`worker/`):
+вебхук бота @triporskipbot, API для Mini App, база D1. Рассылку уведомлений делает шаг notify в
+collect.yml (`threatmap/notify.py`), а не воркер: у бесплатного воркера 50 подзапросов на вызов.
 
 Подробное ТЗ и правки к нему — в Project «Карта Угроз» (PDF ТЗ + «Правки к ТЗ v1»).
 
@@ -15,6 +17,9 @@
 - Полные тексты advisory не публикуем: уровень, короткая выдержка, ссылка на первоисточник.
 - UI: en / es / ru / uk, все строки в `site/i18n.js`; выдержки переводятся на все эти языки.
 - Комментарии на русском — «почему», а не «что».
+- Воркер: чистый JS без сборки, тесты `cd worker && node --test test/*.test.js` (Node 22, `node:sqlite` вместо D1).
+  Подписчиков (Telegram ID) в репозитории и в логах Actions не держим — лог публичный.
+- Платные категории уведомлений — `PAID_CATS` в `worker/src/logic.js` и `threatmap/core/notify.py`, должны совпадать.
 
 ## Коммиты
 - Автор — владелец репозитория: `git config user.name "Aytistx"`, `user.email "192043167+Aytistx@users.noreply.github.com"`.

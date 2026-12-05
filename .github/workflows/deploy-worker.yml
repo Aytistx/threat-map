@@ -1,0 +1,140 @@
+# Деплой воркера подписок (worker/) на Cloudflare: база D1, миграции, секреты, вебхук бота.
+# Нужны секреты репозитория CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID и TELEGRAM_BOT_TOKEN.
+# Без них — предупреждение и выход: так в репозитории можно держать код воркера до регистрации.
+name: deploy-worker
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # коммит site/worker.json с адресом воркера
+  actions: write   # перезапуск collect, чтобы карта сразу узнала адрес
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      DB_NAME: triporskip
+    steps:
+      - id: check
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "::warning::Нет секретов CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID / TELEGRAM_BOT_TOKEN — воркер не задеплоен"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.check.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - if: steps.check.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # httpx — для импорта threatmap.notify (вывод секретов из токена бота)
+      - if: steps.check.outputs.ok == 'true'
+        run: pip install -q httpx
+
+      - name: Tests
+        if: steps.check.outputs.ok == 'true'
+        working-directory: worker
+        run: node --test test/*.test.js
+
+      - name: Install wrangler
+        if: steps.check.outputs.ok == 'true'
+        run: npm install -g wrangler@4
+
+      # База создаётся один раз; её id подставляется в wrangler.toml при каждом деплое
+      - name: D1 database
+        if: steps.check.outputs.ok == 'true'
+        working-directory: worker
+        run: |
+          find_id() {
+            wrangler d1 list --json | python3 -c "import json,sys,os; print(next((d['uuid'] for d in json.load(sys.stdin) if d['name']==os.environ['DB_NAME']), ''))"
+          }
+          id=$(find_id)
+          if [ -z "$id" ]; then
+            wrangler d1 create "$DB_NAME"
+            id=$(find_id)
+          fi
+          [ -n "$id" ] || { echo "::error::Не удалось создать или найти базу D1 $DB_NAME"; exit 1; }
+          sed -i "s/__D1_ID__/$id/" wrangler.toml
+          wrangler d1 migrations apply "$DB_NAME" --remote
+
+      - name: Deploy
+        if: steps.check.outputs.ok == 'true'
+        id: deploy
+        working-directory: worker
+        run: |
+          wrangler deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          if [ -z "$url" ]; then
+            echo "::error::Адрес воркера не найден. Если это первый воркер в аккаунте — откройте Workers & Pages в панели Cloudflare один раз, чтобы завести поддомен workers.dev"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Секреты воркера выводятся из токена бота (threatmap.notify derive): тот же расчёт
+      # делает рассылка в collect.yml. Значения идут через файл во временной папке, не в лог
+      - name: Worker secrets
+        if: steps.check.outputs.ok == 'true'
+        working-directory: worker
+        run: |
+          f="$RUNNER_TEMP/secrets.json"
+          python3 - "$f" <<'PY'
+          import json, os, sys
+          sys.path.insert(0, os.path.abspath(".."))
+          from threatmap.notify import derive
+          token = os.environ["TELEGRAM_BOT_TOKEN"]
+          data = {"BOT_TOKEN": token, "NOTIFY_TOKEN": derive(token, "notify"), "WEBHOOK_SECRET": derive(token, "webhook")}
+          with open(sys.argv[1], "w") as fh:
+              json.dump(data, fh)
+          PY
+          wrangler secret bulk "$f"
+          rm -f "$f"
+
+      - name: Telegram webhook
+        if: steps.check.outputs.ok == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          secret=$(python3 -m threatmap.notify derive webhook)
+          echo "::add-mask::$secret"
+          res=$(curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+            --data-urlencode "url=${URL}/tg/webhook" \
+            --data-urlencode "secret_token=${secret}" \
+            --data-urlencode 'allowed_updates=["message","my_chat_member"]' \
+            --data-urlencode "drop_pending_updates=true")
+          echo "$res" | python3 -c "import json,sys; r=json.load(sys.stdin); print('setWebhook', r.get('ok'), r.get('description','')); sys.exit(0 if r.get('ok') else 1)"
+
+      # Адрес воркера нужен карте (кнопка «Следить») и рассылке — кладём его в site/
+      - name: Publish worker URL
+        if: steps.check.outputs.ok == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '{"url": "%s"}\n' "$URL" > site/worker.json
+          git add site/worker.json
+          if git diff --cached --quiet; then echo "адрес не изменился"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Адрес воркера подписок"
+          git push -q origin HEAD:main
+          # Пуш токеном Actions не запускает другие workflow — карту пересобираем явно
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" -f ref=main

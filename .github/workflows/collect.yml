@@ -87,7 +87,7 @@ jobs:
             git init -q -b data && git remote add origin "$REPO_URL"
           fi
       - name: Collect and build
-        run: python -m threatmap.run --out site/data --state data-store
+        run: python -m threatmap.run --out site/data --state data-store --notify-out "$RUNNER_TEMP/notify.json"
       - name: Save history
         working-directory: data-store
         run: |
@@ -98,6 +98,14 @@ jobs:
             git commit -qm "data $(date -u +%Y-%m-%dT%H:%MZ)"
             git push -q origin data
           fi
+      # Рассылка подписчикам бота: изменения этого запуска → воркер отдаёт получателей →
+      # сообщения уходят отсюда. Без воркера (нет site/worker.json) или токена — пропуск.
+      # Сбой рассылки не должен ломать деплой карты
+      - name: Notify subscribers
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python -m threatmap.notify send --changes "$RUNNER_TEMP/notify.json"
       # Telegram держит старые app.js/style.css в кэше webview: версия коммита в адресе
       # заставляет его взять новые файлы сразу после деплоя
       - name: Cache-busting

@@ -70,8 +70,8 @@ def test_new_scored_source_gives_no_consensus_signals(
 
         return collect
 
-    out, state = tmp_path / "out", tmp_path / "state"
-    args = ["--out", str(out), "--state", str(state), "--no-translate"]
+    out, state, notify = tmp_path / "out", tmp_path / "state", tmp_path / "notify.json"
+    args = ["--out", str(out), "--state", str(state), "--no-translate", "--notify-out", str(notify)]
     monkeypatch.setattr(run, "collect", collector({"us": 0, "ca": 0}))
     assert run.main(args) == 0
     monkeypatch.setattr(run, "collect", collector({"us": 0, "ca": 0, "nl": 3, "nz": 3}))
@@ -83,6 +83,12 @@ def test_new_scored_source_gives_no_consensus_signals(
     assert run.main(args) == 0
     changes = json.loads((out / "changes.json").read_text(encoding="utf-8"))["changes"]
     assert [c["kind"] for c in changes if c["kind"] == "consensus_up"] == ["consensus_up"]
+    # Рассылке — только изменения этого запуска, а не вся история
+    fresh = json.loads(notify.read_text(encoding="utf-8"))
+    assert {c["kind"] for c in fresh} >= {"consensus_up"}
+    assert all(c["at"] == fresh[0]["at"] for c in fresh)
+    assert run.main(args) == 0
+    assert json.loads(notify.read_text(encoding="utf-8")) == []
 
 
 def test_output_is_split_into_summary_and_country_files(
