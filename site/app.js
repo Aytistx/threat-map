@@ -717,10 +717,25 @@
     });
   }
 
+  function isPlus() { return !!(subs.me && subs.me.plan === "plus"); }
+
+  // Нажатие на платную функцию: считаем (какая функция Plus нужнее) и открываем витрину
+  function gate(feature) {
+    subsApi("POST", "/api/click", { name: "gate_" + feature }).catch(function () { /* счётчик не критичен */ });
+    openPlus();
+  }
+
+  function plusLabel(key) {
+    return esc(t(key)) + (isPlus() ? "" : ' <span class="plus-tag">Plus</span>');
+  }
+
   function openSubs(limitHit) {
     var me = subs.me;
     if (!me) return;
     var html = '<h2 class="c-name">' + esc(t("subs_title")) + "</h2>";
+    if (isPlus()) {
+      html += '<p class="plus-on">✓ ' + esc(me.plus_until ? t("plus_active_until", { date: me.plus_until.slice(0, 10) }) : t("plus_active")) + "</p>";
+    }
     if (limitHit) html += '<p class="subs-limit">' + esc(t("subs_limit", { n: me.limit })) + "</p>";
     html += me.subs.length
       ? '<ul class="subs-list">' + me.subs.map(function (x) {
@@ -728,7 +743,13 @@
           + '<button type="button" class="share-btn" data-unfollow="' + esc(x.country) + '">' + esc(t("unfollow")) + "</button></li>";
       }).join("") + "</ul>"
       : '<p class="note">' + esc(t("subs_empty")) + "</p>";
-    if (me.plan !== "plus") {
+    html += '<div class="subs-menu">'
+      + '<button type="button" class="menu-btn" data-open="notif">🔔 ' + esc(t("ntfset_title")) + "</button>"
+      + '<button type="button" class="menu-btn" data-open="trips">✈️ ' + plusLabel("trips_title") + "</button>"
+      + '<button type="button" class="menu-btn" data-open="places">📍 ' + plusLabel("places_title") + "</button>"
+      + '<button type="button" class="menu-btn" data-open="groups">👥 ' + plusLabel("groups_title") + "</button>"
+      + "</div>";
+    if (!isPlus()) {
       html += '<p class="note">' + esc(t("subs_free_note", { n: me.limit })) + "</p>"
         + '<button type="button" class="plus-btn" data-plus>' + esc(t("plus_button")) + "</button>";
     }
@@ -737,20 +758,271 @@
     Array.prototype.forEach.call(body.querySelectorAll(".subs-name"), function (b) {
       b.addEventListener("click", function () { openCountry(b.dataset.iso); });
     });
+    var screens = { notif: openNotif, trips: openTrips, places: openPlaces, groups: openGroups };
+    Array.prototype.forEach.call(body.querySelectorAll("[data-open]"), function (b) {
+      b.addEventListener("click", function () { screens[b.dataset.open](); });
+    });
     bindSubs(body);
+  }
+
+  function backButton() {
+    return '<button type="button" class="link-btn back-btn" data-back>← ' + esc(t("subs_title")) + "</button>";
+  }
+  function bindBack(body) {
+    var b = body.querySelector("[data-back]");
+    if (b) b.addEventListener("click", function () { openSubs(false); });
+  }
+
+  // Ответ сервера на действие в экранах Plus: 402 — витрина, иначе обновить профиль и экран
+  function plusAction(path, body, feature, reopen) {
+    if (subs.busy) return;
+    subs.busy = true;
+    subsApi("POST", path, body).then(function (res) {
+      subs.busy = false;
+      if (res.status === 402) { gate(feature); return; }
+      if (res.status !== 200) {
+        // Понятная причина, если для кода ошибки есть строка (err_bad_dates и т.п.)
+        var key = "err_" + (res.data && res.data.error);
+        toast(t(key) !== key ? t(key) : t("subs_error"));
+        return;
+      }
+      if (res.data && res.data.subs) subs.me = res.data;
+      reopen(res.data);
+    }, function () { subs.busy = false; toast(t("subs_error")); });
+  }
+
+  // ---- экран «Уведомления» ----
+  var CAT_KEYS = ["urgent", "level_up", "level_down", "wording", "airspace", "disaster"];
+  function openNotif() {
+    var me = subs.me;
+    var st = me.settings;
+    var paid = me.paid_cats || [];
+    var plus = isPlus();
+    function row(id, checked, label, locked, hint) {
+      return '<label class="set-row' + (locked ? " locked" : "") + '"><input type="checkbox" id="' + id + '"' + (checked && !locked ? " checked" : "") + (locked ? ' data-locked="1"' : "") + ">"
+        + "<span>" + label + (hint ? '<small>' + esc(hint) + "</small>" : "") + "</span></label>";
+    }
+    var html = backButton() + '<h2 class="c-name">' + esc(t("ntfset_title")) + "</h2>"
+      + '<h3 class="set-h">' + esc(t("set_what")) + "</h3>"
+      + CAT_KEYS.map(function (c) {
+        var locked = !plus && paid.indexOf(c) >= 0;
+        return row("cat-" + c, st.cats[c], esc(t("cat_" + c)) + (locked ? ' <span class="plus-tag">Plus</span>' : ""), locked, c === "urgent" ? t("cat_urgent_hint") : "");
+      }).join("")
+      + row("set-weekly", st.weekly, esc(t("set_weekly")) + (plus ? "" : ' <span class="plus-tag">Plus</span>'), !plus, "")
+      + '<h3 class="set-h">' + esc(t("set_sources")) + "</h3>"
+      + '<p class="note">' + esc(t("set_sources_hint")) + "</p>"
+      + '<div class="chips">' + SOURCE_ORDER.map(function (k) {
+        var on = st.sources.length === 0 || st.sources.indexOf(k) >= 0;
+        return '<label class="chip"><input type="checkbox" data-src="' + k + '"' + (on ? " checked" : "") + "><span>" + esc(t("src_short_" + k)) + "</span></label>";
+      }).join("") + "</div>"
+      + '<h3 class="set-h">' + esc(t("set_quiet")) + "</h3>"
+      + row("q-on", st.quiet.on, esc(t("set_quiet_on")), false, "")
+      + '<div class="set-hours"><label>' + esc(t("set_quiet_from")) + ' <select id="q-from">' + hours(st.quiet.from) + "</select></label>"
+      + '<label>' + esc(t("set_quiet_to")) + ' <select id="q-to">' + hours(st.quiet.to) + "</select></label></div>"
+      + row("q-urgent", st.quiet.urgent, esc(t("set_quiet_urgent")), false, "")
+      + '<button type="button" class="plus-btn" id="set-save">' + esc(t("save")) + "</button>";
+    var body = showPanel("notif", html);
+    bindBack(body);
+    Array.prototype.forEach.call(body.querySelectorAll("[data-locked]"), function (box) {
+      box.addEventListener("click", function (e) { e.preventDefault(); gate(box.id === "set-weekly" ? "weekly" : "cat"); });
+    });
+    var urgent = document.getElementById("cat-urgent");
+    urgent.addEventListener("change", function () {
+      // Срочное отключить можно, но с предупреждением (решение 05.12)
+      if (!urgent.checked) toast(t("cat_urgent_warn"));
+    });
+    document.getElementById("set-save").addEventListener("click", function () {
+      var cats = {};
+      CAT_KEYS.forEach(function (c) {
+        var box = document.getElementById("cat-" + c);
+        cats[c] = box.dataset.locked ? !!st.cats[c] : box.checked;
+      });
+      var srcBoxes = body.querySelectorAll("[data-src]");
+      var chosen = Array.prototype.filter.call(srcBoxes, function (b) { return b.checked; }).map(function (b) { return b.dataset.src; });
+      var settings = {
+        cats: cats,
+        weekly: plus ? document.getElementById("set-weekly").checked : !!st.weekly,
+        // Все отмечены или ни одного — значит «все МИДы»
+        sources: chosen.length === srcBoxes.length || chosen.length === 0 ? [] : chosen,
+        quiet: {
+          on: document.getElementById("q-on").checked,
+          from: Number(document.getElementById("q-from").value),
+          to: Number(document.getElementById("q-to").value),
+          urgent: document.getElementById("q-urgent").checked,
+        },
+        tz: -new Date().getTimezoneOffset(),
+      };
+      subsApi("PUT", "/api/settings", { settings: settings }).then(function (res) {
+        if (res.status !== 200) { toast(t("subs_error")); return; }
+        subs.me = res.data;
+        toast(t("saved"));
+      }, function () { toast(t("subs_error")); });
+    });
+  }
+  function hours(sel) {
+    var out = "";
+    for (var h = 0; h < 24; h++) out += '<option value="' + h + '"' + (h === sel ? " selected" : "") + ">" + (h < 10 ? "0" : "") + h + ":00</option>";
+    return out;
+  }
+
+  function lockedScreen(panel, titleKey, introKey, feature) {
+    var html = backButton() + '<h2 class="c-name">' + esc(t(titleKey)) + ' <span class="plus-tag">Plus</span></h2>'
+      + '<p class="note">' + esc(t(introKey)) + "</p>"
+      + '<button type="button" class="plus-btn" data-gate="' + feature + '">' + esc(t("plus_button")) + "</button>";
+    var body = showPanel(panel, html);
+    bindBack(body);
+    body.querySelector("[data-gate]").addEventListener("click", function () { gate(feature); });
+  }
+
+  function allCountryOptions() {
+    return Object.keys(state.countries).map(function (iso) { return [iso, countryName(iso)]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1], state.lang); })
+      .map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + "</option>"; }).join("");
+  }
+
+  // ---- поездки ----
+  function openTrips() {
+    if (!isPlus()) { lockedScreen("trips", "trips_title", "trips_intro", "trip"); return; }
+    var me = subs.me;
+    var picked = {};
+    var today = new Date().toISOString().slice(0, 10);
+    var html = backButton() + '<h2 class="c-name">' + esc(t("trips_title")) + "</h2>"
+      + '<p class="note">' + esc(t("trips_intro")) + "</p>"
+      + (me.trips.length ? '<ul class="subs-list">' + me.trips.map(function (tr) {
+        return "<li><span>" + esc(Object.keys(tr.countries).map(countryName).join(", ")) + "<small>" + esc(tr.start + " – " + tr.end) + "</small></span>"
+          + '<button type="button" class="share-btn" data-trip-del="' + tr.id + '">' + esc(t("unfollow")) + "</button></li>";
+      }).join("") + "</ul>" : "")
+      + '<h3 class="set-h">' + esc(t("trips_add")) + "</h3>"
+      + '<div class="set-form"><select id="trip-country"><option value="">' + esc(t("trips_pick")) + "</option>" + allCountryOptions() + "</select>"
+      + '<div class="chips" id="trip-chips"></div>'
+      + '<div class="set-hours"><label>' + esc(t("trips_from")) + ' <input type="date" id="trip-start" min="' + today + '"></label>'
+      + '<label>' + esc(t("trips_to")) + ' <input type="date" id="trip-end" min="' + today + '"></label></div>'
+      + '<button type="button" class="plus-btn" id="trip-save">' + esc(t("trips_save")) + "</button></div>";
+    var body = showPanel("trips", html);
+    bindBack(body);
+    var sel = document.getElementById("trip-country");
+    function chips() {
+      document.getElementById("trip-chips").innerHTML = Object.keys(picked).map(function (iso) {
+        return '<button type="button" class="chip on" data-unpick="' + esc(iso) + '">' + esc(picked[iso]) + " ×</button>";
+      }).join("");
+      Array.prototype.forEach.call(body.querySelectorAll("[data-unpick]"), function (b) {
+        b.addEventListener("click", function () { delete picked[b.dataset.unpick]; chips(); });
+      });
+    }
+    sel.addEventListener("change", function () {
+      if (sel.value) picked[sel.value] = countryName(sel.value);
+      sel.value = "";
+      chips();
+    });
+    document.getElementById("trip-save").addEventListener("click", function () {
+      plusAction("/api/trips", {
+        countries: picked,
+        start: document.getElementById("trip-start").value,
+        end: document.getElementById("trip-end").value,
+        lang: state.lang,
+      }, "trip", function () { toast(t("saved")); openTrips(); });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-trip-del]"), function (b) {
+      b.addEventListener("click", function () { plusAction("/api/trips/delete", { id: Number(b.dataset.tripDel) }, "trip", openTrips); });
+    });
+  }
+
+  // ---- районы и города ----
+  function openPlaces() {
+    if (!isPlus()) { lockedScreen("places", "places_title", "places_intro", "place"); return; }
+    var me = subs.me;
+    var html = backButton() + '<h2 class="c-name">' + esc(t("places_title")) + "</h2>"
+      + '<p class="note">' + esc(t("places_intro")) + "</p>"
+      + (me.places.length ? '<ul class="subs-list">' + me.places.map(function (p) {
+        var lvl = p.last_level === null ? "" : p.last_level < 0 ? t("places_not_mentioned") : t("level_" + p.last_level);
+        return "<li><span>" + esc(p.place + " · " + countryName(p.country)) + (lvl ? "<small>" + esc(lvl) + "</small>" : "") + "</span>"
+          + '<button type="button" class="share-btn" data-place-del="' + esc(p.country) + "|" + esc(p.place) + '">' + esc(t("unfollow")) + "</button></li>";
+      }).join("") + "</ul>" : "")
+      + (me.subs.length
+        ? '<h3 class="set-h">' + esc(t("places_add")) + "</h3>"
+          + '<div class="set-form"><select id="place-country">' + me.subs.map(function (x) {
+            return '<option value="' + esc(x.country) + '">' + esc(countryName(x.country)) + "</option>";
+          }).join("") + "</select>"
+          + '<input type="text" class="search-input" id="place-name" maxlength="40" placeholder="' + esc(t("places_placeholder")) + '">'
+          + '<button type="button" class="plus-btn" id="place-save">' + esc(t("places_save")) + "</button></div>"
+        : '<p class="note">' + esc(t("places_need_country")) + "</p>")
+      + '<p class="note">' + esc(t("places_heuristic")) + "</p>";
+    var body = showPanel("places", html);
+    bindBack(body);
+    var save = document.getElementById("place-save");
+    if (save) save.addEventListener("click", function () {
+      plusAction("/api/places", {
+        country: document.getElementById("place-country").value,
+        place: document.getElementById("place-name").value,
+      }, "place", function () { toast(t("saved")); openPlaces(); });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-place-del]"), function (b) {
+      var parts = b.dataset.placeDel.split("|");
+      b.addEventListener("click", function () { plusAction("/api/places/delete", { country: parts[0], place: parts.slice(1).join("|") }, "place", openPlaces); });
+    });
+  }
+
+  // ---- группы ----
+  function openGroups(code) {
+    if (!isPlus()) { lockedScreen("groups", "groups_title", "groups_intro", "group"); return; }
+    var me = subs.me;
+    var html = backButton() + '<h2 class="c-name">' + esc(t("groups_title")) + "</h2>"
+      + '<p class="note">' + esc(t("groups_intro")) + "</p>"
+      + (me.groups.length ? '<ul class="subs-list">' + me.groups.map(function (g) {
+        return "<li><span>" + esc(g.title || t("groups_untitled")) + "</span>"
+          + '<button type="button" class="share-btn" data-group-del="' + g.group_id + '">' + esc(t("unfollow")) + "</button></li>";
+      }).join("") + "</ul>" : "")
+      + (code
+        ? '<ol class="steps"><li>' + esc(t("groups_step1")) + "</li><li>" + esc(t("groups_step2")) + '</li></ol><div class="code-box">/connect ' + esc(code) + "</div>"
+          + '<button type="button" class="share-btn" data-copy="/connect ' + esc(code) + '">' + esc(t("copy_link")) + "</button>"
+          + '<p class="note">' + esc(t("groups_code_ttl")) + "</p>"
+        : '<button type="button" class="plus-btn" id="group-code">' + esc(t("groups_get_code")) + "</button>");
+    var body = showPanel("groups", html);
+    bindBack(body);
+    var btn = document.getElementById("group-code");
+    if (btn) btn.addEventListener("click", function () {
+      plusAction("/api/groups/code", {}, "group", function (data) { openGroups(data.code); });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-group-del]"), function (b) {
+      b.addEventListener("click", function () { plusAction("/api/groups/delete", { group_id: Number(b.dataset.groupDel) }, "group", function () { openGroups(); }); });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-copy]"), function (b) {
+      b.addEventListener("click", function () { copyText(b.dataset.copy); });
+    });
   }
 
   var PLUS_FEATURES = ["plus_f1", "plus_f2", "plus_f3", "plus_f4", "plus_f5", "plus_f6", "plus_f7", "plus_f8"];
   function openPlus() {
-    var waiting = subs.me && subs.me.notify_me;
-    var html = '<h2 class="c-name">' + esc(t("plus_title")) + "</h2>"
+    var me = subs.me || {};
+    var waiting = me.notify_me;
+    var pay = me.payments || {};
+    var actions = isPlus()
+      ? '<p class="plus-on">✓ ' + esc(me.plus_until ? t("plus_active_until", { date: me.plus_until.slice(0, 10) }) : t("plus_active")) + "</p>"
+      : pay.enabled
+        ? '<button type="button" class="plus-btn" data-buy>' + esc(t("plus_buy", { n: pay.stars, days: pay.days })) + "</button>"
+        : '<button type="button" class="plus-btn" disabled>' + esc(t("plus_soon")) + "</button>"
+          + '<button type="button" class="share-btn" data-notify-me' + (waiting ? " disabled" : "") + ">"
+          + esc(t(waiting ? "plus_notify_done" : "plus_notify")) + "</button>";
+    var html = (subs.me ? backButton() : "") + '<h2 class="c-name">' + esc(t("plus_title")) + "</h2>"
       + '<p class="note">' + esc(t("plus_intro")) + "</p>"
       + '<ul class="plus-list">' + PLUS_FEATURES.map(function (k) { return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ul>"
-      + '<div class="plus-actions"><button type="button" class="plus-btn" disabled>' + esc(t("plus_soon")) + "</button>"
-      + '<button type="button" class="share-btn" data-notify-me' + (waiting ? " disabled" : "") + ">"
-      + esc(t(waiting ? "plus_notify_done" : "plus_notify")) + "</button></div>"
+      + '<div class="plus-actions">' + actions + "</div>"
       + '<p class="note">' + esc(t("plus_free_note")) + "</p>";
-    bindSubs(showPanel("plus", html));
+    var body = showPanel("plus", html);
+    bindBack(body);
+    bindSubs(body);
+    var buy = body.querySelector("[data-buy]");
+    if (buy) buy.addEventListener("click", function () {
+      buy.disabled = true;
+      subsApi("POST", "/api/invoice", {}).then(function (res) {
+        buy.disabled = false;
+        if (res.status !== 200 || !tg.openInvoice) { toast(t("subs_error")); return; }
+        tg.openInvoice(res.data.link, function (status) {
+          // Оплату подтверждает бот (successful_payment) — перечитываем профиль чуть позже
+          if (status === "paid") setTimeout(function () { loadSubs(); openSubs(false); }, 2500);
+        });
+      }, function () { buy.disabled = false; toast(t("subs_error")); });
+    });
   }
 
   function bindSubs(root) {
@@ -860,6 +1132,10 @@
     else if (state.panel === "about") openAbout();
     else if (state.panel === "subs") openSubs();
     else if (state.panel === "plus") openPlus();
+    else if (state.panel === "notif") openNotif();
+    else if (state.panel === "trips") openTrips();
+    else if (state.panel === "places") openPlaces();
+    else if (state.panel === "groups") openGroups();
   }
 
   function informLegend() {

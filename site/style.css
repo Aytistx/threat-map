@@ -243,6 +243,30 @@ blockquote[hidden] { display: none; }
 .plus-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .plus-actions .share-btn { margin-top: 0; }
 .share-btn:disabled { opacity: .55; cursor: default; }
+.plus-tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; padding: 1px 6px;
+  border-radius: 6px; background: var(--btn); color: var(--btn-fg, #fff); vertical-align: 2px; }
+.plus-on { color: var(--btn); font-weight: 600; font-size: 14px; margin: 4px 0 8px; }
+.subs-menu { display: grid; gap: 6px; margin: 10px 0; }
+.menu-btn { text-align: left; border: 0; background: var(--bg2); color: inherit; border-radius: 10px; padding: 11px 12px;
+  font: inherit; font-size: 14.5px; cursor: pointer; }
+.back-btn { font-size: 13.5px; margin-bottom: 2px; }
+.set-h { font-size: 14px; margin: 14px 0 4px; }
+.set-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 14px; cursor: pointer; }
+.set-row input { margin-top: 3px; width: 17px; height: 17px; flex: none; accent-color: var(--btn); }
+.set-row small, .subs-list small { display: block; font-size: 12px; opacity: .65; margin-top: 2px; }
+.set-row.locked { opacity: .6; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip { display: inline-flex; align-items: center; gap: 5px; border: 0; background: var(--bg2); color: inherit;
+  border-radius: 14px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip input { accent-color: var(--btn); margin: 0; }
+.chip.on { background: var(--btn); color: var(--btn-fg, #fff); }
+.set-hours { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0; font-size: 14px; }
+.set-hours select, .set-hours input, .set-form select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--bg2); background: var(--bg); color: inherit; }
+.set-form { display: grid; gap: 8px; margin: 6px 0; }
+.steps { padding-left: 20px; font-size: 14px; margin: 8px 0; }
+.code-box { font-family: ui-monospace, Menlo, monospace; font-size: 17px; font-weight: 600; background: var(--bg2);
+  border-radius: 10px; padding: 10px 12px; margin: 6px 0; user-select: all; }
 .search-input { width: 100%; border: 1px solid var(--bg2); background: var(--bg2); color: var(--fg); border-radius: 10px;
   padding: 10px 12px; font: inherit; font-size: 16px; margin: 4px 0 8px; }
 .list-sort { display: flex; gap: 6px; margin-bottom: 6px; }

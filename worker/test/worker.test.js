@@ -151,7 +151,7 @@ test("Mini App: /api/me создаёт пользователя с языком,
   const me = await (await app(e, "GET", "/api/me")).json();
   assert.equal(me.plan, "free");
   assert.equal(me.limit, 3);
-  assert.deepEqual(me.paid_cats, ["level_up", "level_down", "wording", "airspace"]);
+  assert.deepEqual(me.paid_cats, ["level_up", "level_down", "wording", "airspace", "disaster"]);
   assert.equal(e.DB.raw.prepare("SELECT lang FROM users").get().lang, "es");
   const r = await app(e, "PUT", "/api/settings", { settings: { cats: { urgent: false }, tz: 120 } });
   const s = (await r.json()).settings;
@@ -239,6 +239,10 @@ test("вебхук: /list, /stop, блокировка бота и возвра�
   const stop = await (await webhook(e, message("/stop"))).json();
   assert.match(stop.text, /Listo|Готово|Done/);
   assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM subs").get().n, 0);
+  // В группе на /start — только подсказка текстом (web_app-кнопки там не работают), прочее молча
   const group = await (await webhook(e, { message: { chat: { id: -1, type: "group" }, from: { id: 1 }, text: "/start" } })).json();
-  assert.deepEqual(group, { ok: true });
+  assert.equal(group.chat_id, -1);
+  assert.equal(group.reply_markup, undefined);
+  const chatter = await (await webhook(e, { message: { chat: { id: -1, type: "group" }, from: { id: 1 }, text: "привет" } })).json();
+  assert.deepEqual(chatter, { ok: true });
 });

@@ -24,6 +24,11 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      # Необязательно: Telegram ID через запятую, кому Plus без оплаты (проверить самому)
+      PLUS_CHAT_IDS: ${{ secrets.PLUS_CHAT_IDS }}
+      # Оплата Stars включается переменной репозитория PAYMENTS_ENABLED=1 (по решению о спросе)
+      PAYMENTS_ENABLED: ${{ vars.PAYMENTS_ENABLED }}
+      PLUS_PRICE_STARS: ${{ vars.PLUS_PRICE_STARS }}
       DB_NAME: triporskip
     steps:
       - id: check
@@ -101,7 +106,14 @@ jobs:
           sys.path.insert(0, os.path.abspath(".."))
           from threatmap.notify import derive
           token = os.environ["TELEGRAM_BOT_TOKEN"]
-          data = {"BOT_TOKEN": token, "NOTIFY_TOKEN": derive(token, "notify"), "WEBHOOK_SECRET": derive(token, "webhook")}
+          data = {
+              "BOT_TOKEN": token,
+              "NOTIFY_TOKEN": derive(token, "notify"),
+              "WEBHOOK_SECRET": derive(token, "webhook"),
+              "PLUS_CHAT_IDS": os.environ.get("PLUS_CHAT_IDS") or "-",  # пустой секрет wrangler может не принять
+              "PAYMENTS_ENABLED": "1" if os.environ.get("PAYMENTS_ENABLED") == "1" else "0",
+              "PLUS_PRICE_STARS": os.environ.get("PLUS_PRICE_STARS") or "250",
+          }
           with open(sys.argv[1], "w") as fh:
               json.dump(data, fh)
           PY
@@ -118,7 +130,7 @@ jobs:
           res=$(curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
             --data-urlencode "url=${URL}/tg/webhook" \
             --data-urlencode "secret_token=${secret}" \
-            --data-urlencode 'allowed_updates=["message","my_chat_member"]' \
+            --data-urlencode 'allowed_updates=["message","my_chat_member","pre_checkout_query"]' \
             --data-urlencode "drop_pending_updates=true")
           echo "$res" | python3 -c "import json,sys; r=json.load(sys.stdin); print('setWebhook', r.get('ok'), r.get('description','')); sys.exit(0 if r.get('ok') else 1)"
 

@@ -15,7 +15,7 @@ import json
 import logging
 import sys
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -41,6 +41,7 @@ from threatmap.adapters import (
 from threatmap.core.changes import State, detect, snapshot
 from threatmap.core.history import level_history
 from threatmap.core.models import Advisory, ParseResult, Signal
+from threatmap.core.notify import new_disasters
 from threatmap.core.view import CountryView, build_views
 from threatmap.output import (
     FEED_LIMIT,
@@ -518,6 +519,23 @@ def _write_feeds(
         )
 
 
+GDACS_SEEN_FILE = "gdacs_seen.json"
+
+
+def _new_disasters(
+    state: Path | None, events: list[gdacs.Event] | None, now: datetime
+) -> list[dict[str, Any]]:
+    """Новые бедствия GDACS для рассылки (Plus). В ленту и changes.jsonl они не пишутся:
+    это отдельный слой, не оценка МИДов. Увиденные id храним в ветке data."""
+    if state is None or events is None:
+        return []
+    path = state / GDACS_SEEN_FILE
+    seen = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    fresh, seen = new_disasters([asdict(e) for e in events], seen, now)
+    path.write_text(json.dumps(seen, ensure_ascii=False), encoding="utf-8")
+    return fresh
+
+
 def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -607,9 +625,6 @@ def main(argv: list[str] | None = None) -> int:
         source_ok={name: r.ok for name, r in runs.items()},
         region_tr=region_tr,
     )
-    if args.notify_out is not None:
-        # С переводом цитат: подписчику — на его языке. Вне site/, чтобы не публиковать
-        _write_json(args.notify_out, [signal_to_public(s, evidence_tr) for s in new_signals])
     summary, details = split_countries_doc(full_doc)
     _attach_history(details, views, signals, since, now)
     _write_json(args.out / "countries.json", summary)
@@ -626,6 +641,11 @@ def main(argv: list[str] | None = None) -> int:
     gdacs_events = _gdacs(cfg, now)
     if gdacs_events is not None:
         _write_json(args.out / "gdacs.json", gdacs.to_doc(gdacs_events, built_at=now))
+    if args.notify_out is not None:
+        # С переводом цитат: подписчику — на его языке. Вне site/, чтобы не публиковать
+        to_notify = [signal_to_public(s, evidence_tr) for s in new_signals]
+        to_notify += _new_disasters(args.state, gdacs_events, now)
+        _write_json(args.notify_out, to_notify)
     if inform_layer is not None:
         _write_json(args.out / "inform.json", inform_layer.to_dict())
     meta = {

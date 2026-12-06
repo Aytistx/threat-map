@@ -7,13 +7,27 @@ export const FREE_COUNTRY_LIMIT = 3;
 export const PLUS_COUNTRY_LIMIT = 100;
 // Категории Plus. Тот же список — PAID_CATS в threatmap/core/notify.py
 // (рассылка фильтрует по нему); совпадение проверяет tests/test_notify.py
-export const PAID_CATS = ["level_up", "level_down", "wording", "airspace"];
+export const PAID_CATS = ["level_up", "level_down", "wording", "airspace", "disaster"];
 export const CATS = ["urgent", ...PAID_CATS];
-export const CLICK_NAMES = ["subscribe", "notify_me"];
+// subscribe / notify_me — витрина Plus; gate_* — человек нажал на платную функцию
+// (по ним видно, какая функция Plus нужна больше всего)
+export const CLICK_NAMES = [
+  "subscribe",
+  "notify_me",
+  "gate_limit",
+  "gate_cat",
+  "gate_trip",
+  "gate_place",
+  "gate_group",
+  "gate_weekly",
+];
+export const PLUS_LIMITS = { trips: 10, places: 20, groups: 3, tripCountries: 10, tripDays: 120 };
+export const PLUS_DAYS = 30; // одна оплата Stars — месяц
 
 export function defaultSettings() {
   return {
-    cats: { urgent: true, level_up: true, level_down: false, wording: false, airspace: false },
+    cats: { urgent: true, level_up: true, level_down: false, wording: false, airspace: false, disaster: false },
+    weekly: false, // личная недельная сводка (Plus)
     sources: [], // пусто — все МИДы
     quiet: { on: false, from: 23, to: 8, urgent: true },
     tz: 0, // смещение от UTC в минутах (восток — плюс)
@@ -34,6 +48,7 @@ export function normalizeSettings(raw) {
     d.sources = SOURCES.filter((s) => raw.sources.includes(s));
   }
   const q = raw.quiet && typeof raw.quiet === "object" ? raw.quiet : {};
+  if (typeof raw.weekly === "boolean") d.weekly = raw.weekly;
   if (typeof q.on === "boolean") d.quiet.on = q.on;
   if (typeof q.urgent === "boolean") d.quiet.urgent = q.urgent;
   d.quiet.from = hour(q.from, d.quiet.from);
@@ -49,6 +64,56 @@ export function parseStoredSettings(text) {
   } catch {
     return defaultSettings();
   }
+}
+
+/**
+ * Действующий план: plan='plus' (выдан вручную), оплаченный plus_until в будущем
+ * или chat_id в переменной PLUS_CHAT_IDS (Vadym — чтобы самому проверить Plus без оплаты).
+ */
+export function effectivePlan(user, env, nowMs) {
+  if (!user) return "free";
+  if (user.plan === "plus") return "plus";
+  if (user.plus_until && Date.parse(user.plus_until) > nowMs) return "plus";
+  const ids = String((env && env.PLUS_CHAT_IDS) || "")
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  return ids.includes(String(user.chat_id)) ? "plus" : "free";
+}
+
+export function addDays(day, n) {
+  const d = new Date(day + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+export function isDay(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + "T00:00:00Z");
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+/** Поездка из запроса → {countries, start, end} или код ошибки. */
+export function validateTrip(body, today) {
+  const raw = body && typeof body.countries === "object" && body.countries ? body.countries : {};
+  const countries = {};
+  for (const [code, name] of Object.entries(raw)) {
+    if (isCountry(code)) countries[code] = cleanName(name, code);
+  }
+  const n = Object.keys(countries).length;
+  if (n === 0 || n > PLUS_LIMITS.tripCountries) return { error: "bad_countries" };
+  const start = body.start;
+  const end = body.end;
+  if (!isDay(start) || !isDay(end) || end < start) return { error: "bad_dates" };
+  if (end < today) return { error: "past" };
+  if (addDays(start, PLUS_LIMITS.tripDays) < end) return { error: "too_long" };
+  return { countries, start, end };
+}
+
+/** Район или город: буквы любого алфавита, пробел, дефис, апостроф, точка; 2–40 символов. */
+export function cleanPlace(s) {
+  if (typeof s !== "string") return "";
+  const t = s.normalize("NFC").replace(/\s+/g, " ").trim();
+  return /^[\p{L}][\p{L}\p{M} .'’-]{1,39}$/u.test(t) ? t : "";
 }
 
 export function countryLimit(plan) {
@@ -78,6 +143,11 @@ const TEXTS = {
     list: "You follow:",
     stopped: "Done — all subscriptions removed. You can follow countries again any time on the map.",
     help: "Commands: /list — your countries, /stop — unsubscribe from everything.",
+    group_connected: "Done — this group will now receive Trip or Skip alerts.",
+    group_bad_code: "This code is invalid or expired. Get a new one in the map: My countries → Groups.",
+    group_help: "To get alerts here, open the map → My countries → Groups, get a code and send /connect CODE in this group.",
+    group_private_only: "Groups are connected from the group itself: add me there and send /connect CODE.",
+    paid_thanks: "Thank you! Plus is active until {date}.",
   },
   es: {
     welcome: "Trip or Skip: alertas de viaje oficiales de 10 ministerios de exteriores en un solo mapa.\n\nAbre el mapa, elige un país y toca 🔔 Seguir: te escribiré cuando los ministerios emitan alertas sobre él.",
@@ -86,6 +156,11 @@ const TEXTS = {
     list: "Sigues:",
     stopped: "Listo: se eliminaron todas las suscripciones. Puedes volver a seguir países en el mapa cuando quieras.",
     help: "Comandos: /list — tus países, /stop — cancelar todas las suscripciones.",
+    group_connected: "Listo: este grupo recibirá las alertas de Trip or Skip.",
+    group_bad_code: "El código no es válido o caducó. Obtén uno nuevo en el mapa: Mis países → Grupos.",
+    group_help: "Para recibir alertas aquí, abre el mapa → Mis países → Grupos, obtén un código y envía /connect CÓDIGO en este grupo.",
+    group_private_only: "Los grupos se conectan desde el propio grupo: añádeme allí y envía /connect CÓDIGO.",
+    paid_thanks: "¡Gracias! Plus está activo hasta el {date}.",
   },
   ru: {
     welcome: "Trip or Skip — официальные предупреждения для путешественников от 10 МИДов на одной карте.\n\nОткройте карту, выберите страну и нажмите 🔔 Следить — я напишу, когда МИДы предупредят о ней.",
@@ -94,6 +169,11 @@ const TEXTS = {
     list: "Вы следите:",
     stopped: "Готово — все подписки удалены. Снова подписаться можно на карте в любой момент.",
     help: "Команды: /list — ваши страны, /stop — отписаться от всего.",
+    group_connected: "Готово — в эту группу будут приходить уведомления Trip or Skip.",
+    group_bad_code: "Код неверный или устарел. Получите новый на карте: Мои страны → Группы.",
+    group_help: "Чтобы уведомления приходили сюда, откройте карту → Мои страны → Группы, получите код и отправьте в этой группе /connect КОД.",
+    group_private_only: "Группа подключается из самой группы: добавьте меня туда и отправьте /connect КОД.",
+    paid_thanks: "Спасибо! Plus действует до {date}.",
   },
   uk: {
     welcome: "Trip or Skip — офіційні попередження для мандрівників від 10 МЗС на одній карті.\n\nВідкрийте карту, оберіть країну й натисніть 🔔 Стежити — я напишу, коли МЗС попередять про неї.",
@@ -102,11 +182,18 @@ const TEXTS = {
     list: "Ви стежите:",
     stopped: "Готово — усі підписки видалено. Знову підписатися можна на карті будь-коли.",
     help: "Команди: /list — ваші країни, /stop — відписатися від усього.",
+    group_connected: "Готово — у цю групу надходитимуть сповіщення Trip or Skip.",
+    group_bad_code: "Код неправильний або застарів. Отримайте новий на карті: Мої країни → Групи.",
+    group_help: "Щоб сповіщення надходили сюди, відкрийте карту → Мої країни → Групи, отримайте код і надішліть у цій групі /connect КОД.",
+    group_private_only: "Група підключається з самої групи: додайте мене туди й надішліть /connect КОД.",
+    paid_thanks: "Дякуємо! Plus діє до {date}.",
   },
 };
 
-export function botText(lang, key) {
-  return (TEXTS[lang] || TEXTS.en)[key] || TEXTS.en[key];
+export function botText(lang, key, vars) {
+  let text = (TEXTS[lang] || TEXTS.en)[key] || TEXTS.en[key];
+  for (const [k, v] of Object.entries(vars || {})) text = text.replace("{" + k + "}", String(v));
+  return text;
 }
 
 /** Команда из текста сообщения: "/start TR" → {cmd: "start", arg: "TR"}; "/list@bot" → list. */

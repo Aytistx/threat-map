@@ -118,3 +118,33 @@ def test_country_files_carry_history(tmp_path: Path, monkeypatch: pytest.MonkeyP
     # Источник ведётся с первого запуска — один отрезок с текущим уровнем
     us = detail["history"]["us"]
     assert len(us) == 1 and us[0]["level"] == 3 and us[0]["from"] < us[0]["to"]
+
+
+def test_new_disasters_state_file(tmp_path: Path) -> None:
+    from datetime import UTC, datetime
+
+    from threatmap.adapters import gdacs
+
+    def ev(eid: str, alert: str) -> gdacs.Event:
+        return gdacs.Event(
+            id=eid,
+            type="EQ",
+            alert=alert,
+            country="TR",
+            countries=["TR"],
+            countries_text="Turkey",
+            title="Quake",
+            lat=0.0,
+            lon=0.0,
+            start=None,
+            end=None,
+            current=True,
+            url="https://gdacs.org/x",
+        )
+
+    now = datetime(2026, 12, 6, tzinfo=UTC)
+    assert run._new_disasters(tmp_path, [ev("1", "Red")], now) == []  # первый запуск — молча
+    fresh = run._new_disasters(tmp_path, [ev("1", "Red"), ev("2", "Orange")], now)
+    assert [(d["country"], d["alert"]) for d in fresh] == [("TR", "Orange")]
+    assert run._new_disasters(None, [ev("3", "Red")], now) == []
+    assert run._new_disasters(tmp_path, None, now) == []

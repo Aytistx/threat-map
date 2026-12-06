@@ -20,6 +20,10 @@ collect.yml (`threatmap/notify.py`), а не воркер: у бесплатно
 - Воркер: чистый JS без сборки, тесты `cd worker && node --test test/*.test.js` (Node 22, `node:sqlite` вместо D1).
   Подписчиков (Telegram ID) в репозитории и в логах Actions не держим — лог публичный.
 - Платные категории уведомлений — `PAID_CATS` в `worker/src/logic.js` и `threatmap/core/notify.py`, должны совпадать.
+- Plus: поездки, районы/города, группы, недельная сводка, «было / стало», GDACS — данные в D1 (миграция 0002),
+  рассылка — шаги `step_*` в `threatmap/notify.py`. Оплата Telegram Stars выключена, пока нет спроса
+  (переменная репозитория `PAYMENTS_ENABLED=1` включает). Plus без оплаты — секрет `PLUS_CHAT_IDS`.
+  Срочное (призыв уехать, эвакуация, посольство, рост сводного уровня) за оплату не прятать.
 
 ## Коммиты
 - Автор — владелец репозитория: `git config user.name "Aytistx"`, `user.email "192043167+Aytistx@users.noreply.github.com"`.

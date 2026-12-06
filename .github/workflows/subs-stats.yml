@@ -1,0 +1,50 @@
+# Цифры подписки для Vadym: пользователи, подписки, нажатия «Оформить подписку» и gate_*, Plus, оплаты.
+# Только агрегаты — Telegram ID в ответе нет, лог публичный. Запуск вручную или по понедельникам.
+name: subs-stats
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 7 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q httpx
+      - name: Stats
+        run: |
+          if [ ! -f site/worker.json ] || [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "::warning::Воркер подписок ещё не задеплоен"; exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, httpx
+          from threatmap.notify import derive
+          url = json.load(open("site/worker.json"))["url"]
+          r = httpx.get(url + "/internal/stats", headers={"authorization": "Bearer " + derive(os.environ["TELEGRAM_BOT_TOKEN"], "notify")}, timeout=30)
+          r.raise_for_status()
+          s = r.json()
+          lines = [
+              "## Подписка Trip or Skip",
+              f"- Пользователей: {s['users']['n']} (заблокировали бота: {s['users']['blocked'] or 0})",
+              f"- Подписок на страны: {s['subs']['n']} у {s['subs']['users']} человек",
+              f"- Plus сейчас: {s['plus_users']}; оплат: {s['payments']['n']} на {s['payments']['stars']} ⭐",
+              f"- Ждут открытия Plus («Сообщить, когда откроется»): {s['notify_me']}",
+              f"- Использование Plus: поездок {s['plus_usage']['trips']}, мест {s['plus_usage']['places']}, групп {s['plus_usage']['groups_n']}",
+              "", "| Нажатие | Людей | Нажатий |", "|---|---|---|",
+          ]
+          lines += [f"| {c['name']} | {c['users']} | {c['clicks']} |" for c in sorted(s["clicks"], key=lambda c: -c["clicks"])]
+          text = "\n".join(lines)
+          print(text)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
+              fh.write(text + "\n")
+          PY

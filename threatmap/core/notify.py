@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -19,9 +21,10 @@ _KIND_CATEGORY = {
     "level_down": "level_down",
     "wording_changed": "wording",
     "airspace": "airspace",
+    "disaster": "disaster",
 }
 # Тот же список — PAID_CATS в worker/src/logic.js (экран настроек показывает по нему замки)
-PAID_CATS = ("level_up", "level_down", "wording", "airspace")
+PAID_CATS = ("level_up", "level_down", "wording", "airspace", "disaster")
 ALL_CATS = frozenset({"urgent", *PAID_CATS})
 DEFAULT_CATS = frozenset({"urgent", "level_up"})
 SOURCES = frozenset({"us", "uk", "de", "ca", "nl", "nz", "fi", "tw", "at", "jp"})
@@ -38,6 +41,7 @@ class Settings:
     quiet_to: int = 8
     quiet_urgent: bool = True  # срочное приходит и в тихие часы
     tz_minutes: int = 0
+    weekly: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +51,9 @@ class Recipient:
     plan: str
     settings: Settings
     countries: Mapping[str, str]  # ISO → название на языке пользователя
+    # Страны идущей поездки (Plus): по ним приходит всё, кроме мелких правок текста
+    trip_countries: frozenset[str] = frozenset()
+    groups: tuple[int, ...] = ()  # группы, куда дублируются уведомления (Plus)
 
 
 def _hour(value: Any, default: int) -> int:
@@ -86,6 +93,7 @@ def parse_settings(raw: Any) -> Settings:
         quiet_to=_hour(quiet.get("to"), 8),
         quiet_urgent=quiet.get("urgent") is not False,
         tz_minutes=tz if tz_ok else 0,
+        weekly=raw.get("weekly") is True,
     )
 
 
@@ -98,14 +106,31 @@ def parse_recipient(raw: Any) -> Recipient | None:
         return None
     if not isinstance(countries, Mapping):
         return None
-    lang = raw.get("lang")
+    plan = "plus" if raw.get("plan") == "plus" else "free"
+    trip = raw.get("trip_countries")
     return Recipient(
         chat_id=chat_id,
-        lang=lang if lang in ("en", "es", "ru", "uk") else "en",
-        plan="plus" if raw.get("plan") == "plus" else "free",
+        lang=parse_lang(raw.get("lang")),
+        plan=plan,
         settings=parse_settings(raw.get("settings")),
         countries={str(k): str(v) for k, v in countries.items()},
+        # Поездки и группы — функции Plus: без плана их не учитываем, даже если пришли
+        trip_countries=frozenset(map(str, trip))
+        if plan == "plus" and isinstance(trip, list)
+        else frozenset(),
+        groups=parse_groups(raw.get("groups")) if plan == "plus" else (),
     )
+
+
+def parse_lang(value: Any) -> str:
+    return value if value in ("en", "es", "ru", "uk") else "en"
+
+
+def parse_groups(value: Any) -> tuple[int, ...]:
+    if not isinstance(value, list):
+        return ()
+    # id групп в Telegram отрицательные
+    return tuple(g for g in value if isinstance(g, int) and not isinstance(g, bool) and g < 0)
 
 
 def category(kind: str) -> str | None:
@@ -126,15 +151,26 @@ def is_quiet(s: Settings, now: datetime) -> bool:
     return hour >= s.quiet_from or hour < s.quiet_to  # через полночь: 23 → 8
 
 
+# Во время поездки шлём всё важное независимо от настроек; смену формулировки — нет:
+# это частые мелкие правки, а в дороге важен сигнал, а не шум
+TRIP_CATS = frozenset({"urgent", "level_up", "level_down", "airspace", "disaster"})
+
+
 def wanted(change: Change, r: Recipient, now: datetime) -> bool:
-    if str(change.get("country")) not in r.countries:
+    country = str(change.get("country"))
+    if country not in r.countries:
         return False
     cat = category(str(change.get("kind")))
-    if cat is None or cat not in enabled_categories(r):
+    if cat is None:
+        return False
+    on_trip = country in r.trip_countries
+    if on_trip and cat in TRIP_CATS:
+        pass
+    elif cat not in enabled_categories(r):
         return False
     src = change.get("src")
     # У сводного уровня источника нет — фильтр по МИДам его не отсекает
-    if src is not None and r.settings.sources and src not in r.settings.sources:
+    if not on_trip and src is not None and r.settings.sources and src not in r.settings.sources:
         return False
     # Тихие часы: изменение не откладывается, а пропускается (отложенной очереди пока нет)
     return not (is_quiet(r.settings, now) and (cat != "urgent" or not r.settings.quiet_urgent))
@@ -153,3 +189,113 @@ def select(
         if per_country:
             out[r.chat_id] = per_country
     return out
+
+
+# ---------- районы и города (Plus) ----------
+
+# Уровень района «не упоминается»: в базе NULL — значит «ещё не смотрели», поэтому отдельное число
+NOT_MENTIONED = -1
+
+
+@dataclass(frozen=True, slots=True)
+class PlaceHit:
+    src: str
+    level: int | None
+    text: str  # фраза на языке пользователя, если есть перевод, иначе оригинал
+
+
+def _fold(text: str) -> str:
+    # Без диакритики и регистра: «Antalya» = «ANTALYA», «Şanlıurfa» ≈ «Sanliurfa»
+    decomposed = unicodedata.normalize("NFKD", text.casefold().replace("ı", "i"))
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _mentions(text: str, place: str) -> bool:
+    folded, target = _fold(text), _fold(place).strip()
+    if not target:
+        return False
+    # Граница слова, чтобы «Van» (Турция) не находился внутри «Vancouver»
+    return re.search(r"(?<!\w)" + re.escape(target) + r"(?!\w)", folded) is not None
+
+
+def place_hits(detail: Mapping[str, Any], place: str, lang: str) -> list[PlaceHit]:
+    """Фразы МИДов о районах страны, где упомянуто место (эвристика по тексту, не по границам)."""
+    hits: list[PlaceHit] = []
+    sources = detail.get("sources")
+    for source in sources if isinstance(sources, list) else []:
+        if not isinstance(source, Mapping):
+            continue
+        regions = source.get("regions")
+        for region in regions if isinstance(regions, list) else []:
+            if not isinstance(region, Mapping):
+                continue
+            original = str(region.get("text") or "")
+            tr_raw = region.get("tr")
+            tr: Mapping[str, Any] = tr_raw if isinstance(tr_raw, Mapping) else {}
+            texts = [original, *(str(v) for v in tr.values())]
+            if any(_mentions(t, place) for t in texts):
+                level = region.get("level")
+                hits.append(
+                    PlaceHit(
+                        src=str(source.get("src") or ""),
+                        level=level
+                        if isinstance(level, int) and not isinstance(level, bool)
+                        else None,
+                        text=str(tr.get(lang) or original),
+                    )
+                )
+    hits.sort(key=lambda h: -1 if h.level is None else h.level, reverse=True)
+    return hits
+
+
+def place_level(hits: Sequence[PlaceHit]) -> int:
+    levels = [h.level for h in hits if h.level is not None]
+    return max(levels) if levels else NOT_MENTIONED
+
+
+# ---------- стихийные бедствия GDACS (Plus) ----------
+
+DISASTER_ALERTS = ("Orange", "Red")  # зелёные — мелкие события, в уведомления не идут
+MAX_SEEN = 1000
+
+
+def new_disasters(
+    events: Sequence[Mapping[str, Any]], seen: Sequence[str], at: datetime
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """События GDACS, которых не было в прошлых запусках, — как изменения kind=disaster.
+
+    Пустой seen (первый запуск) — ничего не рассылаем, только запоминаем: иначе подписчики
+    получили бы разом все текущие бедствия.
+    """
+    first_run = not seen
+    known = set(seen)
+    out: list[dict[str, Any]] = []
+    fresh: list[str] = []
+    for e in events:
+        eid = str(e.get("id") or "")
+        if not eid or eid in known:
+            continue
+        fresh.append(eid)
+        known.add(eid)
+        if first_run or e.get("alert") not in DISASTER_ALERTS or not e.get("current", True):
+            continue
+        countries_raw = e.get("countries")
+        countries: list[Any] = countries_raw if isinstance(countries_raw, list) else []
+        for country in countries:
+            out.append(
+                {
+                    "kind": "disaster",
+                    "country": str(country),
+                    "src": None,
+                    "strength": "high" if e.get("alert") == "Red" else "medium",
+                    "before": None,
+                    "after": None,
+                    "evidence": str(e.get("title") or ""),
+                    "evidence_tr": {},
+                    "url": str(e.get("url") or ""),
+                    "at": at.isoformat(),
+                    "alert": e.get("alert"),
+                    "type": e.get("type"),
+                }
+            )
+    return out, (list(seen) + fresh)[-MAX_SEEN:]
