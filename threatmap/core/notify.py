@@ -299,3 +299,22 @@ def new_disasters(
                 }
             )
     return out, (list(seen) + fresh)[-MAX_SEEN:]
+
+
+# ---------- предохранитель ----------
+
+# Пороги — эвристика: в обычный час событий единицы, в день крупного кризиса — десятки.
+# Сотни за один сбор почти наверняка значат сломанный парсер, а не реальные изменения.
+HOLD_TOTAL = 100
+HOLD_URGENT = 30
+
+
+def hold_reason(changes: Sequence[Change]) -> str | None:
+    """Причина придержать рассылку или None. Каждому человеку и так не больше 5 стран за
+    запуск, но массовое ложное «уезжайте» подорвёт доверие ко всему боту."""
+    urgent = sum(1 for c in changes if c.get("kind") in URGENT_KINDS)
+    if len(changes) > HOLD_TOTAL:
+        return f"событий за сбор: {len(changes)} (порог {HOLD_TOTAL})"
+    if urgent > HOLD_URGENT:
+        return f"срочных событий за сбор: {urgent} (порог {HOLD_URGENT})"
+    return None

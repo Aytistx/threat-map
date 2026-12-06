@@ -22,7 +22,7 @@ from typing import Any
 
 import httpx
 
-from threatmap import feeds, storage
+from threatmap import feeds, pages, storage
 from threatmap.adapters import (
     at_bmeia,
     ca_gac,
@@ -39,6 +39,7 @@ from threatmap.adapters import (
     us_state,
 )
 from threatmap.core.changes import State, detect, snapshot
+from threatmap.core.health import update_health
 from threatmap.core.history import level_history
 from threatmap.core.models import Advisory, ParseResult, Signal
 from threatmap.core.notify import new_disasters
@@ -479,6 +480,52 @@ def _ui_strings(lang: str) -> dict[str, str]:
     return data[lang]
 
 
+def _write_pages(
+    site: Path,
+    summary: dict[str, dict[str, Any]],
+    details: dict[str, dict[str, Any]],
+    now: datetime,
+) -> None:
+    """site/<язык>/<страна>.html + индекс по языку + sitemap.xml."""
+    built_at = now.isoformat()
+    slug_map = pages.slugs(summary)
+    paths: list[str] = []
+    for lang in pages.LANGS:
+        strings = _ui_strings(lang)
+        names = pages.country_names(summary, lang)
+        directory = site / lang
+        directory.mkdir(parents=True, exist_ok=True)
+        for old in directory.glob("*.html"):
+            old.unlink()  # страна пропала из данных — страница не должна висеть со старым уровнем
+        for iso, entry in summary.items():
+            html = pages.country_page(
+                iso,
+                lang=lang,
+                name=names[iso],
+                detail=details.get(iso, {}),
+                summary=entry,
+                strings=strings,
+                site_url=SITE_URL,
+                slug_map=slug_map,
+                built_at=built_at,
+            )
+            (directory / f"{slug_map[iso]}.html").write_text(html, encoding="utf-8")
+            paths.append(f"{lang}/{slug_map[iso]}.html")
+        index = pages.index_page(
+            lang=lang,
+            summary=summary,
+            names=names,
+            strings=strings,
+            site_url=SITE_URL,
+            slug_map=slug_map,
+            built_at=built_at,
+        )
+        (directory / "index.html").write_text(index, encoding="utf-8")
+        paths.append(f"{lang}/index.html")
+    (site / "sitemap.xml").write_text(pages.sitemap(SITE_URL, paths, built_at), encoding="utf-8")
+    log.info("страниц стран: %d", len(paths))
+
+
 def _write_feeds(
     out: Path,
     signals: list[Signal],
@@ -520,6 +567,15 @@ def _write_feeds(
 
 
 GDACS_SEEN_FILE = "gdacs_seen.json"
+HEALTH_FILE = "health.json"
+
+
+def _update_health(state: Path, runs: dict[str, Any], now: datetime) -> None:
+    """Сбои подряд по каждому источнику — для сторожа (threatmap/watchdog.py)."""
+    path = state / HEALTH_FILE
+    prev = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    health = update_health(prev, {name: (r.ok, r.failure) for name, r in runs.items()}, now)
+    path.write_text(json.dumps(health, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def _new_disasters(
@@ -549,6 +605,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--state", type=Path, default=None, help="папка истории (ветка data)")
     parser.add_argument(
         "--no-translate", action="store_true", help="собрать без машинного перевода"
+    )
+    parser.add_argument(
+        "--pages",
+        type=Path,
+        default=None,
+        help="папка сайта для статических страниц стран (для поисковиков)",
     )
     parser.add_argument(
         "--notify-out",
@@ -637,6 +699,8 @@ def main(argv: list[str] | None = None) -> int:
         feeds.country_names(cfg["en_name_to_iso2"]),
         now,
     )
+    if args.pages is not None:
+        _write_pages(args.pages, summary["countries"], details, now)
     inform_layer = _inform(args.state, cfg)
     gdacs_events = _gdacs(cfg, now)
     if gdacs_events is not None:
@@ -661,6 +725,8 @@ def main(argv: list[str] | None = None) -> int:
         else {"ok": False},
     }
     _write_json(args.out / "meta.json", meta)
+    if args.state is not None:
+        _update_health(args.state, runs, now)
     _log_sizes(args.out)
     return 0
 

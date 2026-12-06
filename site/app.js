@@ -1270,6 +1270,7 @@
   function init() {
     if (tg) {
       tg.ready(); tg.expand();
+      if (inTelegram()) document.documentElement.classList.add("in-telegram");
       if (tg.onEvent) tg.onEvent("themeChanged", function () { applyTheme(); buildHatches(); if (state.layer) state.layer.setStyle(styleFor); });
     }
     applyTheme();

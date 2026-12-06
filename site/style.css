@@ -297,3 +297,10 @@ blockquote[hidden] { display: none; }
 @media (max-width: 440px) {
   .icon-btn { width: 28px; }
 }
+
+/* Ссылки на страницы стран — видимые (скрытые ссылки поисковики считают манипуляцией).
+   Внутри Telegram прячутся: там поисковика нет, а место на экране дорого */
+.seo-links { position: fixed; left: 8px; bottom: 6px; z-index: 400; font-size: 11px; line-height: 1.4;
+  padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 80%, transparent); }
+.seo-links a { color: var(--hint, #6b7b88); text-decoration: none; }
+.in-telegram .seo-links { display: none; }

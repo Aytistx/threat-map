@@ -24,6 +24,7 @@ permissions:
   deployments: read  # freshness: время последнего деплоя карты
   pages: write
   id-token: write
+  issues: write  # сторож: issue, когда МИД не отвечает или рассылка придержана
 
 concurrency:
   # v2: прогон, зависший на старой группе, больше не держит очередь
@@ -87,7 +88,7 @@ jobs:
             git init -q -b data && git remote add origin "$REPO_URL"
           fi
       - name: Collect and build
-        run: python -m threatmap.run --out site/data --state data-store --notify-out "$RUNNER_TEMP/notify.json"
+        run: python -m threatmap.run --out site/data --state data-store --pages site --notify-out "$RUNNER_TEMP/notify.json"
       - name: Save history
         working-directory: data-store
         run: |
@@ -105,7 +106,14 @@ jobs:
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        run: python -m threatmap.notify send --changes "$RUNNER_TEMP/notify.json"
+        run: python -m threatmap.notify send --changes "$RUNNER_TEMP/notify.json" --held-out "$RUNNER_TEMP/notify_held.json"
+      # Сторож: МИД не отвечает 3 сбора подряд → issue; ожил → issue закрывается.
+      # Рассылка придержана предохранителем → issue. Падение сторожа не ломает деплой
+      - name: Watchdog
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m threatmap.watchdog --health data-store/health.json --held "$RUNNER_TEMP/notify_held.json"
       # Telegram держит старые app.js/style.css в кэше webview: версия коммита в адресе
       # заставляет его взять новые файлы сразу после деплоя
       - name: Cache-busting

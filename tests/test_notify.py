@@ -519,3 +519,32 @@ def test_place_matching_word_boundary() -> None:
     assert place_level(place_hits(detail, "Van", "en")) == NOT_MENTIONED
     assert place_level(place_hits(detail, "vancouver", "en")) == 3
     assert place_hits({"sources": "garbage"}, "Van", "en") == []
+
+
+def test_hold_writes_marker_and_sends_nothing(tmp_path: Path) -> None:
+    world = FakeWorld(
+        [
+            {
+                "chat_id": 1,
+                "lang": "en",
+                "plan": "free",
+                "settings": {},
+                "countries": {"TR": "Turkey"},
+            }
+        ]
+    )
+    held = tmp_path / "held.json"
+    client = httpx.Client(transport=httpx.MockTransport(world))
+    notify.send(
+        [change("leave_now")] * 40,
+        bot_token="T",
+        base="https://w.test",
+        now=NOW,
+        site_data=tmp_path,
+        client=client,
+        pause=0,
+        held_out=held,
+    )
+    assert world.sent == []
+    assert "/internal/recipients" not in world.paths()
+    assert "срочных" in json.loads(held.read_text(encoding="utf-8"))["reason"]

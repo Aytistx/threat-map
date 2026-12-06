@@ -16,3 +16,8 @@ site/data/feed.xml
 site/data/feed/
 site/data/inform.json
 site/data/gdacs.json
+site/en/
+site/es/
+site/ru/
+site/uk/
+site/sitemap.xml

@@ -29,6 +29,7 @@ import httpx
 
 from threatmap import messages
 from threatmap.core.notify import (
+    hold_reason,
     parse_groups,
     parse_lang,
     parse_recipient,
@@ -117,6 +118,7 @@ class Run:
     site_data: Path
     pause: float = SEND_PAUSE
     strings: dict[str, dict[str, str]] = field(default_factory=dict)
+    held_out: Path | None = None
     stats: dict[str, int] = field(default_factory=lambda: {"ok": 0, "gone": 0, "error": 0})
     gone: set[int] = field(default_factory=set)
 
@@ -163,6 +165,14 @@ class Run:
 def step_changes(run: Run, changes: list[dict[str, Any]]) -> str:
     if not changes:
         return "изменений нет"
+    reason = hold_reason(changes)
+    if reason:
+        # Сторож (watchdog.py) по этому файлу откроет issue; подписчикам — ничего
+        if run.held_out is not None:
+            run.held_out.write_text(
+                json.dumps({"reason": reason}, ensure_ascii=False), encoding="utf-8"
+            )
+        return f"придержано: {reason}"
     countries = sorted({str(c["country"]) for c in changes})
     raw = run.call("POST", "/internal/recipients", {"countries": countries}).get("recipients", [])
     recipients = [x for x in (parse_recipient(r) for r in raw) if x]
@@ -292,10 +302,11 @@ def send(
     site_data: Path = SITE_DATA,
     client: httpx.Client | None = None,
     pause: float = SEND_PAUSE,
+    held_out: Path | None = None,
 ) -> dict[str, int]:
     """Все виды рассылки за один запуск; счётчики {ok, gone, error}. client — для тестов."""
     with client or httpx.Client(timeout=30) as http:
-        run = Run(http, bot_token, base, now, site_data, pause, ui_strings())
+        run = Run(http, bot_token, base, now, site_data, pause, ui_strings(), held_out=held_out)
         steps: list[tuple[str, Callable[[], str]]] = [
             ("изменения", lambda: step_changes(run, changes)),
             ("районы", lambda: step_places(run)),
@@ -322,6 +333,9 @@ def main(argv: list[str] | None = None) -> int:
     p_send = sub.add_parser("send", help="разослать изменения этого запуска")
     p_send.add_argument("--changes", type=Path, required=True)
     p_send.add_argument("--site-data", type=Path, default=SITE_DATA)
+    p_send.add_argument(
+        "--held-out", type=Path, default=None, help="куда записать причину задержки"
+    )
     p_derive = sub.add_parser("derive", help="секрет воркера из токена бота (в stdout)")
     p_derive.add_argument("purpose", choices=["notify", "webhook"])
     args = parser.parse_args(argv)
@@ -340,7 +354,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     # Без файла изменений (сбор упал раньше) остальные виды рассылки всё равно идут
     changes = json.loads(args.changes.read_text(encoding="utf-8")) if args.changes.exists() else []
-    send(changes, bot_token=token, base=base, now=datetime.now(UTC), site_data=args.site_data)
+    send(
+        changes,
+        bot_token=token,
+        base=base,
+        now=datetime.now(UTC),
+        site_data=args.site_data,
+        held_out=args.held_out,
+    )
     return 0
 
 

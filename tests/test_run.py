@@ -148,3 +148,18 @@ def test_new_disasters_state_file(tmp_path: Path) -> None:
     assert [(d["country"], d["alert"]) for d in fresh] == [("TR", "Orange")]
     assert run._new_disasters(None, [ev("3", "Red")], now) == []
     assert run._new_disasters(tmp_path, None, now) == []
+
+
+def test_update_health_file(tmp_path: Path) -> None:
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+
+    now = datetime(2026, 12, 6, tzinfo=UTC)
+    runs: dict[str, Any] = {
+        "us": SimpleNamespace(ok=False, failure="Timeout"),
+        "uk": SimpleNamespace(ok=True, failure=None),
+    }
+    run._update_health(tmp_path, runs, now)
+    run._update_health(tmp_path, runs, now)
+    health = json.loads((tmp_path / "health.json").read_text(encoding="utf-8"))
+    assert health["us"]["fails"] == 2 and health["uk"]["fails"] == 0
