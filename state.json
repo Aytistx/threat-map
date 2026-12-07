@@ -1709,9 +1709,9 @@
 "partial_level": null
 },
 "ca:CN": {
-"excerpt_hash": "f26db101f926156cf089d7d3f8221da413f6288a69f05f005c7231cbbd65eed2",
+"excerpt_hash": "3255e30a83bb34d49bd6db57c69eb58f838c3606a74fabdc3f0e8d0e90d79680",
 "flags": [],
-"has_partial": true,
+"has_partial": false,
 "level": 1,
 "partial_level": null
 },
@@ -2486,9 +2486,9 @@
 "partial_level": null
 },
 "ca:NP": {
-"excerpt_hash": "9f32756b7e01c9ece9445ebad5ffd6a648f64022f782c771c077739bbf380cdd",
+"excerpt_hash": "72807c3bc857ea4da95c300577fb5af9991c0b8ca446f45738147a20353f9868",
 "flags": [],
-"has_partial": true,
+"has_partial": false,
 "level": 1,
 "partial_level": null
 },
@@ -10376,6 +10376,13 @@
 "partial_level": null
 },
 "tw:FM": {
+"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"flags": [],
+"has_partial": false,
+"level": 0,
+"partial_level": null
+},
+"tw:FR": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "flags": [],
 "has_partial": false,
