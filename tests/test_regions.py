@@ -24,7 +24,8 @@ def test_collect_filters_whole_level_duplicates_and_unknown() -> None:
 
 
 def test_collect_limits_and_sorts_strictest_first() -> None:
-    notes = regions.collect([(2, f"R{i}") for i in range(10)] + [(3, "Top")], whole=0)
+    many = regions.NOTES_MAX + 4
+    notes = regions.collect([(2, f"R{i}") for i in range(many)] + [(3, "Top")], whole=0)
     assert len(notes) == regions.NOTES_MAX
     assert notes[0].level == 2  # «Top» за пределами лимита — отбор по порядку источника
 

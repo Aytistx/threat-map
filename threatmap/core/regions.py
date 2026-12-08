@@ -16,7 +16,9 @@ from threatmap.core.normalize import jp_level, nl_color_level, phrase_level
 from threatmap.core.text import collapse_ws, sentences, truncate
 
 NOTE_MAX_LEN = 200
-NOTES_MAX = 6
+# 16, а не 6: по ним рисуется карта районов (UK по Мексике — 14 районов); карточка
+# показывает первые 6, остальные — по кнопке
+NOTES_MAX = 16
 
 
 def collect(

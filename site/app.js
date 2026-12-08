@@ -431,17 +431,21 @@
 
   // ---- районы внутри страны ----
   // Фразы самого МИДа о районах с другим уровнем; перевод — по умолчанию, оригинал — по кнопке
+  // Фраз у МИДа бывает до 16 (UK по Мексике — 14): в карточке первые 6, остальные — по кнопке
+  var REGIONS_SHOWN = 6;
   function regionsBlock(s) {
     if (!s.regions || !s.regions.length) return "";
     var anyTr = false;
-    var items = s.regions.map(function (r) {
+    var items = s.regions.map(function (r, i) {
       var tr = r.tr && r.tr[state.lang];
       if (tr) anyTr = true;
-      return '<li><span class="reg-level" data-level="' + r.level + '">' + esc(t("level_" + r.level)) + "</span>"
+      return "<li" + (i >= REGIONS_SHOWN ? " data-more hidden" : "") + '><span class="reg-level" data-level="' + r.level + '">' + esc(t("level_" + r.level)) + "</span>"
         + '<span class="reg-text" lang="' + state.lang + '"' + (tr ? "" : " hidden") + ">" + esc(tr || "") + "</span>"
         + '<span class="reg-text" lang="' + srcLang(s.src) + '"' + (tr ? " hidden" : "") + ">" + esc(r.text) + "</span></li>";
     }).join("");
+    var more = s.regions.length - REGIONS_SHOWN;
     return '<div class="src-regions"><div class="src-regions-title">' + esc(t("regions_title")) + "</div><ul>" + items + "</ul>"
+      + (more > 0 ? '<button type="button" class="link-btn" data-reg-more>' + esc(t("regions_more", { n: more })) + "</button>" : "")
       + '<div class="excerpt-note"><span>' + esc(t(anyTr ? "machine_translation" : "original_text")) + " · " + esc(t("regions_note")) + "</span>"
       + (anyTr ? '<button type="button" class="link-btn" data-reg-toggle>' + esc(t("show_original")) + "</button>" : "")
       + "</div></div>";
@@ -628,6 +632,12 @@
         quotes[1].hidden = showingOriginal;
         btn.textContent = t(showingOriginal ? "show_original" : "show_translation");
         box.querySelector(".excerpt-note span").textContent = t(showingOriginal ? "machine_translation" : "original_text");
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-reg-more]"), function (btn) {
+      btn.addEventListener("click", function () {
+        Array.prototype.forEach.call(btn.closest(".src-regions").querySelectorAll("li[data-more]"), function (li) { li.hidden = false; });
+        btn.remove();
       });
     });
     Array.prototype.forEach.call(body.querySelectorAll("[data-reg-toggle]"), function (btn) {
