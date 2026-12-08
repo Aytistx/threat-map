@@ -1,0 +1,47 @@
+# Временный снимок для проверок 8 дек: все файлы МИДа Японии, список и детали МИДа Германии,
+# карточки пилотных стран для карты районов. Кладёт в ветку probe; после проверок файл удаляется.
+name: probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/probe.yml"]
+
+permissions:
+  contents: write
+
+concurrency: probe
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      UA: "threat-map-probe/0.1 (+https://github.com/${{ github.repository }})"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          set -u
+          mkdir -p p/jp p/de p/cards
+          : > p/errors.txt
+          get() { curl -sS -f -L -A "$UA" --max-time 60 -o "$1" "$2" || echo "FAIL $2" >> p/errors.txt; }
+          export -f get; export UA
+          python3 -c "import json;print('\n'.join(json.load(open('config/countries.json'))['jp_code_to_iso2']))" \
+            | xargs -P 6 -I{} bash -c 'get p/jp/{}L.xml https://www.ezairyu.mofa.go.jp/opendata/country/{}L.xml'
+          get p/de/travelwarning.json https://www.auswaertiges-amt.de/opendata/travelwarning
+          python3 -c "import json;print('\n'.join(map(str,json.load(open('p/de/travelwarning.json'))['response']['contentList'])))" \
+            | xargs -P 4 -I{} bash -c 'get p/de/detail_{}.json https://www.auswaertiges-amt.de/opendata/travelwarning/{}'
+          for iso in TR EG TH MX IN; do
+            get "p/cards/$iso.json" "https://aytistx.github.io/threat-map/data/country/$iso.json"
+          done
+          ls p/jp | wc -l >> p/errors.txt; ls p/de | wc -l >> p/errors.txt
+      - name: Push to probe branch
+        run: |
+          cd p
+          git init -q -b probe
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "probe $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" probe
