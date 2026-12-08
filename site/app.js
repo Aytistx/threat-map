@@ -1100,11 +1100,31 @@
     if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   }
 
+  // Рамка страны. У Фиджи, Кирибати, США (Алеутские о-ва) части лежат по обе стороны
+  // линии перемены дат — общая рамка тянется через весь мир, и карта отдалялась до мира.
+  // Тогда берём рамку самого большого по площади рамки полигона: главный остров / материк
+  function countryBounds(layers) {
+    var all = L.featureGroup(layers).getBounds();
+    if (all.getEast() - all.getWest() <= 180) return all;
+    var best = null, bestArea = -1;
+    layers.forEach(function (layer) {
+      var latlngs = layer.getLatLngs();
+      // MultiPolygon → [[[кольцо]]], Polygon → [[кольцо]]: берём внешние кольца
+      var polys = Array.isArray(latlngs[0]) && Array.isArray(latlngs[0][0]) ? latlngs : [latlngs];
+      polys.forEach(function (poly) {
+        var b = L.latLngBounds(poly[0]);
+        var area = (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+        if (area > bestArea) { bestArea = area; best = b; }
+      });
+    });
+    return best || all;
+  }
+
   // Сдвигаем карту так, чтобы страна была видна над карточкой, а не под ней
   function focusCountry(iso, sheet) {
     var layers = state.layersByIso[iso];
     if (!state.map || !layers || !layers.length) return;
-    var bounds = L.featureGroup(layers).getBounds();
+    var bounds = countryBounds(layers);
     var sheetHeight = Math.min(sheet.offsetHeight || 0, window.innerHeight * 0.78);
     state.map.fitBounds(bounds, {
       paddingTopLeft: [20, 20], paddingBottomRight: [20, sheetHeight + 20], maxZoom: 5, animate: true
