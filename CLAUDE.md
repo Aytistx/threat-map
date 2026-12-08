@@ -27,7 +27,7 @@ collect.yml (`threatmap/notify.py`), а не воркер: у бесплатно
 - Метки источника: `start_param` вида `TR_seo` → `users.ref` (первый вход) и `subs.ref` (миграция 0003).
   Допустимые метки — `REFS` в `worker/src/logic.js`; метку воркер берёт из подписанного initData, не из тела запроса.
 
-- Карта районов (пилот: TR EG TH MX IN): ручная привязка фраз МИДов к провинциям — `config/districts.json`,
+- Карта районов (TR EG TH MX IN + CO PH ID PE): ручная привязка фраз МИДов к провинциям — `config/districts.json`,
   логика — `threatmap/core/districts.py`, границы — `site/data/admin1/XX.geojson` (`scripts/prepare_admin1.py`).
   Если у МИДа появилась фраза без правила или правило осталось без фразы — его районы не рисуются (`stale`,
   предупреждение в журнале сбора). Тогда дописать правило по новой фразе из карточки страны.

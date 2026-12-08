@@ -660,6 +660,320 @@
           "IN-ML": "part"
         }
       }
+    ],
+    "CO": [
+      {
+        "src": "us",
+        "match": "Do Not Travel to: Arauca, Cauca",
+        "provinces": {
+          "CO-ARA": "full",
+          "CO-NSA": "full",
+          "CO-CAU": "part",
+          "CO-VAC": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to: all of Norte de Santander",
+        "provinces": {
+          "CO-NSA": "full",
+          "CO-ARA": "full",
+          "CO-VID": "part",
+          "CO-LAG": "part",
+          "CO-CES": "part",
+          "CO-BOY": "part",
+          "CO-GUA": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to: Chocó Department",
+        "provinces": {
+          "CO-CHO": "part",
+          "CO-VAC": "part",
+          "CO-NAR": "part",
+          "CO-COR": "part",
+          "CO-ANT": "part",
+          "CO-BOL": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to: all of Guaviare Department",
+        "provinces": {
+          "CO-GUV": "part",
+          "CO-CAQ": "part",
+          "CO-MET": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to within 5km of the border with Ecuador",
+        "provinces": {
+          "CO-NAR": "part",
+          "CO-PUT": "part",
+          "CO-CAU": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to Orito, San Miguel",
+        "provinces": {
+          "CO-PUT": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Vor Reisen in die unmittelbaren Grenzgebiete zu Venezuela",
+        "provinces": {
+          "CO-NSA": "part",
+          "CO-CES": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is rood voor verschillende gebieden",
+        "skip": "районы не перечислены"
+      },
+      {
+        "src": "nl",
+        "match": "Kleurcode oranje geldt voor verschillende gebieden",
+        "skip": "районы не перечислены"
+      },
+      {
+        "src": "at",
+        "match": "Regionale Reisewarnung (Sicherheitsstufe 4) im Departement Norte de Santander",
+        "provinces": {
+          "CO-NSA": "full",
+          "CO-ARA": "full"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Hohes Sicherheitsrisiko (Sicherheitsstufe 3) in vielen Landesteilen",
+        "skip": "районы не перечислены"
+      }
+    ],
+    "PH": [
+      {
+        "src": "us",
+        "match": "Do Not Travel to: The Sulu Archipelago",
+        "provinces": {
+          "PH-BAS": "full",
+          "PH-SLU": "full",
+          "PH-TAW": "full"
+        }
+      },
+      {
+        "src": "us",
+        "match": "Reconsider Travel to: Certain other areas of Mindanao",
+        "skip": "районы в выдержке не перечислены"
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all travel to western and central Mindanao",
+        "provinces": {
+          "PH-BAS": "full",
+          "PH-SLU": "full",
+          "PH-TAW": "full",
+          "PH-ZAN": "part",
+          "PH-ZAS": "part",
+          "PH-ZSI": "part",
+          "PH-MAG": "part",
+          "PH-LAS": "part",
+          "PH-MSC": "part",
+          "PH-LAN": "part",
+          "PH-NCO": "part",
+          "PH-SUK": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Vor Reisen in folgende Regionen oder Gebiete wird gewarnt: Zamboanga Peninsula",
+        "provinces": {
+          "PH-ZAN": "full",
+          "PH-ZAS": "full",
+          "PH-ZSI": "full",
+          "PH-MSC": "full",
+          "PH-LAN": "full",
+          "PH-MAG": "full",
+          "PH-LAS": "full",
+          "PH-BAS": "full",
+          "PH-SLU": "full",
+          "PH-TAW": "full",
+          "PH-NCO": "full",
+          "PH-SCO": "full",
+          "PH-SUK": "full",
+          "PH-SAR": "full"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is rood voor het westelijke deel van het eiland Mindanao",
+        "provinces": {
+          "PH-BAS": "full",
+          "PH-SLU": "full",
+          "PH-TAW": "full",
+          "PH-ZAN": "part",
+          "PH-ZAS": "part",
+          "PH-ZSI": "part",
+          "PH-MAG": "part",
+          "PH-LAS": "part",
+          "PH-MSC": "part",
+          "PH-LAN": "part"
+        }
+      },
+      {
+        "src": "tw",
+        "match": "民答那峨島",
+        "provinces": {
+          "PH-ZAN": "full",
+          "PH-ZAS": "full",
+          "PH-ZSI": "full",
+          "PH-MSC": "full",
+          "PH-LAN": "full",
+          "PH-MAG": "full",
+          "PH-LAS": "full",
+          "PH-NCO": "full",
+          "PH-SCO": "full",
+          "PH-SUK": "full",
+          "PH-SAR": "full",
+          "PH-BUK": "full",
+          "PH-MSR": "full",
+          "PH-CAM": "full",
+          "PH-AGN": "full",
+          "PH-AGS": "full",
+          "PH-SUN": "full",
+          "PH-SUR": "full",
+          "PH-DAV": "full",
+          "PH-DAS": "full",
+          "PH-DAO": "full",
+          "PH-COM": "full"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Regionale Reisewarnung (Sicherheitsstufe 4 von 4) gilt auf der gesamten Westküste der Insel Mindanao",
+        "provinces": {
+          "PH-MAG": "full",
+          "PH-LAS": "full",
+          "PH-BAS": "full",
+          "PH-SLU": "full",
+          "PH-TAW": "full",
+          "PH-ZAN": "part",
+          "PH-ZAS": "part",
+          "PH-ZSI": "part",
+          "PH-MSC": "part",
+          "PH-LAN": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Regionale Reisewarnung (Sicherheitsstufe 3 von 4) gilt für den restlichen Teil der Insel Mindanao",
+        "provinces": {
+          "PH-NCO": "full",
+          "PH-SCO": "full",
+          "PH-SUK": "full",
+          "PH-SAR": "full",
+          "PH-BUK": "full",
+          "PH-MSR": "full",
+          "PH-CAM": "full",
+          "PH-AGN": "full",
+          "PH-AGS": "full",
+          "PH-SUN": "full",
+          "PH-SUR": "full",
+          "PH-DAV": "full",
+          "PH-DAS": "full",
+          "PH-DAO": "full",
+          "PH-COM": "full"
+        }
+      }
+    ],
+    "ID": [
+      {
+        "src": "us",
+        "match": "Do not travel to the provinces of Central Papua",
+        "provinces": {
+          "ID-PA": "part"
+        },
+        "note": "Natural Earth — старая провинция Папуа (до разделения 2022)"
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is oranje voor de provincies Papoea",
+        "provinces": {
+          "ID-PA": "full"
+        }
+      },
+      {
+        "src": "tw",
+        "match": "中巴布亞省及高地巴布亞省",
+        "provinces": {
+          "ID-PA": "part"
+        }
+      }
+    ],
+    "PE": [
+      {
+        "src": "us",
+        "match": "Do Not Travel to the Colombia-Peru border area in the Loreto Region",
+        "provinces": {
+          "PE-LOR": "part"
+        }
+      },
+      {
+        "src": "us",
+        "match": "Do Not Travel to the Valley of the Apurímac, Ene, and Mantaro Rivers",
+        "provinces": {
+          "PE-AYA": "part",
+          "PE-CUS": "part",
+          "PE-JUN": "part",
+          "PE-HUV": "part",
+          "PE-APU": "part"
+        }
+      },
+      {
+        "src": "us",
+        "match": "Do Not Travel to Abancay, Ayacucho, Huancavelica, and Huancayo",
+        "skip": "неясно по выдержке: перечень городов похож на исключения для госслужащих"
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to areas within 20km south of the Putumayo River",
+        "provinces": {
+          "PE-LOR": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the Valley of the Apurímac",
+        "provinces": {
+          "PE-AYA": "part",
+          "PE-CUS": "part",
+          "PE-JUN": "part",
+          "PE-HUV": "part",
+          "PE-APU": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is rood voor het gebied in de VRAEM",
+        "provinces": {
+          "PE-AYA": "part",
+          "PE-CUS": "part",
+          "PE-JUN": "part",
+          "PE-HUV": "part",
+          "PE-APU": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "Kleurcode oranje geldt voor het grensgebied tussen Peru en Colombia",
+        "provinces": {
+          "PE-LOR": "part",
+          "PE-HUC": "part"
+        }
+      }
     ]
   }
 }
