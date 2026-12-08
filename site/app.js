@@ -20,7 +20,7 @@
   var GDACS_COLORS = { Green: "#3f9a5c", Orange: "#e3892b", Red: "#c4352b" };
   var GDACS_RADIUS = { Green: 4, Orange: 7, Red: 9 };
   var state = { lang: "en", view: "consensus", details: {}, detailErrors: {}, inform: null, gdacs: null, gdacsLayer: null, countries: {}, meta: null, layer: null, selected: null,
-    map: null, layersByIso: {}, changes: [], panel: null, query: "", listSort: "risk" };
+    map: null, layersByIso: {}, changes: null, panel: null, query: "", listSort: "risk" };
 
   // ---- язык ----
   function storageGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -226,7 +226,32 @@
     return body;
   }
 
+  // Лента грузится по первому нажатию: карте changes.json (≈126 КБ) для отрисовки не нужен,
+  // а число на кнопке приходит в meta.json
+  var changesReq = null;
+  function loadChanges() {
+    if (!changesReq) {
+      changesReq = loadJson("data/changes.json").then(function (d) {
+        state.changes = (d && d.changes) || [];
+      }, function () {
+        changesReq = null; // дать повторить при следующем открытии
+        state.changes = null;
+        throw new Error("changes");
+      });
+    }
+    return changesReq;
+  }
+
   function openFeed() {
+    if (state.changes === null) {
+      showPanel("feed", '<h2 class="c-name">' + esc(t("feed_title")) + '</h2><p class="note">' + esc(t("loading")) + "</p>");
+      loadChanges().then(function () {
+        if (state.panel === "feed") openFeed();
+      }, function () {
+        if (state.panel === "feed") showPanel("feed", '<h2 class="c-name">' + esc(t("feed_title")) + '</h2><p class="note">' + esc(t("load_error")) + "</p>");
+      });
+      return;
+    }
     var html = '<h2 class="c-name">' + esc(t("feed_title")) + "</h2>";
     html += '<div class="feed-links"><button type="button" class="link-btn" data-open="' + esc(absUrl("data/feed.xml")) + '">' + esc(t("rss_feed")) + " ↗</button>"
       + '<button type="button" class="link-btn" data-open="' + esc(absUrl("data/changes.json")) + '">JSON ↗</button></div>';
@@ -1292,7 +1317,6 @@
       }
     }).addTo(map);
 
-    var changesReq = loadJson("data/changes.json").catch(function () { return { changes: [] }; });
     loadJson("data/gdacs.json").then(function (d) {
       state.gdacs = d;
       var opt = document.querySelector('#layer option[value="gdacs"]');
@@ -1313,13 +1337,12 @@
       opt.hidden = false; opt.disabled = false;
       if (state.selected) renderSheet(state.selected);
     }).catch(function () { /* слоя нет */ });
-    Promise.all([loadJson("data/world.geojson"), loadJson("data/countries.json"), loadJson("data/meta.json"), changesReq])
+    Promise.all([loadJson("data/world.geojson"), loadJson("data/countries.json"), loadJson("data/meta.json")])
       .then(function (res) {
         state.countries = res[1].countries || {};
         state.meta = res[2];
-        state.changes = res[3].changes || [];
-        var weekAgo = Date.now() - 7 * 864e5;
-        var fresh = state.changes.filter(function (c) { return new Date(c.at).getTime() > weekAgo && c.strength !== "low"; }).length;
+        // Число заметных изменений за неделю считает сборка (output.fresh_week)
+        var fresh = state.meta && state.meta.feed && state.meta.feed.fresh_week;
         if (fresh) document.getElementById("feed-btn").dataset.count = fresh;
         state.layer = L.geoJSON(res[0], {
           style: styleFor,

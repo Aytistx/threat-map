@@ -49,6 +49,7 @@ from threatmap.output import (
     METHODOLOGY_VERSION,
     countries_doc,
     feed_doc,
+    fresh_week,
     published_signals,
     recent_by_country,
     signal_to_public,
@@ -720,6 +721,7 @@ def main(argv: list[str] | None = None) -> int:
             for name, r in runs.items()
         },
         "gdacs": {"ok": gdacs_events is not None},
+        "feed": {"fresh_week": fresh_week(signals, now=now)},
         "inform": {"ok": inform_layer is not None, "release": inform_layer.release}
         if inform_layer is not None
         else {"ok": False},

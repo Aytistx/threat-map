@@ -11,7 +11,7 @@ from threatmap.core.changes import EMPTY_STATE, detect, snapshot, text_flags
 from threatmap.core.models import LevelReading as R
 from threatmap.core.models import SignalKind as K
 from threatmap.core.models import Strength
-from threatmap.output import feed_doc, recent_by_country
+from threatmap.output import feed_doc, fresh_week, recent_by_country
 
 from .conftest import NOW
 from .test_merge_view import adv
@@ -142,6 +142,15 @@ def test_feed_and_recent_by_country() -> None:
     assert [c["country"] for c in feed] == ["MX", "UA"]
     recent = recent_by_country(old + new, now=NOW + timedelta(days=40))
     assert set(recent) == {"MX"}  # UA старше 30 дней
+
+
+def test_fresh_week_counts_recent_non_low_signals() -> None:
+    up = detect(snapshot([adv("us", "UA", R(1))], {}), [adv("us", "UA", R(2))], {}, at=NOW)
+    down = detect(snapshot([adv("us", "MX", R(2))], {}), [adv("us", "MX", R(1))], {}, at=NOW)
+    assert [str(s.strength) for s in up] != ["low"]
+    assert [str(s.strength) for s in down] == ["low"]  # снижение — слабый сигнал, в счётчик не идёт
+    assert fresh_week(up + down, now=NOW + timedelta(days=1)) == len(up)
+    assert fresh_week(up + down, now=NOW + timedelta(days=8)) == 0
 
 
 def test_canada_wording_change_is_not_a_signal() -> None:

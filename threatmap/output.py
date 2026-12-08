@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from threatmap.core.card import source_card_state
-from threatmap.core.models import Advisory, Signal
+from threatmap.core.models import Advisory, Signal, Strength
 from threatmap.core.reasons import REASON_TAGS
 from threatmap.core.view import SCORED_SOURCES, CountryView
 
@@ -114,6 +114,20 @@ def feed_doc(
         "built_at": built_at.isoformat(),
         "changes": [signal_to_public(s, evidence_tr) for s in _feed_signals(signals)],
     }
+
+
+def fresh_week(signals: Iterable[Signal], *, now: datetime) -> int:
+    """Сколько заметных изменений за 7 дней в ленте — число на кнопке «Что изменилось».
+
+    Считаем при сборке, а не в браузере: тогда карте не нужно ждать changes.json (126 КБ),
+    ленту она грузит только по нажатию. Сборка идёт каждый час — счётчик отстаёт не больше.
+    """
+    since = now - timedelta(days=7)
+    return sum(
+        1
+        for s in _feed_signals(signals)
+        if s.detected_at > since and s.strength is not Strength.LOW
+    )
 
 
 def recent_by_country(
