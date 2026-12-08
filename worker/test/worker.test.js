@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { handle } from "../src/index.js";
 import { verifyInitData } from "../src/initdata.js";
-import { defaultSettings, normalizeSettings, parseCommand, pickLang } from "../src/logic.js";
+import { defaultSettings, normalizeSettings, parseCommand, pickLang, refFromStart } from "../src/logic.js";
 import { fakeD1 } from "./fake-d1.js";
 
 const BOT = "123456:TEST-token";
@@ -174,6 +174,37 @@ test("счётчики спроса: нажатия по дням и уника�
   assert.equal(sub.clicks, 3);
   assert.equal(st.notify_me, 1);
   assert.deepEqual(st.by_day.find((d) => d.name === "subscribe"), { name: "subscribe", day: "2026-12-05", n: 3 });
+});
+
+test("refFromStart: только метки из списка", () => {
+  assert.equal(refFromStart("TR_seo"), "seo");
+  assert.equal(refFromStart("seo"), "seo");
+  assert.equal(refFromStart("TR"), null);
+  assert.equal(refFromStart("tr"), null, "код страны строчными — не метка");
+  assert.equal(refFromStart("TR_spam"), null);
+  assert.equal(refFromStart("TR_SEO"), null);
+  assert.equal(refFromStart(""), null);
+  assert.equal(refFromStart(undefined), null);
+});
+
+test("метка источника: первый вход и подписки со страниц для поисковиков видны в статистике", async () => {
+  const e = env();
+  const seo = initData(42, { start_param: "TR_seo" });
+  await app(e, "GET", "/api/me", undefined, seo);
+  assert.equal((await app(e, "POST", "/api/follow", { country: "TR", name: "Turquía" }, seo)).status, 200);
+  // Тот же человек позже открыл карту без метки: метку первого входа не теряем, новая подписка — без метки
+  await app(e, "GET", "/api/me");
+  await app(e, "POST", "/api/follow", { country: "EG", name: "Egipto" });
+  // Старый пользователь пришёл со страницы: он не новый, но подписка засчитывается странице
+  await app(e, "GET", "/api/me", undefined, initData(77));
+  await app(e, "POST", "/api/follow", { country: "TH" }, initData(77, { start_param: "TH_seo" }));
+  // Чужая метка не пишется
+  await app(e, "POST", "/api/follow", { country: "IL" }, initData(88, { start_param: "IL_spam" }));
+  assert.equal(e.DB.raw.prepare("SELECT ref FROM users WHERE chat_id = 42").get().ref, "seo");
+  assert.equal(e.DB.raw.prepare("SELECT ref FROM users WHERE chat_id = 88").get().ref, null);
+  const st = await (await internal(e, "GET", "/internal/stats")).json();
+  assert.deepEqual(st.refs.users, [{ ref: "seo", users: 1 }]);
+  assert.deepEqual(st.refs.subs, [{ ref: "seo", n: 2, users: 2 }]);
 });
 
 // ---------- для Actions ----------

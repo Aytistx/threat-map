@@ -21,6 +21,16 @@ export const CLICK_NAMES = [
   "gate_group",
   "gate_weekly",
 ];
+// Метки источника в start_param: TR_seo — кнопка «Уведомления в Telegram» на странице страны.
+// Только из списка: start_param может прислать кто угодно, база не должна копить мусор
+export const REFS = ["seo"];
+
+/** start_param → метка источника или null: "TR_seo" → "seo", "TR" → null. */
+export function refFromStart(startParam) {
+  const m = /^(?:[A-Za-z]{2}_)?([a-z]{2,16})$/.exec(String(startParam || ""));
+  return m && REFS.includes(m[1]) ? m[1] : null;
+}
+
 export const PLUS_LIMITS = { trips: 10, places: 20, groups: 3, tripCountries: 10, tripDays: 120 };
 export const PLUS_DAYS = 30; // одна оплата Stars — месяц
 

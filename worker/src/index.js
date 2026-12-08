@@ -20,6 +20,7 @@ import {
   parseCommand,
   parseStoredSettings,
   pickLang,
+  refFromStart,
   validateTrip,
 } from "./logic.js";
 
@@ -83,14 +84,15 @@ function plusStars(env) {
 
 // ---------- данные ----------
 
-export async function ensureUser(db, chatId, lang, now) {
-  // Язык обновляем при каждом входе: человек мог сменить язык Telegram или интерфейса карты
+export async function ensureUser(db, chatId, lang, now, ref = null) {
+  // Язык обновляем при каждом входе: человек мог сменить язык Telegram или интерфейса карты.
+  // Метка источника — только при первом входе, повторные заходы её не переписывают
   await db
     .prepare(
-      "INSERT INTO users (chat_id, lang, created_at) VALUES (?1, ?2, ?3) " +
+      "INSERT INTO users (chat_id, lang, created_at, ref) VALUES (?1, ?2, ?3, ?4) " +
         "ON CONFLICT (chat_id) DO UPDATE SET lang = excluded.lang",
     )
-    .bind(chatId, lang, nowIso(now))
+    .bind(chatId, lang, nowIso(now), ref)
     .run();
   return db.prepare("SELECT * FROM users WHERE chat_id = ?1").bind(chatId).first();
 }
@@ -325,7 +327,8 @@ async function handleApp(request, env, path, now) {
   const method = request.method;
   const body = method === "GET" ? {} : (await readJson(request)) || {};
   const lang = pickLang(body.lang || new URL(request.url).searchParams.get("lang") || session.user.language_code);
-  const user = await ensureUser(db, chatId, lang, now);
+  const ref = refFromStart(session.startParam);
+  const user = await ensureUser(db, chatId, lang, now, ref);
   const plan = effectivePlan(user, env, now);
   const ok = async () => json(await freshProfile(db, chatId, env, now));
 
@@ -345,10 +348,10 @@ async function handleApp(request, env, path, now) {
     }
     await db
       .prepare(
-        "INSERT INTO subs (chat_id, country, name, created_at) VALUES (?1, ?2, ?3, ?4) " +
+        "INSERT INTO subs (chat_id, country, name, created_at, ref) VALUES (?1, ?2, ?3, ?4, ?5) " +
           "ON CONFLICT (chat_id, country) DO UPDATE SET name = excluded.name",
       )
-      .bind(chatId, country, cleanName(body.name, country), nowIso(now))
+      .bind(chatId, country, cleanName(body.name, country), nowIso(now), ref)
       .run();
     return ok();
   }
@@ -612,7 +615,7 @@ async function weeklyDue(db, env, now) {
 }
 
 async function stats(db, now) {
-  const [users, subs, counters, uniques, notifyMe, plus, paid, extras] = await db.batch([
+  const [users, subs, counters, uniques, notifyMe, plus, paid, extras, usersRef, subsRef] = await db.batch([
     db.prepare("SELECT COUNT(*) AS n, SUM(blocked) AS blocked FROM users"),
     db.prepare("SELECT COUNT(*) AS n, COUNT(DISTINCT chat_id) AS users FROM subs"),
     db.prepare("SELECT name, day, n FROM counters ORDER BY day DESC LIMIT 200"),
@@ -623,6 +626,8 @@ async function stats(db, now) {
     db.prepare(
       "SELECT (SELECT COUNT(*) FROM trips) AS trips, (SELECT COUNT(*) FROM places) AS places, (SELECT COUNT(*) FROM chat_groups) AS groups_n",
     ),
+    db.prepare("SELECT ref, COUNT(*) AS users FROM users WHERE ref IS NOT NULL GROUP BY ref"),
+    db.prepare("SELECT ref, COUNT(*) AS n, COUNT(DISTINCT chat_id) AS users FROM subs WHERE ref IS NOT NULL GROUP BY ref"),
   ]);
   return {
     users: users.results[0],
@@ -633,6 +638,8 @@ async function stats(db, now) {
     payments: paid.results[0],
     plus_usage: extras.results[0],
     by_day: counters.results,
+    // Источники по меткам start_param: новые пользователи и оформленные подписки
+    refs: { users: usersRef.results, subs: subsRef.results },
   };
 }
 

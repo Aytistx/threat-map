@@ -24,6 +24,7 @@ from threatmap.feeds import describe
 LANGS = ("en", "es", "ru", "uk")
 LANG_NAMES = {"en": "English", "es": "Español", "ru": "Русский", "uk": "Українська"}
 BOT_URL = "https://t.me/triporskipbot"
+BOT_REF = "seo"
 MAX_REGIONS = 4
 MAX_CHANGES = 10
 
@@ -128,25 +129,68 @@ def _footer(strings: Mapping[str, str], built_at: str, lang: str) -> str:
 
 
 def _cta(iso: str, strings: Mapping[str, str]) -> str:
+    # Метка _seo в start_param: воркер (REFS в worker/src/logic.js) отмечает ею новых
+    # пользователей и подписки — так в статистике бота видно, сколько дали эти страницы
     return (
         '<div class="cta">'
         f'<a class="btn" href="../#country={iso}">{escape(strings.get("seo_open_map", ""))}</a>'
-        f'<a class="btn alt" href="{BOT_URL}?startapp={iso}">{escape(strings.get("seo_follow", ""))}</a>'
+        f'<a class="btn alt" href="{BOT_URL}?startapp={iso}_{BOT_REF}">{escape(strings.get("seo_follow", ""))}</a>'
         "</div>"
     )
 
 
+def _parts_level(src: Mapping[str, Any]) -> int | None:
+    """Уровень районов: официальный (partial_level), иначе строжайшая фраза о районах.
+
+    Фразы о районах — эвристика (core/regions.py), но без них у NL/NZ/AT «Обычные меры»
+    при запрете ехать в приграничье читались бы как оценка всей страны.
+    """
+    partial = src.get("partial_level")
+    if isinstance(partial, int):
+        return partial
+    regions = src.get("regions")
+    levels = (
+        [r.get("level") for r in regions if isinstance(r, Mapping)]
+        if isinstance(regions, list)
+        else []
+    )
+    known = [lvl for lvl in levels if isinstance(lvl, int)]
+    return max(known) if known else None
+
+
+def _regions_only(src: Mapping[str, Any]) -> bool:
+    """Строже у МИДа только районы — как в карточке карты (там проверка по partial_level)."""
+    level, parts = src.get("level"), _parts_level(src)
+    return parts is not None and (level is None or (isinstance(level, int) and parts > level))
+
+
 def _source_block(src: Mapping[str, Any], strings: Mapping[str, str], lang: str) -> str:
     key = str(src.get("src") or "")
-    parts = [
-        f'<section class="src l{src.get("level")}"><h3>{escape(strings.get(f"src_{key}", key))}</h3>'
-    ]
+    level, partial = src.get("level"), src.get("partial_level")
+    # Цвет полосы — как в карточке карты: при предупреждении только по районам — уровень районов
+    shown = _parts_level(src) if _regions_only(src) else level
+    parts = [f'<section class="src l{shown}"><h3>{escape(strings.get(f"src_{key}", key))}</h3>']
     state = src.get("state")
-    if src.get("level") is not None:
-        line = escape(_level(strings, src.get("level")))
-        if src.get("raw"):
-            line += f' <span class="raw">· {escape(strings.get("source_level", ""))}: {escape(str(src["raw"]))}</span>'
-        parts.append(f'<p class="lvl">{line}</p>')
+    raw = (
+        f' <span class="raw">· {escape(strings.get("source_level", ""))}: {escape(str(src["raw"]))}</span>'
+        if src.get("raw")
+        else ""
+    )
+    if _regions_only(src):
+        # Строже только районы (UK по Турции: страна 0, юго-восток 2): «Обычные меры» без
+        # пояснения читаются как оценка всей страны — поэтому крупно районы и явная фраза
+        parts.append(
+            f'<p class="lvl">▨ {escape(_fill(strings.get("regional_level", ""), level=_level(strings, _parts_level(src))))}{raw}</p>'
+            f'<p class="note">{escape(_fill(strings.get("seo_regions_only", ""), level=_level(strings, level)))}</p>'
+        )
+    elif level is not None:
+        parts.append(f'<p class="lvl">{escape(_level(strings, level))}{raw}</p>')
+        if partial is not None:
+            parts.append(
+                f'<p class="note">▨ {escape(_fill(strings.get("regional_level", ""), level=_level(strings, partial)))}</p>'
+            )
+        elif src.get("has_partial"):
+            parts.append(f'<p class="note">▨ {escape(strings.get("partial_unknown", ""))}</p>')
     if state == "no_risks":
         parts.append(f'<p class="note">{escape(strings.get("src_no_risks", ""))}</p>')
     tr = src.get("excerpt_tr") if isinstance(src.get("excerpt_tr"), Mapping) else {}
@@ -200,6 +244,8 @@ def country_page(
         lead += " · " + escape(
             _fill(strings.get("seo_strictest", ""), level=_level(strings, strictest))
         )
+    if any(_regions_only(s) for s in sources):
+        lead += f'<br><span class="note">▨ {escape(strings.get("partial_note", ""))}</span>'
     html = [
         _head(
             lang=lang,

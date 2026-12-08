@@ -24,6 +24,8 @@ collect.yml (`threatmap/notify.py`), а не воркер: у бесплатно
   рассылка — шаги `step_*` в `threatmap/notify.py`. Оплата Telegram Stars выключена, пока нет спроса
   (переменная репозитория `PAYMENTS_ENABLED=1` включает). Plus без оплаты — секрет `PLUS_CHAT_IDS`.
   Срочное (призыв уехать, эвакуация, посольство, рост сводного уровня) за оплату не прятать.
+- Метки источника: `start_param` вида `TR_seo` → `users.ref` (первый вход) и `subs.ref` (миграция 0003).
+  Допустимые метки — `REFS` в `worker/src/logic.js`; метку воркер берёт из подписанного initData, не из тела запроса.
 
 ## Коммиты
 - Автор — владелец репозитория: `git config user.name "Aytistx"`, `user.email "192043167+Aytistx@users.noreply.github.com"`.

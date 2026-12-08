@@ -1091,10 +1091,12 @@
     if (m && m[1] !== state.selected) openCountry(m[1]);
   }
 
-  // Ссылка t.me/<бот>?startapp=TR открывает Mini App с параметром — сразу на нужной стране
+  // Ссылка t.me/<бот>?startapp=TR открывает Mini App с параметром — сразу на нужной стране.
+  // TR_seo — то же со страницы для поисковиков: метку читает воркер из подписанного initData
   function openFromStartParam() {
     var p = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
-    if (p && /^[A-Za-z]{2}$/.test(p) && !/country=/.test(location.hash)) openCountry(p.toUpperCase());
+    var m = p && /^([A-Za-z]{2})(?:_[a-z]{2,16})?$/.exec(p);
+    if (m && !/country=/.test(location.hash)) openCountry(m[1].toUpperCase());
   }
 
   function closeSheet() {

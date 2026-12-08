@@ -40,6 +40,15 @@ jobs:
               f"- Plus сейчас: {s['plus_users']}; оплат: {s['payments']['n']} на {s['payments']['stars']} ⭐",
               f"- Ждут открытия Plus («Сообщить, когда откроется»): {s['notify_me']}",
               f"- Использование Plus: поездок {s['plus_usage']['trips']}, мест {s['plus_usage']['places']}, групп {s['plus_usage']['groups_n']}",
+          ]
+          # Метки источника (start_param): seo — кнопка на страницах стран для поисковиков
+          refs = s.get("refs") or {}
+          ref_users = {r["ref"]: r["users"] for r in refs.get("users", [])}
+          for r in refs.get("subs", []):
+              lines.append(f"- Метка «{r['ref']}»: новых пользователей {ref_users.pop(r['ref'], 0)}, подписок {r['n']} у {r['users']} человек")
+          for ref, n in ref_users.items():
+              lines.append(f"- Метка «{ref}»: новых пользователей {n}, подписок 0")
+          lines += [
               "", "| Нажатие | Людей | Нажатий |", "|---|---|---|",
           ]
           lines += [f"| {c['name']} | {c['users']} | {c['clicks']} |" for c in sorted(s["clicks"], key=lambda c: -c["clicks"])]
