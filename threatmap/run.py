@@ -38,6 +38,7 @@ from threatmap.adapters import (
     uk_fcdo,
     us_state,
 )
+from threatmap.core import districts
 from threatmap.core.changes import State, detect, parser_changed, snapshot
 from threatmap.core.health import update_health
 from threatmap.core.history import level_history
@@ -68,6 +69,7 @@ log = logging.getLogger("threatmap")
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "countries.json"
+DISTRICTS = ROOT / "config" / "districts.json"
 TRANSLATION_CACHE = ROOT / ".cache" / "translations.json"
 USER_AGENT = "threat-map/0.2 (+https://github.com/Aytistx/threat-map)"
 SITE_URL = "https://aytistx.github.io/threat-map/"
@@ -453,6 +455,19 @@ def _attach_history(
         }
 
 
+def _attach_districts(details: dict[str, dict[str, Any]], views: dict[str, CountryView]) -> None:
+    """Карта районов для стран из config/districts.json (пилот 08.12.2026: TR EG TH MX IN)."""
+    raw = json.loads(DISTRICTS.read_text(encoding="utf-8"))
+    for code, rules in districts.rules_from_config(raw).items():
+        view = views.get(code)
+        if view is None or code not in details:
+            continue
+        doc = districts.build(rules, {a.source: a.regions for a in view.advisories})
+        details[code]["districts"] = {**doc, "checked": raw["checked"]}
+        if doc["stale"]:
+            log.warning("районы %s: тексты МИДов изменились, не рисуем: %s", code, doc["stale"])
+
+
 def _write_country_files(directory: Path, details: dict[str, dict[str, Any]]) -> None:
     # Старые файлы стран, которых больше нет в данных, иначе карта откроет устаревшую карточку
     if directory.exists():
@@ -699,6 +714,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     summary, details = split_countries_doc(full_doc)
     _attach_history(details, views, signals, since, now)
+    _attach_districts(details, views)
     _write_json(args.out / "countries.json", summary)
     _write_country_files(args.out / "country", details)
     _write_json(args.out / "changes.json", feed_doc(signals, built_at=now, evidence_tr=evidence_tr))

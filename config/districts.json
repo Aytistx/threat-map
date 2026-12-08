@@ -1,0 +1,665 @@
+{
+  "checked": "2026-12-08",
+  "note": "Ручная привязка фраз МИДов к провинциям (ISO 3166-2, Natural Earth admin-1). full — вся провинция, part — часть (полоса у границы, часть провинции, кроме городов). skip — фраза известна, но на провинции не ложится. Перепроверять, когда районы МИДа помечены stale.",
+  "countries": {
+    "TR": [
+      {
+        "src": "us",
+        "match": "Do not travel to the border region with Syria and Iraq",
+        "provinces": {
+          "TR-31": "part",
+          "TR-79": "part",
+          "TR-27": "part",
+          "TR-63": "part",
+          "TR-47": "part",
+          "TR-73": "part",
+          "TR-30": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all travel to within 10km of the border with Syria",
+        "provinces": {
+          "TR-31": "part",
+          "TR-79": "part",
+          "TR-27": "part",
+          "TR-63": "part",
+          "TR-47": "part",
+          "TR-73": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is rood voor het grensgebied tussen Turkije en Syrië",
+        "provinces": {
+          "TR-31": "part",
+          "TR-79": "part",
+          "TR-27": "part",
+          "TR-63": "part",
+          "TR-47": "part",
+          "TR-73": "part",
+          "TR-30": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "Kleurcode oranje geldt voor de provincies Şırnak en Hakkari",
+        "provinces": {
+          "TR-73": "full",
+          "TR-30": "full"
+        }
+      },
+      {
+        "src": "tw",
+        "match": "土耳其東南部省份與敘利亞交界10公里內區域",
+        "provinces": {
+          "TR-31": "part",
+          "TR-79": "part",
+          "TR-27": "part",
+          "TR-63": "part",
+          "TR-47": "part",
+          "TR-73": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Regionale Reisewarnung (Sicherheitsstufe 4 von 4) gilt für Reisen in Gebiete die sich weniger als 10 km",
+        "provinces": {
+          "TR-31": "part",
+          "TR-79": "part",
+          "TR-27": "part",
+          "TR-63": "part",
+          "TR-47": "part",
+          "TR-73": "part",
+          "TR-30": "part",
+          "TR-65": "part",
+          "TR-04": "part",
+          "TR-76": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Hohes Sicherheitsrisiko (Sicherheitsstufe 3 von 4) Gefahr von Terroranschlägen in den Ballungszentren",
+        "skip": "крупные города не перечислены"
+      }
+    ],
+    "EG": [
+      {
+        "src": "us",
+        "match": "government employees must travel with licensed tour groups",
+        "provinces": {
+          "EG-MT": "part",
+          "EG-WAD": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all travel to within 20km of the Egypt-Libya border",
+        "provinces": {
+          "EG-MT": "part",
+          "EG-WAD": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all travel to the North Sinai Governorate",
+        "provinces": {
+          "EG-SIN": "full"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the northern part of the South Sinai Governorate",
+        "provinces": {
+          "EG-JS": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the Ismailiyah Governorate east of the Suez Canal",
+        "provinces": {
+          "EG-IS": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the area west of the Nile Valley",
+        "provinces": {
+          "EG-MT": "part",
+          "EG-WAD": "part",
+          "EG-GZ": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the Hala’ib Triangle",
+        "provinces": {
+          "EG-BA": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Siehe Aktuelles Vor Reisen in den Norden der Sinai-Halbinsel",
+        "provinces": {
+          "EG-SIN": "full",
+          "EG-JS": "part",
+          "EG-MT": "part",
+          "EG-WAD": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Sinai-Halbinsel Vor Reisen in den Norden der Sinai-Halbinsel",
+        "provinces": {
+          "EG-SIN": "full",
+          "EG-JS": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Übrige Landesteile Vor Reisen in entlegene Gebiete der Sahara",
+        "provinces": {
+          "EG-MT": "part",
+          "EG-WAD": "part",
+          "EG-ASN": "part",
+          "EG-BA": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is rood voor Noord-Sinaï",
+        "provinces": {
+          "EG-SIN": "full",
+          "EG-MT": "part",
+          "EG-WAD": "part",
+          "EG-ASN": "part",
+          "EG-BA": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "Kleurcode oranje geldt voor het westen van Egypte",
+        "provinces": {
+          "EG-MT": "part",
+          "EG-WAD": "part",
+          "EG-GZ": "part",
+          "EG-JS": "part",
+          "EG-BA": "part"
+        }
+      },
+      {
+        "src": "tw",
+        "match": "埃及 - 西奈半島",
+        "provinces": {
+          "EG-SIN": "full",
+          "EG-JS": "full"
+        }
+      },
+      {
+        "src": "tw",
+        "match": "與利比亞及蘇丹邊境",
+        "provinces": {
+          "EG-MT": "part",
+          "EG-WAD": "part",
+          "EG-ASN": "part",
+          "EG-BA": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Regionale Reisewarnung Sicherheitsstufe 4 (von 4) gilt für den Norden der Sinai-Halbinsel",
+        "provinces": {
+          "EG-SIN": "full",
+          "EG-JS": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Hohes Sicherheitsrisiko Sicherheitsstufe 3 (von 4) gilt für das Innere des Südsinai",
+        "provinces": {
+          "EG-JS": "part"
+        }
+      }
+    ],
+    "TH": [
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to parts of the south, near the Thailand-Malaysia border",
+        "provinces": {
+          "TH-94": "full",
+          "TH-95": "full",
+          "TH-96": "full",
+          "TH-90": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to areas within 20km of the land border with Cambodia",
+        "provinces": {
+          "TH-23": "part",
+          "TH-22": "part",
+          "TH-27": "part",
+          "TH-31": "part",
+          "TH-32": "part",
+          "TH-33": "part",
+          "TH-34": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Vor Reisen in das Grenzgebiet (20 km zum Grenzverlauf) zu Kambodscha",
+        "provinces": {
+          "TH-23": "part",
+          "TH-22": "part",
+          "TH-27": "part",
+          "TH-31": "part",
+          "TH-32": "part",
+          "TH-33": "part",
+          "TH-34": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Von Reisen in die Provinzen Narathiwat, Yala und Pattani",
+        "provinces": {
+          "TH-94": "full",
+          "TH-95": "full",
+          "TH-96": "full",
+          "TH-90": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is rood voor de strook van 5 kilometer",
+        "provinces": {
+          "TH-23": "part",
+          "TH-22": "part",
+          "TH-27": "part",
+          "TH-31": "part",
+          "TH-32": "part",
+          "TH-33": "part",
+          "TH-34": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "Kleurcode oranje geldt voor de strook van 5 tot 20 kilometer",
+        "provinces": {
+          "TH-23": "part",
+          "TH-22": "part",
+          "TH-27": "part",
+          "TH-31": "part",
+          "TH-32": "part",
+          "TH-33": "part",
+          "TH-34": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode is ook oranje voor het zuidelijkste deel van Thailand",
+        "provinces": {
+          "TH-94": "part",
+          "TH-95": "part",
+          "TH-96": "part",
+          "TH-90": "part",
+          "TH-57": "part",
+          "TH-50": "part",
+          "TH-58": "part",
+          "TH-63": "part",
+          "TH-71": "part",
+          "TH-70": "part",
+          "TH-76": "part",
+          "TH-77": "part",
+          "TH-86": "part",
+          "TH-85": "part"
+        }
+      },
+      {
+        "src": "nz",
+        "match": "Follow the advice of local authorities and do not travel within 50 kilometres of the Thailand-Cambodia border",
+        "provinces": {
+          "TH-23": "part",
+          "TH-22": "part",
+          "TH-27": "part",
+          "TH-31": "part",
+          "TH-32": "part",
+          "TH-33": "part",
+          "TH-34": "part"
+        }
+      },
+      {
+        "src": "tw",
+        "match": "泰國烏汶府",
+        "provinces": {
+          "TH-23": "full",
+          "TH-22": "full",
+          "TH-27": "full",
+          "TH-31": "full",
+          "TH-32": "full",
+          "TH-33": "full",
+          "TH-34": "full"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Regionale Reisewarnung (Sicherheitsstufe 4 von 4) gilt für die Provinzen Narathiwat",
+        "provinces": {
+          "TH-94": "full",
+          "TH-95": "full",
+          "TH-96": "full",
+          "TH-90": "part",
+          "TH-23": "part",
+          "TH-22": "part",
+          "TH-27": "part",
+          "TH-31": "part",
+          "TH-32": "part",
+          "TH-33": "part",
+          "TH-34": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Hohes Sicherheitsrisiko (Sicherheitsstufe 3 von 4) gilt für die Inseln Ko Chang",
+        "provinces": {
+          "TH-23": "part"
+        }
+      },
+      {
+        "src": "jp",
+        "match": "タイ・カンボジア国境付近では",
+        "provinces": {
+          "TH-23": "part",
+          "TH-22": "part",
+          "TH-27": "part",
+          "TH-31": "part",
+          "TH-32": "part",
+          "TH-33": "part",
+          "TH-34": "part"
+        }
+      }
+    ],
+    "MX": [
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the city of Tijuana",
+        "provinces": {
+          "MX-BCN": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the city of Tecate",
+        "provinces": {
+          "MX-BCN": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Chihuahua",
+        "provinces": {
+          "MX-CHH": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Sinaloa",
+        "provinces": {
+          "MX-SIN": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Tamaulipas",
+        "provinces": {
+          "MX-TAM": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Zacatecas",
+        "provinces": {
+          "MX-ZAC": "full"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the areas south-west of road 45D",
+        "provinces": {
+          "MX-GUA": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Michoacán",
+        "provinces": {
+          "MX-MIC": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the areas south and south-west of Lake Chapala",
+        "provinces": {
+          "MX-JAL": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the northern municipalities of",
+        "provinces": {
+          "MX-JAL": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Colima",
+        "provinces": {
+          "MX-COL": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Guerrero",
+        "provinces": {
+          "MX-GRO": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to within 40km of the Guatemalan border",
+        "provinces": {
+          "MX-CHP": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel on Federal Highway 199",
+        "provinces": {
+          "MX-CHP": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Von Reisen in folgende Regionen wird dringend abgeraten",
+        "provinces": {
+          "MX-COL": "full",
+          "MX-GRO": "part",
+          "MX-MIC": "part",
+          "MX-SIN": "part",
+          "MX-TAM": "part",
+          "MX-ZAC": "part",
+          "MX-JAL": "part",
+          "MX-GUA": "part",
+          "MX-BCN": "part",
+          "MX-SON": "part",
+          "MX-CHH": "part",
+          "MX-COA": "part",
+          "MX-NLE": "part"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Bundesstaat Chiapas: Von Reisen in das Grenzgebiet zu Guatemala",
+        "provinces": {
+          "MX-CHP": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies is rood voor de actieve vulkanen",
+        "skip": "зона вокруг вулканов — несколько км; провинция целиком (в т. ч. штат Мехико) сильно преувеличила бы"
+      },
+      {
+        "src": "nl",
+        "match": "Kleurcode oranje geldt voor meerdere deelstaten",
+        "skip": "штаты не перечислены"
+      },
+      {
+        "src": "at",
+        "match": "Hohes Sicherheitsrisiko (Sicherheitsstufe 3 von 4) gilt in den Grenzregionen zu den USA",
+        "provinces": {
+          "MX-BCN": "part",
+          "MX-SON": "part",
+          "MX-CHH": "part",
+          "MX-COA": "part",
+          "MX-NLE": "part",
+          "MX-TAM": "part"
+        }
+      },
+      {
+        "src": "jp",
+        "match": "タマウリパス州は",
+        "provinces": {
+          "MX-TAM": "full"
+        }
+      },
+      {
+        "src": "jp",
+        "match": "犯罪組織内の派閥や犯罪組織間の勢力争い等により",
+        "skip": "штат во фразе не назван"
+      }
+    ],
+    "IN": [
+      {
+        "src": "uk",
+        "match": "FCDO advises against all travel within 10km of the India-Pakistan border",
+        "provinces": {
+          "IN-PB": "part",
+          "IN-RJ": "part",
+          "IN-GJ": "part",
+          "IN-JK": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all travel to the Union Territory of Jammu and Kashmir",
+        "provinces": {
+          "IN-JK": "part"
+        }
+      },
+      {
+        "src": "uk",
+        "match": "FCDO advises against all but essential travel to the state of Manipur",
+        "provinces": {
+          "IN-MN": "full"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Siehe Aktuelles Vor Reisen nach Jammu und Kaschmir",
+        "provinces": {
+          "IN-JK": "full"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Von Reisen nach Manipur",
+        "provinces": {
+          "IN-MN": "full"
+        }
+      },
+      {
+        "src": "de",
+        "match": "Von Reisen in das unmittelbare Grenzgebiet zu Pakistan",
+        "provinces": {
+          "IN-PB": "part",
+          "IN-RJ": "part",
+          "IN-GJ": "part",
+          "IN-JK": "part"
+        }
+      },
+      {
+        "src": "nl",
+        "match": "De kleurcode van het reisadvies van India is rood",
+        "provinces": {
+          "IN-JK": "full",
+          "IN-MN": "full",
+          "IN-PB": "part",
+          "IN-RJ": "part",
+          "IN-GJ": "part"
+        },
+        "note": "Aksai Chin не входит в полигон Ладакха (Natural Earth, границы де-факто) — не рисуем"
+      },
+      {
+        "src": "nl",
+        "match": "Kleurcode oranje geldt voor het grensgebied tussen India en Myanmar",
+        "provinces": {
+          "IN-MZ": "full",
+          "IN-NL": "full",
+          "IN-AR": "part",
+          "IN-MN": "part",
+          "IN-WB": "part",
+          "IN-AS": "part",
+          "IN-ML": "part",
+          "IN-TR": "part",
+          "IN-LA": "part",
+          "IN-HP": "part",
+          "IN-UT": "part",
+          "IN-SK": "part",
+          "IN-CT": "part",
+          "IN-JH": "part"
+        }
+      },
+      {
+        "src": "tw",
+        "match": "印度-鄰近巴基斯坦地區",
+        "provinces": {
+          "IN-PB": "part",
+          "IN-RJ": "part",
+          "IN-GJ": "part",
+          "IN-JK": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Regionale Reisewarnung Sicherheitsstufe 4 (von 4) gilt für Jammu und Kaschmir",
+        "provinces": {
+          "IN-JK": "full",
+          "IN-MN": "full",
+          "IN-PB": "part",
+          "IN-RJ": "part",
+          "IN-GJ": "part"
+        }
+      },
+      {
+        "src": "at",
+        "match": "Hohes Sicherheitsrisiko Sicherheitsstufe 3 (von 4) in westlichen Landesteilen von Ladakh",
+        "provinces": {
+          "IN-LA": "part",
+          "IN-HP": "part",
+          "IN-UT": "part",
+          "IN-SK": "part",
+          "IN-AR": "part",
+          "IN-CT": "part",
+          "IN-JH": "part"
+        }
+      },
+      {
+        "src": "jp",
+        "match": "インド北東部のメガラヤ州では",
+        "provinces": {
+          "IN-ML": "part"
+        }
+      }
+    ]
+  }
+}

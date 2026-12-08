@@ -20,7 +20,8 @@
   var GDACS_COLORS = { Green: "#3f9a5c", Orange: "#e3892b", Red: "#c4352b" };
   var GDACS_RADIUS = { Green: 4, Orange: 7, Red: 9 };
   var state = { lang: "en", view: "consensus", details: {}, detailErrors: {}, inform: null, gdacs: null, gdacsLayer: null, countries: {}, meta: null, layer: null, selected: null,
-    map: null, layersByIso: {}, changes: null, panel: null, query: "", listSort: "risk" };
+    map: null, layersByIso: {}, changes: null, panel: null, query: "", listSort: "risk",
+    admin1: {}, districtLayer: null };
 
   // ---- язык ----
   function storageGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -215,6 +216,7 @@
   function showPanel(name, html) {
     state.selected = null;
     state.panel = name;
+    clearDistricts();
     if (state.layer) state.layer.setStyle(styleFor);
     var body = document.getElementById("sheet-body");
     body.innerHTML = html;
@@ -509,9 +511,89 @@
     });
   }
 
+  // ---- карта районов (пилот: TR EG TH MX IN) ----
+  // Провинции из фраз МИДов (config/districts.json, привязка вручную — эвристика).
+  // Рисуются поверх страны, пока открыта её карточка и выбран слой МИДов
+  function provinceName(iso, code) {
+    var geo = state.admin1[iso];
+    var f = geo && geo.features && geo.features.find(function (x) { return x.properties.code === code; });
+    return f ? (f.properties.name[state.lang] || f.properties.name.en) : code;
+  }
+
+  function loadAdmin1(iso) {
+    if (state.admin1[iso]) return;
+    state.admin1[iso] = { loading: true };
+    loadJson("data/admin1/" + iso + ".geojson").then(function (d) {
+      state.admin1[iso] = d;
+    }, function () {
+      state.admin1[iso] = { failed: true };
+    }).then(function () {
+      if (state.selected === iso) renderSheet(iso);
+    });
+  }
+
+  function clearDistricts() {
+    if (state.districtLayer && state.map) state.map.removeLayer(state.districtLayer);
+    state.districtLayer = null;
+  }
+
+  function syncDistricts() {
+    clearDistricts();
+    var iso = state.selected;
+    var c = iso && state.details[iso];
+    var d = c && c.districts;
+    if (!d || !state.map || (state.view !== "consensus" && state.view !== "max")) return;
+    var codes = Object.keys(d.provinces || {});
+    if (!codes.length) return;
+    var geo = state.admin1[iso];
+    if (!geo) { loadAdmin1(iso); return; }
+    if (!geo.features) return;
+    var edge = getComputedStyle(document.documentElement).getPropertyValue("--land-edge").trim() || "#fff";
+    state.districtLayer = L.geoJSON({ type: "FeatureCollection", features: geo.features.filter(function (f) {
+      return d.provinces[f.properties.code];
+    }) }, {
+      style: function (f) {
+        var p = d.provinces[f.properties.code];
+        return { fillColor: p.part ? "url(#hatch-" + p.level + ")" : COLORS[p.level], fillOpacity: 0.95, color: edge, weight: 0.8, opacity: 1 };
+      },
+      onEachFeature: function (f, layer) {
+        var p = d.provinces[f.properties.code];
+        layer.bindTooltip(esc(provinceName(iso, f.properties.code)) + " — " + esc(t("level_" + p.level))
+          + (p.part ? " (" + esc(t("district_part")) + ")" : ""), { sticky: true });
+      }
+    }).addTo(state.map);
+  }
+
+  function districtsBlock(iso, c) {
+    var d = c.districts;
+    if (!d) return "";
+    var codes = Object.keys(d.provinces || {});
+    if (!codes.length && !(d.stale && d.stale.length)) return "";
+    var geo = state.admin1[iso];
+    if (codes.length && !geo) loadAdmin1(iso);
+    var html = "<h3>" + esc(t("districts_title")) + "</h3>";
+    [3, 2, 1].forEach(function (lvl) {
+      var here = codes.filter(function (k) { return d.provinces[k].level === lvl; })
+        .sort(function (a, b) { return provinceName(iso, a).localeCompare(provinceName(iso, b), state.lang); });
+      if (!here.length) return;
+      html += '<div class="district-row"><span class="reg-level" data-level="' + lvl + '">' + esc(t("level_" + lvl)) + "</span> "
+        + here.map(function (k) {
+          var p = d.provinces[k];
+          var who = p.by.filter(function (b) { return b.level === lvl; }).map(function (b) { return t("src_short_" + b.src); }).join(", ");
+          return '<span class="district" title="' + esc(who) + '">' + (p.part ? "▨ " : "") + esc(provinceName(iso, k)) + "</span>";
+        }).join(", ") + "</div>";
+    });
+    if (d.stale && d.stale.length) {
+      html += '<p class="note">' + esc(t("districts_stale", { src: d.stale.map(function (s) { return t("src_short_" + s); }).join(", ") })) + "</p>";
+    }
+    html += '<p class="note">' + esc(t("districts_note", { date: formatDate(d.checked) })) + "</p>";
+    return html;
+  }
+
   function renderSheet(iso) {
     var c = state.details[iso];
     var body = document.getElementById("sheet-body");
+    clearDistricts();
     var html = countryHead(iso);
     if (!c && state.countries[iso]) {
       html += '<p class="note">' + esc(t(state.detailErrors[iso] ? "load_error" : "loading")) + "</p>";
@@ -555,6 +637,7 @@
     html += gdacsBlock(iso);
     html += informBlock(iso);
 
+    html += districtsBlock(iso, c);
     html += historyBlock(c);
 
     if (c.changes && c.changes.length) {
@@ -621,6 +704,7 @@
       + esc(t("rss_country")) + " ↗</button>"
       + '<button type="button" class="link-btn" data-copy="' + esc(countryLink(iso)) + '">' + esc(t("copy_link")) + "</button></div>";
     body.innerHTML = html;
+    syncDistricts();
     bindChangeLinks(body);
     bindShare(body);
     Array.prototype.forEach.call(body.querySelectorAll("[data-toggle]"), function (btn) {
@@ -1157,6 +1241,7 @@
   function closeSheet() {
     state.selected = null;
     state.panel = null;
+    clearDistricts();
     var sheet = document.getElementById("sheet");
     sheet.classList.remove("open");
     sheet.setAttribute("aria-hidden", "true");
