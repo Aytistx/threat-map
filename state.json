@@ -3023,7 +3023,7 @@
 "excerpt_hash": "1bc37ab49bd7c7955305345fea63293f8c0aad113c0551a91b806988d9301f4c",
 "flags": [],
 "has_partial": false,
-"level": 0,
+"level": 2,
 "partial_level": null
 },
 "de:AF": {
@@ -3153,7 +3153,7 @@
 "excerpt_hash": "ac63c34f16e765188f855944152c47a92291f2064186a7a822b967da174c080b",
 "flags": [],
 "has_partial": false,
-"level": 0,
+"level": 2,
 "partial_level": null
 },
 "de:BI": {
@@ -3186,9 +3186,9 @@
 "excerpt": "Von Reisen in die Region Chapare im Departamento Cochabamba, einschließlich Villa Tunari und der Routen 4 und 24, die Chapare durchqueren, wird dringend abgeraten. Von Reisen in die Grenzregion zu Brasilien im Departamento Santa Cruz wird abgeraten. Lassen Sie bei Reisen nach Bolivien besondere…",
 "excerpt_hash": "fa1459ecad9dd4d8b407d8fc18ef7523742b207508b212d9ca5b6563d7edeff6",
 "flags": [],
-"has_partial": false,
+"has_partial": true,
 "level": 0,
-"partial_level": null
+"partial_level": 2
 },
 "de:BR": {
 "excerpt": "Von Reisen in die unmittelbaren Grenzgebiete zu Venezuela wird abgeraten. Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Innenpolitische Lage; Aufgrund der andauernden Krise in Venezuela und damit verbundener Bandenkriminalität, Schmuggel und Flüchtlingen sowie begrenzter Präsenz von…",
@@ -3341,7 +3341,7 @@
 "excerpt_hash": "b5643657052796e118dbf7a96c7013ec0df3c8ff46781a91930821d8c8a49788",
 "flags": [],
 "has_partial": false,
-"level": 0,
+"level": 2,
 "partial_level": null
 },
 "de:CV": {
@@ -3412,9 +3412,9 @@
 "excerpt": "Ausnahmezustand; In den Provinzen El Oro, Esmeraldas, Guayas, Los Ríos, Manabí, Pichincha, Santa Elena und Santo Domingo gilt der Ausnahmezustand weiterhin. Kurzfristige Änderungen sind jederzeit möglich. Im ganzen Land kann es durch Straßensperren, Polizei- und Militärkontrollen zu erheblichen…",
 "excerpt_hash": "171e1389c1735b7c8273bbd615767de400009c3201d9af5b74a8f1a206dac0f7",
 "flags": [],
-"has_partial": false,
+"has_partial": true,
 "level": 0,
-"partial_level": null
+"partial_level": 2
 },
 "de:EE": {
 "excerpt": "Grenzschließung zwischen Estland und der Russischen Föderation; Seit 1. Dezember 2026 sind alle Grenzübergänge in die Russische Föderation für den Personen- und Kfz-Verkehr geschlossen. Eine Überprüfung der Maßnahme ist nach spätestens sechs Monaten vorgesehen. Die estnischen Behörden weisen…",
@@ -3769,7 +3769,7 @@
 "excerpt_hash": "65bf102a613d79f76470394fadc06d99f206d9845c7eaab9db5624160aa57e7b",
 "flags": [],
 "has_partial": false,
-"level": 0,
+"level": 2,
 "partial_level": null
 },
 "de:KR": {
@@ -3785,7 +3785,7 @@
 "excerpt_hash": "7fc7e5f6dc0a28cf035e9700d9bddf69c1bfcda44b4738f233282a078fa6b1ab",
 "flags": [],
 "has_partial": false,
-"level": 0,
+"level": 2,
 "partial_level": null
 },
 "de:KZ": {
@@ -3888,9 +3888,9 @@
 "excerpt": "Von Reisen in das Gebiet der Westsahara sowie in die unmittelbare Grenzregion mit Algerien wird dringend abgeraten. Terrorismus; Trotz erheblicher Sicherheitsmaßnahmen besteht das Risiko terroristischer Angriffe. Vermeiden Sie, alleine und abseits von Straßen zu reisen. Unternehmen Sie…",
 "excerpt_hash": "a50ee26f4e4e5c04fdc348051173532b956500ba025503b7eca44ed682cc4fc6",
 "flags": [],
-"has_partial": false,
+"has_partial": true,
 "level": 0,
-"partial_level": null
+"partial_level": 2
 },
 "de:MC": {
 "excerpt": "Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Kriminalität; Monaco hat eine im Vergleich zur Einwohnerzahl hohe Dichte an Sicherheitskräften. Die Allgemeinkriminalität ist relativ niedrig. Bewahren Sie Geld, Ausweise, Führerschein und andere wichtige Dokumente sicher auf; speichern…",
@@ -3904,9 +3904,9 @@
 "excerpt": "Von Reisen nach Transnistrien wird abgeraten. Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Innenpolitische Lage; Die innenpolitische Lage in der Republik Moldau ist derzeit stabil. Dies gilt auch für die Sicherheitslage. Informieren Sie sich regelmäßig zur Lageentwicklung. Meiden…",
 "excerpt_hash": "9e6485660acedfbf515e69ff1ec8c448f06cdc84944f661aad23028bf4c03c1a",
 "flags": [],
-"has_partial": false,
+"has_partial": true,
 "level": 0,
-"partial_level": null
+"partial_level": 2
 },
 "de:ME": {
 "excerpt": "Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Innenpolitische Lage; Die Lage im gesamten Land ist insgesamt ruhig. Es kann jedoch vereinzelt zu Protesten und Demonstrationen in der Hauptstadt Podgorica und in deren Folge zu Verkehrsbehinderungen kommen. Informieren Sie sich ggf.…",
@@ -4126,9 +4126,9 @@
 "excerpt": "Von Reisen in die Exklave Musandam an der Straße von Hormuz und in die unmittelbare Grenzregion zu Jemen wird abgeraten. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge…",
 "excerpt_hash": "e408ed920246d1a3807c67183e18985eb242502e36367112a0e80179d954db5c",
 "flags": [],
-"has_partial": false,
+"has_partial": true,
 "level": 0,
-"partial_level": null
+"partial_level": 2
 },
 "de:PA": {
 "excerpt": "Von Reisen in den Osten und Süden der Urwaldprovinz Darién südlich von Yaviza, insbesondere im Grenzgebiet zu Kolumbien, wird dringend abgeraten. Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Innenpolitische Lage; Die Lage im Land ist insgesamt ruhig. Demonstrationen, Proteste und…",
@@ -4215,7 +4215,7 @@
 "excerpt_hash": "7a2a32a22247698c90294b887e6fa07bdbeee898759d3a208affdebd96973072",
 "flags": [],
 "has_partial": false,
-"level": 0,
+"level": 2,
 "partial_level": null
 },
 "de:RO": {
@@ -6523,13 +6523,6 @@
 "partial_level": 1
 },
 "jp:KN": {
-"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-"flags": [],
-"has_partial": false,
-"level": 0,
-"partial_level": null
-},
-"jp:KP": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "flags": [],
 "has_partial": false,
@@ -15265,6 +15258,9 @@
 "ZW": 1
 },
 "detectors": 2,
+"parsers": {
+"de": 2
+},
 "since": {
 "at": "2026-12-04T00:00:00+00:00",
 "ca": "2026-12-03T00:00:00+00:00",
