@@ -24,6 +24,11 @@ EVIDENCE_MAX_LEN = 220
 # давно: в первый запуск после смены версии флаги только запоминаем, без сигналов
 # (2 — нидерландские фразы)
 DETECTORS_VERSION = 2
+# Версия разбора уровней по источнику. Поднимается, когда меняется наш парсер, а не позиция
+# МИДа: в первом запуске новой версии смена уровня этого источника — не событие в мире
+# (иначе в ленте «Германия повысила уровень» для шести стран из-за правки регулярки).
+# de 2 — уровни по тексту «von Reisen wird abgeraten» (08.12.2026)
+PARSER_VERSIONS: Mapping[str, int] = {"de": 2}
 # Канада кладёт в выдержку «последнее обновление» (вплоть до заметок о прививках) —
 # смена текста у неё почти всегда шум; её смену уровня ловим как обычно
 WORDING_SOURCES = frozenset({"us", "uk", "de"})  # остальные — только смена уровня
@@ -89,6 +94,8 @@ class State:
     detectors: int = DETECTORS_VERSION  # с какой версией детекторов снят снимок
     # С какого момента ведём историю каждого источника (для графика уровней)
     since: Mapping[str, datetime] = field(default_factory=dict)
+    # Версии разбора, с которыми снят снимок (PARSER_VERSIONS); нет записи — версия 1
+    parsers: Mapping[str, int] = field(default_factory=lambda: dict(PARSER_VERSIONS))
 
 
 EMPTY_STATE = State(advisories={}, consensus={})
@@ -154,6 +161,13 @@ def _signal(
     )
 
 
+def parser_changed(prev: State) -> set[str]:
+    """Источники, чей разбор поменялся с прошлого снимка: их переходы — не события."""
+    if not prev.advisories:
+        return set()
+    return {src for src, ver in PARSER_VERSIONS.items() if prev.parsers.get(src, 1) != ver}
+
+
 def detect(
     prev: State,
     advisories: Sequence[Advisory],
@@ -167,6 +181,7 @@ def detect(
     signals: list[Signal] = []
     prev_has_easa = any(k.startswith("easa:") for k in prev.advisories)
     same_detectors = prev.detectors == DETECTORS_VERSION
+    reparsed = parser_changed(prev)
     for adv in advisories:
         old = prev.advisories.get(key(adv))
         if adv.source == "easa":
@@ -180,7 +195,14 @@ def detect(
             # Новая страна у источника — это не событие в мире, а расширение данных
             continue
         new_level = adv.reading.level
-        if old.level is not None and new_level is not None and new_level != old.level:
+        # Смена разбора гасит только сигналы уровня: эвакуация и закрытие посольства
+        # ловятся по тексту и от версии разбора уровней не зависят
+        if (
+            adv.source not in reparsed
+            and old.level is not None
+            and new_level is not None
+            and new_level != old.level
+        ):
             kind = SignalKind.LEVEL_UP if new_level > old.level else SignalKind.LEVEL_DOWN
             strength = Strength.MEDIUM if kind is SignalKind.LEVEL_UP else Strength.LOW
             signals.append(

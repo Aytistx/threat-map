@@ -40,6 +40,8 @@ def load_state(directory: Path) -> State:
         # Снимки до появления версии сняты первым набором детекторов
         detectors=int(data.get("detectors", 1)),
         since={k: datetime.fromisoformat(v) for k, v in data.get("since", {}).items()},
+        # Снимки до появления версий сняты первой версией разбора у всех источников
+        parsers={str(k): int(v) for k, v in data.get("parsers", {}).items()},
     )
 
 
@@ -59,6 +61,7 @@ def save_state(directory: Path, state: State) -> None:
         },
         "consensus": dict(sorted(state.consensus.items())),
         "detectors": state.detectors,
+        "parsers": dict(sorted(state.parsers.items())),
         "since": {k: v.isoformat() for k, v in sorted(state.since.items())},
     }
     directory.mkdir(parents=True, exist_ok=True)

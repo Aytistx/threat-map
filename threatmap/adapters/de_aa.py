@@ -33,6 +33,13 @@ _PARTIAL_ADVICE_RE = re.compile(
     r"(?:dringend\s+)?abgeraten|wird\s+(?:dringend\s+)?abgeraten[^.]{0,40}?(?:Regionen|Gebiete)",
     re.IGNORECASE,
 )
+# «Von (nicht notwendigen) Reisen nach Kuba / in die Vereinigten Arabischen Emirate wird
+# (derzeit) (dringend) abgeraten» — куда именно отговаривают ехать
+_TRAVEL_ADVICE_RE = re.compile(
+    r"Von\s+(?:nicht\s+(?:unbedingt\s+)?(?:notwendigen|erforderlichen)\s+)?"
+    r"(?:Einzel|Individual)?[Rr]eisen\s+(?:nach|in\s+(?:die|den|das))\s+"
+    r"([^.;:]{2,120}?)\s+wird\s+(?:derzeit\s+|weiterhin\s+)*(?:dringend\s+)?abgeraten"
+)
 SECTION_SCAN_CHARS = 2000
 _FLAGS = ("warning", "partialWarning", "situationWarning", "situationPartWarning")
 
@@ -46,6 +53,34 @@ def _raw_level(entry: Mapping[str, Any]) -> str:
     }
     active = [names[f] for f in _FLAGS if entry.get(f) is True]
     return ", ".join(active) if active else "Keine Reisewarnung"
+
+
+def _same_name(target: str, country_name: str) -> bool:
+    """«Vereinigten Arabischen Emirate» ~ «Vereinigte Arabische Emirate»: те же слова до окончаний.
+
+    Немецкие падежи меняют только хвост слова, поэтому сравниваем слова без последних букв.
+    Пояснение в скобках у названия («… Korea (Nordkorea)») не учитывается.
+    """
+    name = re.sub(r"\s*\(.*?\)", "", country_name).split()
+    words = target.split()
+    if not name or len(words) != len(name):
+        return False
+    for a, b in zip(words, name, strict=True):
+        n = max(min(len(a), len(b)) - 2, 3)
+        if a[:n].lower() != b[:n].lower():
+            return False
+    return True
+
+
+def travel_advice(section: str, country_name: str) -> tuple[bool, bool]:
+    """(отговаривают от поездок во всю страну, отговаривают от поездок в её часть) — ЭВРИСТИКА."""
+    whole = part = False
+    for target in _TRAVEL_ADVICE_RE.findall(section[:SECTION_SCAN_CHARS]):
+        if _same_name(target.strip(), country_name):
+            whole = True
+        else:
+            part = True
+    return whole, part
 
 
 def security_section(blocks: list[str]) -> str:
@@ -101,16 +136,20 @@ def parse(raw: Any, *, details: Mapping[str, Any], fetched_at: datetime) -> Pars
         body = _detail_body(details.get(str(content_id)), str(content_id))
         content = str(body.get("content", "")) if body else ""
         section = security_section(html_blocks(content))
-        text_advice = bool(_PARTIAL_ADVICE_RE.search(section[:SECTION_SCAN_CHARS]))
+        whole_advice, part_advice = travel_advice(section, str(entry.get("countryName", "")))
+        text_advice = part_advice or bool(_PARTIAL_ADVICE_RE.search(section[:SECTION_SCAN_CHARS]))
         reading = normalize_de(
             warning=entry["warning"],
             partial_warning=entry["partialWarning"],
             situation_warning=entry["situationWarning"],
             situation_part_warning=entry["situationPartWarning"],
             text_partial_advice=text_advice,
+            text_whole_advice=whole_advice,
         )
         raw_level = _raw_level(entry)
-        if text_advice and not any(entry[f] for f in _FLAGS):
+        if not entry["warning"] and not entry["situationWarning"] and whole_advice:
+            raw_level += " (im Text: von Reisen wird abgeraten)"
+        elif text_advice and not any(entry[f] for f in _FLAGS):
             raw_level += " (im Text: Teilgebiete abgeraten)"
         page = _COUNTRY_PAGE_RE.search(content)
         text = html_to_text(content)

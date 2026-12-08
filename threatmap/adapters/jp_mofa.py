@@ -4,14 +4,18 @@
 действуют где-то в стране) и вводный абзац riskLead последнего 危険情報. Дальше
 в файле — письма консульства, они для уровня не нужны. Коды стран — внутренние
 (country.xlsx), сопоставлены с ISO вручную (jp_code_to_iso2 в config).
-Ограничение: открытые данные хранят публикации год — у стран, где 危険情報 не
-обновлялся дольше, флаги могут отсутствовать (не проверено).
+Проверено 08.12.2026: срок хранения в год касается писем консульства, а не шапки —
+危険情報 в шапке держится годами (самый старый — 2021 год), пустая шапка = 危険情報 нет.
+Исключение — страны вне шкалы 危険レベル (jp_outside_scale в config): у Северной Кореи
+шапка пустая, но правительство отдельно просит не ездить туда с любой целью (渡航自粛).
+Уровень 0 читался бы как «обычные меры», поэтому такие страны не попадают в данные JP —
+в карточке «не публикует оценку».
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from datetime import datetime, timedelta, timezone
 
 from threatmap.adapters.common import EXCERPT_MAX_LEN, merge_by_country
@@ -61,7 +65,11 @@ def _lead_excerpt(lead: str) -> str:
 
 
 def parse(
-    files: Mapping[str, str | None], *, code_to_iso2: Mapping[str, str], fetched_at: datetime
+    files: Mapping[str, str | None],
+    *,
+    code_to_iso2: Mapping[str, str],
+    fetched_at: datetime,
+    outside_scale: Collection[str] = (),
 ) -> ParseResult:
     advisories: list[Advisory] = []
     errors: list[str] = []
@@ -69,6 +77,8 @@ def parse(
         iso2 = code_to_iso2.get(code)
         if iso2 is None:
             errors.append(f"JP: код {code} не сопоставлен с ISO")
+            continue
+        if iso2 in outside_scale:
             continue
         if xml is None:
             errors.append(f"JP: файл {code} не загрузился")

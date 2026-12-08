@@ -67,19 +67,22 @@ def normalize_de(
     situation_warning: bool,
     situation_part_warning: bool,
     text_partial_advice: bool = False,
+    text_whole_advice: bool = False,
 ) -> LevelReading:
     """Auswärtiges Amt: четыре флага из /opendata/travelwarning.
 
     warning — Reisewarnung (3), situationWarning — «von Reisen wird abgeraten» (2);
-    *Part*-варианты — то же для части страны. Семантику флагов сверить с
-    текстами на фикстурах до релиза.
+    *Part*-варианты — то же для части страны.
 
-    text_partial_advice — ЭВРИСТИКА по тексту: МИД отговаривает от поездок в
-    отдельные регионы, но флаг не выставил (так на фикстуре Мексики).
+    Сверено 08.12.2026 на всех 200 странах: situation-флаги не выставлены ни у кого,
+    а «von Reisen wird (dringend) abgeraten» AA пишет только текстом — в том числе на всю
+    страну (Куба, Катар, Кувейт, Бахрейн, ОАЭ, КНДР). Поэтому текст читается так же, как флаг:
+    text_whole_advice — на всю страну, text_partial_advice — на её часть (Мексика,
+    Приднестровье). Обе — ЭВРИСТИКА по фразам, см. adapters/de_aa.py.
     """
     if warning:
         whole = MAX_LEVEL
-    elif situation_warning:
+    elif situation_warning or text_whole_advice:
         whole = 2
     else:
         whole = MIN_LEVEL

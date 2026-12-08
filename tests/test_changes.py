@@ -177,3 +177,17 @@ def test_new_detectors_do_not_fire_on_old_text(tmp_path: Path) -> None:
     # Версия переживает запись и чтение; старые файлы без поля читаются как версия 1
     storage.save_state(tmp_path, fresh)
     assert storage.load_state(tmp_path).detectors == DETECTORS_VERSION
+
+
+def test_new_parser_version_gives_no_level_signals(tmp_path: Path) -> None:
+    # Снимок снят старым разбором немецкого МИДа: parsers пустой = версия 1
+    old = replace(snapshot([adv("de", "CU", R(0)), adv("us", "CU", R(1))], {}), parsers={})
+    now = [adv("de", "CU", R(2)), adv("us", "CU", R(2))]
+    sigs = detect(old, now, {}, at=LATER)
+    assert [(s.source, s.kind) for s in sigs] == [("us", K.LEVEL_UP)]  # de — правка парсера
+    # Следующий запуск уже на новой версии — смена уровня de снова событие
+    fresh = snapshot(now, {})
+    again = detect(fresh, [adv("de", "CU", R(3))], {}, at=LATER)
+    assert [(s.source, s.kind) for s in again] == [("de", K.LEVEL_UP)]
+    storage.save_state(tmp_path, fresh)
+    assert storage.load_state(tmp_path).parsers == fresh.parsers

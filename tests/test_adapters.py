@@ -97,3 +97,41 @@ def test_ca_levels_regions_and_links() -> None:
 def test_ca_broken_response_raises() -> None:
     with pytest.raises(ValueError):
         ca_gac.parse({"data": {}}, fetched_at=NOW)
+
+
+def _de_entry(name: str, iso: str) -> dict[str, Any]:
+    flags = dict.fromkeys(
+        ("warning", "partialWarning", "situationWarning", "situationPartWarning"), False
+    )
+    return {"countryCode": iso, "countryName": name, "lastModified": 0, **flags}
+
+
+def _de_detail(cid: str, security: str) -> dict[str, Any]:
+    return {"response": {cid: {"content": f"<h3>Sicherheit</h3><p>{security}</p>"}}}
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "expected"),
+    [
+        # Реальные формулировки AA 08.12.2026: «abgeraten» на всю страну — без флагов
+        ("Kuba", "Von Reisen nach Kuba wird derzeit dringend abgeraten.", R(2)),
+        (
+            "Vereinigte Arabische Emirate",
+            "Von nicht notwendigen Reisen in die Vereinigten Arabischen Emirate wird abgeraten.",
+            R(2),
+        ),
+        (
+            "Demokratische Volksrepublik Korea (Nordkorea)",
+            "Von Reisen in die Demokratische Volksrepublik Korea wird dringend abgeraten.",
+            R(2),
+        ),
+        # Часть страны — региональный уровень, вся страна остаётся 0
+        ("Republik Moldau", "Von Reisen nach Transnistrien wird abgeraten.", R(0, 2, True)),
+        # «abgeraten» не о поездках — не уровень
+        ("Gabun", "Von der Nutzung veralteter Fähren wird abgeraten.", R(0)),
+    ],
+)
+def test_de_text_advice_without_flags(name: str, text: str, expected: R) -> None:
+    raw = {"response": {"contentList": [1], "1": _de_entry(name, "XX")}}
+    result = de_aa.parse(raw, details={"1": _de_detail("1", text)}, fetched_at=NOW)
+    assert result.advisories[0].reading == expected

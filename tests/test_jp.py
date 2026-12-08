@@ -54,3 +54,30 @@ def test_code_table_is_complete_and_valid(countries_cfg: dict[str, Any]) -> None
     assert all(re.fullmatch(r"\d{4}", k) and re.fullmatch(r"[A-Z]{2}", v) for k, v in table.items())
     # Выборочная сверка с country.xlsx МИД Японии
     assert (table["0380"], table["0066"], table["9007"], table["0886"]) == ("UA", "TH", "RU", "TW")
+
+
+# Шапка без 危険情報 — как у Северной Кореи и у Греции в реальных данных 08.12.2026
+_EMPTY_HEAD = (
+    '<?xml version="1.0"?><opendata dataType="L"><riskLevel4>0</riskLevel4>'
+    "<riskLevel3>0</riskLevel3><riskLevel2>0</riskLevel2><riskLevel1>0</riskLevel1>"
+    '<riskLeaveDate keyCd=""/><riskLead/></opendata>'
+)
+
+
+def test_country_outside_scale_is_not_reported_as_normal(countries_cfg: dict[str, Any]) -> None:
+    codes = countries_cfg["jp_code_to_iso2"]
+    files: dict[str, str | None] = {"0850": _EMPTY_HEAD, "0030": _EMPTY_HEAD}
+    plain = jp_mofa.parse(files, code_to_iso2=codes, fetched_at=NOW)
+    assert {a.country: a.reading for a in plain.advisories} == {
+        "KP": LevelReading(0),
+        "GR": LevelReading(0),
+    }
+    skipped = jp_mofa.parse(
+        files,
+        code_to_iso2=codes,
+        fetched_at=NOW,
+        outside_scale=countries_cfg["jp_outside_scale"],
+    )
+    # Греция: 危険情報 нет — «обычные меры»; КНДР: просьба не ездить вне шкалы — не 0
+    assert [a.country for a in skipped.advisories] == ["GR"]
+    assert not skipped.errors

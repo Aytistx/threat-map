@@ -38,7 +38,7 @@ from threatmap.adapters import (
     uk_fcdo,
     us_state,
 )
-from threatmap.core.changes import State, detect, snapshot
+from threatmap.core.changes import State, detect, parser_changed, snapshot
 from threatmap.core.health import update_health
 from threatmap.core.history import level_history
 from threatmap.core.models import Advisory, ParseResult, Signal
@@ -247,7 +247,12 @@ async def _collect_jp(client: httpx.AsyncClient, now: datetime, cfg: dict[str, A
                 return code, None
 
     files = dict(await asyncio.gather(*(one(c) for c in sorted(codes))))
-    return jp_mofa.parse(files, code_to_iso2=codes, fetched_at=now)
+    return jp_mofa.parse(
+        files,
+        code_to_iso2=codes,
+        fetched_at=now,
+        outside_scale=cfg.get("jp_outside_scale", {}),
+    )
 
 
 async def _collect_easa(
@@ -660,7 +665,11 @@ def main(argv: list[str] | None = None) -> int:
         joined = {a.source for a in advisories} - prev_sources if prev_sources else set()
         if joined:
             log.info("новые источники в балле: %s — без сигналов сводного уровня", joined)
-        stable = consensus if not failed and not joined else {}
+        # Поменялся наш разбор источника — медианы тоже сдвигаются не из-за МИДов
+        reparsed = parser_changed(prev)
+        if reparsed:
+            log.info("новая версия разбора: %s — без сигналов уровня по ним", reparsed)
+        stable = consensus if not failed and not joined and not reparsed else {}
         new_signals = detect(prev, advisories, stable, at=now)
         storage.append_changes(args.state, new_signals)
         since = _sources_since(prev, {a.source for a in advisories}, now)

@@ -1225,6 +1225,9 @@
   "Zambia": "ZM",
   "Zimbabwe": "ZW"
  },
+ "jp_outside_scale": {
+   "KP": "渡航自粛要請 вне шкалы 危険レベル: https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_035.html"
+ },
  "jp_code_to_iso2": {
   "0007": "KZ",
   "0020": "EG",
