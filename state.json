@@ -1716,7 +1716,7 @@
 "partial_level": null
 },
 "ca:CO": {
-"excerpt_hash": "37d940567d06f6f082f0f1879c67f00d187c6b954fd80632809a1d39eef4c9fc",
+"excerpt_hash": "3b3a3a8f9c7ef311bc93e8c1e3bfa70b50079a28aa03136190722109d5ed3a8f",
 "flags": [],
 "has_partial": true,
 "level": 1,
@@ -12569,8 +12569,8 @@
 "partial_level": null
 },
 "uk:MV": {
-"excerpt": "The Maldivian authorities have warned of severe weather, including heavy rain, strong winds and rough seas, from 10 to 12 December. Unsettled conditions may continue into mid-December.",
-"excerpt_hash": "9cc9849e0d7f7b6affefcdd73007adc0c3cafb6fbcad5a9956f5412eee3b27aa",
+"excerpt": "The Maldivian authorities have warned of severe weather due to Cyclonic Storm Kaani which is expected to make landfall in the Maldives on 11 December. Heavy rain, strong winds and rough seas are expected from 10 December through to the following week.",
+"excerpt_hash": "27c7c547011ed27b10c1b7c7e726a355f29e140eb341557a0dc0a83a5ff65bf3",
 "flags": [],
 "has_partial": false,
 "level": 0,
