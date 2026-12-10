@@ -4033,8 +4033,8 @@
 "partial_level": 2
 },
 "de:MZ": {
-"excerpt": "In Mosambik ist die Lage nach den schweren Überschwemmungen der letzten Monate weiterhin kritisch. Es wird zur besonderen Vorsicht bei Reisen innerhalb Mosambiks geraten. Straßen und andere Infrastruktur können durch Unterspülungen und Erdrutsche unpassierbar sein. In Teilen des Landes bestehen…",
-"excerpt_hash": "3169da2b456afd92faf963fb3dccd89e152490fb54fcf223f1799d763ce3ab57",
+"excerpt": "Vor Reisen in die; Provinz Cabo Delgado, in alle Distrikte, außer Pemba, Provinz Nampula, in die Distrikte Memba und Erati, Provinz Niassa, in die Distrikte Mecula und Marrupa, wird gewarnt. Terrorismus; In den Provinzen Cabo Delgado, dem Norden der Provinz Nampula sowie in den Distrikten Mecula…",
+"excerpt_hash": "b38636f89c441d8e19cc5f2fc6eb0d34c9a60c3376e85996d386ac239627c630",
 "flags": [],
 "has_partial": true,
 "level": 0,
@@ -8372,7 +8372,7 @@
 "partial_level": 2
 },
 "nl:PE": {
-"excerpt_hash": "12886ddc952a5c62d6659a89654493d3798c00da8d7a0787f6df0a08cbaa9edb",
+"excerpt_hash": "419c7554c221120f429ca5e7aa4d86358b6ce9cc1fca13878282c3a06ec3acb6",
 "flags": [],
 "has_partial": true,
 "level": 1,
@@ -13213,8 +13213,8 @@
 "partial_level": null
 },
 "uk:YE": {
-"excerpt": "FCDO advises against all travel to Yemen. FCDO advises against all travel to the whole of the Yemen due to the unpredictable security conditions.",
-"excerpt_hash": "1f3e07053bb86a74dc0aa8470481f2e5c008f47ddecec99d70bb3a4004e89135",
+"excerpt": "FCDO advises against all travel to Yemen, including Socotra Island. FCDO advises against all travel to the whole of the Yemen, including Socotra Island due to the unpredictable security conditions.",
+"excerpt_hash": "4efd92b2d09855f5ae0691cdf3c0fb5a467bce767ef7289ab6423c30d6eb6c2a",
 "flags": [
 "leave_now"
 ],
