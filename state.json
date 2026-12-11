@@ -4001,8 +4001,8 @@
 "partial_level": null
 },
 "de:MV": {
-"excerpt": "Zyklon „Kaani“; Laut Maledivischem Wetterdienst (Maldives Meteorological Service, MMS) wird Zyklon „Kaani\" voraussichtlich innerhalb der kommenden 24 Stunden auf die Malediven treffen. Es werden anhaltende Windgeschwindigkeiten von etwa 95–105 km/h mit Böen von bis zu 115 km/h, hoher Wellengang…",
-"excerpt_hash": "2e5118efdc0edd780e6b5bf67c46f25e9d00bfc5d947afcfe9b39ebac0e62299",
+"excerpt": "Zyklon „Kaani“; Zyklon „Kaani“ hat die Malediven inzwischen durchquert. Auch in den kommenden Tagen können Einschränkungen nicht ausgeschlossen werden, vor allem im Hinblick auf Transfer-/Flugverbindungen. Informieren Sie sich laufend in den maledivischen Medien über die aktuelle Wetter- und…",
+"excerpt_hash": "ebec8977efd8ed36be53241ec81524299f2d0909f83a26aa12501cf6e2b652a6",
 "flags": [],
 "has_partial": false,
 "level": 0,
@@ -10340,13 +10340,6 @@
 "level": 3,
 "partial_level": null
 },
-"tw:ET": {
-"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-"flags": [],
-"has_partial": false,
-"level": 3,
-"partial_level": null
-},
 "tw:FI": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "flags": [],
@@ -10562,13 +10555,6 @@
 "flags": [],
 "has_partial": false,
 "level": 0,
-"partial_level": null
-},
-"tw:KE": {
-"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-"flags": [],
-"has_partial": false,
-"level": 2,
 "partial_level": null
 },
 "tw:KG": {
@@ -15052,7 +15038,7 @@
 "EH": 0,
 "ER": 2,
 "ES": 0,
-"ET": 2,
+"ET": 1,
 "FI": 0,
 "FJ": 0,
 "FK": 0,
