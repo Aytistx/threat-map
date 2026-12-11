@@ -2,67 +2,67 @@
  "at": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "ca": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "de": {
-  "fails": 2,
-  "since": "2026-12-11T13:49:14.789938+00:00",
-  "last_ok": "2026-12-11T12:48:46.743699+00:00",
-  "failure": "RuntimeError: https://www.auswaertiges-amt.de/opendata/travelwarning: Client error '400 Bad Request' for url 'https://www.auswaertiges-amt.de/.enodia/challenge?redirect=%2Fopendata%2Ftravelwarning'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+  "fails": 0,
+  "since": null,
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
+  "failure": null
  },
  "easa": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "fi": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "jp": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "nl": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "nz": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "tw": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "uk": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  },
  "us": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-11T14:48:52.428873+00:00",
+  "last_ok": "2026-12-11T15:00:22.218812+00:00",
   "failure": null
  }
 }
