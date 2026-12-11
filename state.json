@@ -13364,11 +13364,11 @@
 "partial_level": null
 },
 "us:BB": {
-"excerpt": "Exercise normal precaution in Barbados.",
-"excerpt_hash": "d698a2f1c16f7e1ed964e2eb5513682c91aedf8cbe6376816ae7d573050fa0f4",
+"excerpt": "Exercise increased caution in Barbados due to risk of crime.",
+"excerpt_hash": "d812a599fdf4e1a4128d52ffb55d9a44ff819f9684a41dbb33abd51932c865aa",
 "flags": [],
 "has_partial": false,
-"level": 0,
+"level": 1,
 "partial_level": null
 },
 "us:BD": {
