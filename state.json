@@ -10354,6 +10354,13 @@
 "level": 3,
 "partial_level": null
 },
+"tw:ES": {
+"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"flags": [],
+"has_partial": false,
+"level": 0,
+"partial_level": null
+},
 "tw:FI": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "flags": [],
@@ -10445,11 +10452,25 @@
 "level": 0,
 "partial_level": null
 },
+"tw:GQ": {
+"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"flags": [],
+"has_partial": false,
+"level": 3,
+"partial_level": null
+},
 "tw:GR": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "flags": [],
 "has_partial": false,
 "level": 0,
+"partial_level": null
+},
+"tw:GT": {
+"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"flags": [],
+"has_partial": false,
+"level": 1,
 "partial_level": null
 },
 "tw:GW": {
@@ -11010,6 +11031,13 @@
 "flags": [],
 "has_partial": false,
 "level": 3,
+"partial_level": null
+},
+"tw:PT": {
+"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"flags": [],
+"has_partial": false,
+"level": 0,
 "partial_level": null
 },
 "tw:PW": {
@@ -12684,8 +12712,8 @@
 "partial_level": null
 },
 "uk:PA": {
-"excerpt": "On 9 October 2026, a strong earthquake of preliminary magnitude 7.6 struck Panama. According to the Instituto de Geociencias de la Universidad de Panamá, the earthquake was recorded at a depth of 10 kilometres, approximately 39 kilometres west of Tonosí. The tremor was felt across much of the…",
-"excerpt_hash": "1996bba037a9e2062bb8f2d389f5993524eb64e351c35861e2ba1ab2bece45b9",
+"excerpt": "If you choose to travel, research your destinations and get appropriate travel insurance. Insurance should cover your itinerary, planned activities and expenses in an emergency.",
+"excerpt_hash": "d92b0ac5869a061d33d4fb4b51c5b6d47da582b3be7836c320961af0218b558f",
 "flags": [],
 "has_partial": false,
 "level": 0,
