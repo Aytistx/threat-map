@@ -8449,7 +8449,7 @@
 "partial_level": null
 },
 "nl:PY": {
-"excerpt_hash": "1788ffce1f3bd790a9bd9ff4a0bf23b3fada33c022df1adf014fc10095c4b0fb",
+"excerpt_hash": "dbfc173b98ae019e9908443d3dcf0fcb6625d656304b057f957e96ec3ab26fb1",
 "flags": [],
 "has_partial": false,
 "level": 1,
@@ -14873,11 +14873,11 @@
 "partial_level": null
 },
 "us:TT": {
-"excerpt": "Reconsider travel in Trinidad and Tobago due to crime, health, and terrorism.",
-"excerpt_hash": "c20b12056758d8634a21093fd62e63491f6773bb8e0c8420a57719b072ff0b72",
+"excerpt": "Exercise increased caution in Trinidad and Tobago due to crime and terrorism.",
+"excerpt_hash": "070e8b5706dca1b1bf7bac7d37ad6ac05f4a304653640d53fc4fe9b87c08d21c",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 1,
 "partial_level": null
 },
 "us:TV": {
