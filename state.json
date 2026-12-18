@@ -11813,12 +11813,12 @@
 "partial_level": null
 },
 "uk:CO": {
-"excerpt": "FCDO advises against all but essential travel to: FCDO advises against all but essential travel to within 5km of the border with Ecuador except for: FCDO advises against all but essential travel to Orito, San Miguel, Valle del Guamuez, Puerto Caicedo, Puerto Guzmán, Puerto Asis and Puerto…",
-"excerpt_hash": "95b8a627a0d32eb41fe9d768bd311899c83f8625f04ee3322eacf372fff2ee8f",
+"excerpt": "FCDO advises against all travel to: FCDO advises against all but essential travel to: FCDO advises against all but essential travel to within 5km of the border with Ecuador except for:",
+"excerpt_hash": "7ec3e04e0cd1117196f5ddd9833c16e07f956b81dcf997c60f2e538c4c94cf50",
 "flags": [],
 "has_partial": true,
 "level": 0,
-"partial_level": 2
+"partial_level": 3
 },
 "uk:CR": {
 "excerpt": "If you choose to travel, research your destinations and get appropriate travel insurance. Insurance should cover your itinerary, planned activities and expenses in an emergency.",
