@@ -2,17 +2,17 @@
  "at": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  },
  "ca": {
-  "fails": 1,
-  "since": "2026-12-19T12:08:29.053132+00:00",
-  "last_ok": "2026-12-19T11:49:04.807776+00:00",
-  "failure": "RuntimeError: https://data.international.gc.ca/travel-voyage/index-updated.json: "
+  "fails": 0,
+  "since": null,
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
+  "failure": null
  },
  "de": {
-  "fails": 4,
+  "fails": 5,
   "since": "2026-12-19T09:49:09.828885+00:00",
   "last_ok": "2026-12-19T08:49:47.489302+00:00",
   "failure": "RuntimeError: https://www.auswaertiges-amt.de/opendata/travelwarning: Client error '400 Bad Request' for url 'https://www.auswaertiges-amt.de/.enodia/challenge?redirect=%2Fopendata%2Ftravelwarning'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
@@ -20,49 +20,49 @@
  "easa": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  },
  "fi": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  },
  "jp": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  },
  "nl": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  },
  "nz": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  },
  "tw": {
-  "fails": 1,
-  "since": "2026-12-19T12:08:29.053132+00:00",
-  "last_ok": "2026-12-19T11:49:04.807776+00:00",
-  "failure": "RuntimeError: https://www.boca.gov.tw/sp-trwa-list-1-html: HTTPStatusError(\"Server error '504 Gateway Time-out' for url 'https://www.boca.gov.tw/sp-trwa-list-1-html'\\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/504\")"
+  "fails": 0,
+  "since": null,
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
+  "failure": null
  },
  "uk": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  },
  "us": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-19T12:08:29.053132+00:00",
+  "last_ok": "2026-12-19T13:49:04.706471+00:00",
   "failure": null
  }
 }
