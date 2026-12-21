@@ -2,17 +2,17 @@
  "at": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "ca": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "de": {
-  "fails": 45,
+  "fails": 46,
   "since": "2026-12-19T09:49:09.828885+00:00",
   "last_ok": "2026-12-19T08:49:47.489302+00:00",
   "failure": "RuntimeError: https://www.auswaertiges-amt.de/opendata/travelwarning: Client error '400 Bad Request' for url 'https://www.auswaertiges-amt.de/.enodia/challenge?redirect=%2Fopendata%2Ftravelwarning'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
@@ -20,49 +20,49 @@
  "easa": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "fi": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "jp": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "nl": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "nz": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "tw": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "uk": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  },
  "us": {
   "fails": 0,
   "since": null,
-  "last_ok": "2026-12-21T05:32:52.681001+00:00",
+  "last_ok": "2026-12-21T06:49:45.937039+00:00",
   "failure": null
  }
 }
