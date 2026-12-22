@@ -3022,9 +3022,9 @@
 "excerpt": "Von nicht notwendigen Reisen in die Vereinigten Arabischen Emirate wird abgeraten. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge des Iran-Konflikts bestehen fort und…",
 "excerpt_hash": "1bc37ab49bd7c7955305345fea63293f8c0aad113c0551a91b806988d9301f4c",
 "flags": [],
-"has_partial": false,
-"level": 2,
-"partial_level": null
+"has_partial": true,
+"level": 0,
+"partial_level": 2
 },
 "de:AF": {
 "excerpt": "Vor Reisen nach Afghanistan wird gewarnt. Deutsche Staatsangehörige werden aufgefordert, Afghanistan zu verlassen. Die Deutsche Botschaft Kabul ist seit 2021 geschlossen, eine konsularische Unterstützung vor Ort ist nicht möglich. Sicherheitslage/Militärische Auseinandersetzungen; Zwischen dem 27.…",
@@ -4059,8 +4059,8 @@
 "partial_level": null
 },
 "de:NG": {
-"excerpt": "Ebolafieber; Am 15. Mai 2026 wurde in der Demokratischen Republik Kongo ein Ebolafieber-Ausbruch mit dem Bundibugyo-Ebolavirus gemeldet. Die WHO erklärte den Ausbruch am 17. Mai 2026 zur gesundheitlichen Notlage von internationaler Tragweite. Mitte Oktober wurde erstmals ein aus Uganda…",
-"excerpt_hash": "a0891f5480cac81e11da18aa0ee84163b84a4152a32c7f85ecaa34847ad88d9e",
+"excerpt": "Wahlen; Siehe Sicherheitshinweis; Seit September 2026 befindet sich Nigeria offiziell im Wahlkampf für die Präsidentschafts- und Parlamentswahlen am 16. Januar 2027 und die Gouverneurswahlen am 6. Februar 2027. Im Umfeld von Wahlveranstaltungen ist mit gewalttätigen Auseinandersetzungen zu…",
+"excerpt_hash": "12be02782e5abf1875887cdab3710bb9d22ff04d3e497714b5501cddc6c53451",
 "flags": [],
 "has_partial": true,
 "level": 0,
@@ -4203,8 +4203,8 @@
 "partial_level": null
 },
 "de:PY": {
-"excerpt": "Von nicht notwendigen Reisen in das Grenzgebiet zu Brasilien in den Departamentos Amambay, Canindeyù und Alto Paraná sowie den nördlichen Teil des Departamentos San Pedro und den südlichen Teil des Departamentos Concepción wird abgeraten. Terrorismus; Im nördlichen Teil des Departamentos San Pedro…",
-"excerpt_hash": "7b5a9dfe5b1968c9523529daf7ab0433497c0ba3b0e38c654a5e35576b88e990",
+"excerpt": "Überschwemmungen; Stürme und Starkregenfälle haben zu einem erheblichen Anstieg des Río Paraguay geführt, es kommt vor allem in Asunción zu Überflutungen und Straßensperrungen, siehe Natur und Klima – El Nino. Der Grenzübergang Puerto Falcón/Clorinda wurde geschlossen, es wird empfohlen, auf den…",
+"excerpt_hash": "7c64b8fcdfbcd8d258c52bdcca68565269a59272620f3f8ae078e2fccf663bad",
 "flags": [],
 "has_partial": true,
 "level": 0,
