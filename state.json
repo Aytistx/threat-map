@@ -7920,7 +7920,7 @@
 "partial_level": 3
 },
 "nl:IN": {
-"excerpt_hash": "18674cc23b4039052bdfd7641b3593e5b90b1d106056ff22874b78c9ebd5a7ce",
+"excerpt_hash": "d88c3f9fa811b9c25b740533985d1b9b241021f501f20c9d758969905f434651",
 "flags": [],
 "has_partial": true,
 "level": 1,
@@ -12826,8 +12826,8 @@
 "partial_level": null
 },
 "uk:RS": {
-"excerpt": "We are aware of a large explosion that occurred in Barič, Obrenovac on 12 December.",
-"excerpt_hash": "d4a383cd7d778d6e743d1bad88ed45d7a0e3e28e9416c92267be84fe68a6c188",
+"excerpt": "A large explosion occurred in an ammunition factory in Barič, Obrenovac on 12 December.",
+"excerpt_hash": "23a82851e4a7aa9a1460a90ac1b76beb81ccb870707e67a5fc6a5a8cd3512305",
 "flags": [],
 "has_partial": false,
 "level": 0,
