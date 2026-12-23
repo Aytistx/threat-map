@@ -257,8 +257,17 @@
     var html = '<h2 class="c-name">' + esc(t("feed_title")) + "</h2>";
     html += '<div class="feed-links"><button type="button" class="link-btn" data-open="' + esc(absUrl("data/feed.xml")) + '">' + esc(t("rss_feed")) + " ↗</button>"
       + '<button type="button" class="link-btn" data-open="' + esc(absUrl("data/changes.json")) + '">JSON ↗</button></div>';
+    // Число на кнопке — только заметные события за неделю (output.fresh_week). Показываем их
+    // первыми и отдельно, иначе среди правок текста не найти, что именно посчитано
+    var built = Date.parse(state.meta && state.meta.built_at) || Date.now();
+    var isKey = function (c) { return c.strength !== "low" && Date.parse(c.at) > built - 7 * 864e5; };
+    var key = state.changes.filter(isKey);
+    var rest = state.changes.filter(function (c) { return !isKey(c); });
+    var items = function (list) { return list.map(function (c) { return changeItem(c, true); }).join(""); };
     html += state.changes.length
-      ? state.changes.map(function (c) { return changeItem(c, true); }).join("") + '<p class="note">' + esc(t("signal_note")) + "</p>"
+      ? (key.length ? "<h3>" + esc(t("feed_key")) + " (" + key.length + ")</h3>" + items(key)
+          + (rest.length ? "<h3>" + esc(t("feed_rest")) + "</h3>" : "") : "")
+        + items(rest) + '<p class="note">' + esc(t("signal_note")) + "</p>"
       : '<p class="note">' + esc(t("feed_empty")) + "</p>";
     showPanel("feed", html);
   }

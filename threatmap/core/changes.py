@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from threatmap.core.models import Advisory, Signal, SignalKind, Strength
 from threatmap.core.text import sentences, text_hash, truncate
@@ -96,6 +96,8 @@ class State:
     since: Mapping[str, datetime] = field(default_factory=dict)
     # Версии разбора, с которыми снят снимок (PARSER_VERSIONS); нет записи — версия 1
     parsers: Mapping[str, int] = field(default_factory=lambda: dict(PARSER_VERSIONS))
+    # Какие МИДы вошли в сводный уровень страны; нет записи — снимок до появления поля
+    coverage: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 EMPTY_STATE = State(advisories={}, consensus={})
@@ -120,6 +122,15 @@ def text_flags(text: str) -> dict[SignalKind, str]:
     return found
 
 
+def coverage(advisories: Sequence[Advisory]) -> dict[str, tuple[str, ...]]:
+    """{страна: источники с распознанным уровнем} — от этого состава зависит медиана."""
+    found: dict[str, set[str]] = {}
+    for a in advisories:
+        if a.source != "easa" and a.reading.level is not None:
+            found.setdefault(a.country, set()).add(a.source)
+    return {country: tuple(sorted(sources)) for country, sources in found.items()}
+
+
 def snapshot(advisories: Sequence[Advisory], consensus: Mapping[str, int | None]) -> State:
     return State(
         advisories={
@@ -134,6 +145,7 @@ def snapshot(advisories: Sequence[Advisory], consensus: Mapping[str, int | None]
             for a in advisories
         },
         consensus=dict(consensus),
+        coverage=coverage(advisories),
     )
 
 
@@ -226,8 +238,14 @@ def detect(
         for kind, evidence in text_flags(adv.text).items():
             if same_detectors and kind.value not in old.flags:
                 signals.append(_signal(kind, adv, Strength.HIGH, evidence, at))
+    covered = coverage(advisories)
     for country, level in consensus.items():
         old_level = prev.consensus.get(country)
+        # МИД пропал из данных или вернулся — медиана сдвинулась из-за состава, а не решения
+        # (17.12.2026: строка Эфиопии вернулась в таблицу Тайваня, «сводный 1 → 2»).
+        # Настоящее повышение самого МИДа при этом всё равно даст level_up
+        if country in prev.coverage and prev.coverage[country] != covered.get(country, ()):
+            continue
         if old_level is not None and level is not None and level > old_level:
             signals.append(
                 Signal(
@@ -243,3 +261,35 @@ def detect(
                 )
             )
     return signals
+
+
+# Сбор идёт раз в час: уровень, который упал и вернулся за такое время, — сбой в ответе
+# источника, а не два решения МИДа подряд
+BLINK_WINDOW = timedelta(hours=3)
+
+
+def drop_blinks(signals: Sequence[Signal]) -> list[Signal]:
+    """Убирает пары «уровень изменился и быстро вернулся обратно» у одного источника и страны.
+
+    ЭВРИСТИКА: настоящая отмена решения за BLINK_WINDOW тоже скроется. Сама история в
+    changes.jsonl не меняется — фильтр только для показа.
+    """
+    level_kinds = (SignalKind.LEVEL_UP, SignalKind.LEVEL_DOWN)
+    last: dict[tuple[str | None, str], int] = {}
+    dropped: set[int] = set()
+    for i in sorted(range(len(signals)), key=lambda n: signals[n].detected_at):
+        sig = signals[i]
+        if sig.kind not in level_kinds:
+            continue
+        pair = (sig.source, sig.country)
+        j = last.pop(pair, None)
+        if (
+            j is not None
+            and signals[j].before == sig.after
+            and signals[j].after == sig.before
+            and sig.detected_at - signals[j].detected_at <= BLINK_WINDOW
+        ):
+            dropped |= {i, j}
+        else:
+            last[pair] = i
+    return [s for i, s in enumerate(signals) if i not in dropped]

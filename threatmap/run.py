@@ -39,7 +39,7 @@ from threatmap.adapters import (
     us_state,
 )
 from threatmap.core import districts
-from threatmap.core.changes import State, detect, parser_changed, snapshot
+from threatmap.core.changes import State, detect, drop_blinks, parser_changed, snapshot
 from threatmap.core.health import update_health
 from threatmap.core.history import level_history
 from threatmap.core.models import Advisory, ParseResult, Signal
@@ -694,10 +694,12 @@ def main(argv: list[str] | None = None) -> int:
                 advisories={**kept, **current.advisories},
                 consensus=current.consensus if not failed else prev.consensus,
                 since=since,
+                # Состав хранится вместе со сводным уровнем, к которому относится
+                coverage=current.coverage if not failed else prev.coverage,
             ),
         )
         log.info("новых изменений: %d", len(new_signals))
-        signals = storage.load_changes(args.state)
+        signals = drop_blinks(storage.load_changes(args.state))
     translations, evidence_tr, region_tr = (
         _translate(advisories, published_signals(signals, now=now))
         if not args.no_translate

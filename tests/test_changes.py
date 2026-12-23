@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from threatmap import storage
-from threatmap.core.changes import EMPTY_STATE, detect, snapshot, text_flags
+from threatmap.core.changes import EMPTY_STATE, detect, drop_blinks, snapshot, text_flags
 from threatmap.core.models import LevelReading as R
 from threatmap.core.models import SignalKind as K
 from threatmap.core.models import Strength
@@ -191,3 +191,28 @@ def test_new_parser_version_gives_no_level_signals(tmp_path: Path) -> None:
     assert [(s.source, s.kind) for s in again] == [("de", K.LEVEL_UP)]
     storage.save_state(tmp_path, fresh)
     assert storage.load_state(tmp_path).parsers == fresh.parsers
+
+
+def test_drop_blinks_hides_quick_return_only() -> None:
+    high, low = [adv("de", "AE", R(2))], [adv("de", "AE", R(0))]
+    down = detect(snapshot(high, {}), low, {}, at=NOW)
+    back = detect(snapshot(low, {}), high, {}, at=NOW + timedelta(hours=1))
+    late = detect(snapshot(low, {}), high, {}, at=NOW + timedelta(days=2))
+    other = detect(snapshot([adv("us", "AE", R(0))], {}), [adv("us", "AE", R(2))], {}, at=NOW)
+    assert drop_blinks([]) == []
+    assert drop_blinks(down + back + other) == other  # чужой источник не трогаем
+    assert drop_blinks(down + late) == down + late  # вернулся через два дня — это событие
+    assert drop_blinks(down) == down
+
+
+def test_consensus_up_ignored_when_sources_changed(tmp_path: Path) -> None:
+    us, ca, tw = adv("us", "ET", R(2)), adv("ca", "ET", R(1)), adv("tw", "ET", R(3))
+    storage.save_state(tmp_path, snapshot([us, ca], {"ET": 1}))
+    prev = storage.load_state(tmp_path)
+    assert detect(prev, [us, ca, tw], {"ET": 2}, at=LATER) == []  # Тайвань вернулся в таблицу
+    # Тот же состав, но МИД сам повысил уровень — сигнал остаётся
+    raised = detect(prev, [us, adv("ca", "ET", R(2))], {"ET": 2}, at=LATER)
+    assert {s.kind for s in raised} == {K.LEVEL_UP, K.CONSENSUS_UP}
+    # Снимок до появления поля coverage: проверять нечем, работаем как раньше
+    old = replace(prev, coverage={})
+    assert [s.kind for s in detect(old, [us, ca, tw], {"ET": 2}, at=LATER)] == [K.CONSENSUS_UP]

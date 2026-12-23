@@ -135,3 +135,11 @@ def test_de_text_advice_without_flags(name: str, text: str, expected: R) -> None
     raw = {"response": {"contentList": [1], "1": _de_entry(name, "XX")}}
     result = de_aa.parse(raw, details={"1": _de_detail("1", text)}, fetched_at=NOW)
     assert result.advisories[0].reading == expected
+
+
+@pytest.mark.parametrize("api_name", ["", "Vereinigte Arabische Emirate (VAE) neu"])
+def test_de_whole_country_level_survives_name_glitch(api_name: str) -> None:
+    text = "Von nicht notwendigen Reisen in die Vereinigten Arabischen Emirate wird abgeraten."
+    raw = {"response": {"contentList": [1], "1": _de_entry(api_name, "AE")}}
+    result = de_aa.parse(raw, details={"1": _de_detail("1", text)}, fetched_at=NOW)
+    assert result.advisories[0].reading == R(2)

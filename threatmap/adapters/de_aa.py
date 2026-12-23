@@ -40,6 +40,17 @@ _TRAVEL_ADVICE_RE = re.compile(
     r"(?:Einzel|Individual)?[Rr]eisen\s+(?:nach|in\s+(?:die|den|das))\s+"
     r"([^.;:]{2,120}?)\s+wird\s+(?:derzeit\s+|weiterhin\s+)*(?:dringend\s+)?abgeraten"
 )
+# Запасные названия стран, по которым AA отговаривает от поездок целиком. API иногда на один
+# сбор меняет countryName (22.12.2026: ОАЭ и КНДР при том же тексте на час «упали» 2 → 0 и
+# вернулись), а от совпадения названия зависит уровень всей страны
+_NAME_FALLBACK: Mapping[str, tuple[str, ...]] = {
+    "AE": ("Vereinigte Arabische Emirate",),
+    "BH": ("Bahrain",),
+    "CU": ("Kuba",),
+    "KP": ("Demokratische Volksrepublik Korea",),
+    "KW": ("Kuwait",),
+    "QA": ("Katar",),
+}
 SECTION_SCAN_CHARS = 2000
 _FLAGS = ("warning", "partialWarning", "situationWarning", "situationPartWarning")
 
@@ -72,11 +83,11 @@ def _same_name(target: str, country_name: str) -> bool:
     return True
 
 
-def travel_advice(section: str, country_name: str) -> tuple[bool, bool]:
+def travel_advice(section: str, *country_names: str) -> tuple[bool, bool]:
     """(отговаривают от поездок во всю страну, отговаривают от поездок в её часть) — ЭВРИСТИКА."""
     whole = part = False
     for target in _TRAVEL_ADVICE_RE.findall(section[:SECTION_SCAN_CHARS]):
-        if _same_name(target.strip(), country_name):
+        if any(_same_name(target.strip(), name) for name in country_names):
             whole = True
         else:
             part = True
@@ -136,7 +147,9 @@ def parse(raw: Any, *, details: Mapping[str, Any], fetched_at: datetime) -> Pars
         body = _detail_body(details.get(str(content_id)), str(content_id))
         content = str(body.get("content", "")) if body else ""
         section = security_section(html_blocks(content))
-        whole_advice, part_advice = travel_advice(section, str(entry.get("countryName", "")))
+        whole_advice, part_advice = travel_advice(
+            section, str(entry.get("countryName", "")), *_NAME_FALLBACK.get(country, ())
+        )
         text_advice = part_advice or bool(_PARTIAL_ADVICE_RE.search(section[:SECTION_SCAN_CHARS]))
         reading = normalize_de(
             warning=entry["warning"],
