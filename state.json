@@ -12960,8 +12960,8 @@
 "partial_level": null
 },
 "uk:SO": {
-"excerpt": "FCDO advises against all travel to Somalia, including Somaliland, except for the regions of Awdal, Maroodijeh, and Sahil. FCDO advises against all but essential travel to the regions of Awdal, Maroodijeh, and Sahil.",
-"excerpt_hash": "b29b133798f599a8c64454e44017af41c1ddfdafb0a21fa7139d6d83093acc8d",
+"excerpt": "FCDO advises against all travel to Somalia, including Somaliland, except for the regions of Awdal, Maroodijeh, and Sahil. FCDO advises against all but essential travel to the Awdal, Maroodijeh, and Sahil regions of Somaliland.",
+"excerpt_hash": "d378742bcdc82fac5ef2198e03ba81718084f424722a83ec840b9d3fdff6bc67",
 "flags": [],
 "has_partial": true,
 "level": 0,
