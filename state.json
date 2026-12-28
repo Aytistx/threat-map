@@ -11817,11 +11817,11 @@
 "partial_level": null
 },
 "uk:CU": {
-"excerpt": "FCDO advises against all but essential travel to Cuba.",
-"excerpt_hash": "a4b5e3201935a779c2268254a4943ba5aec9d0b1ce97381f2fe3737ec222e928",
+"excerpt": "FCDO advises against all travel to Cuba.",
+"excerpt_hash": "45274f668be449d4e2e556717080627808a0f7ffc6f52063a79c35c7cae4e574",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "uk:CV": {
