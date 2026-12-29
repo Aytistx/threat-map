@@ -6138,10 +6138,10 @@
 "partial_level": 1
 },
 "jp:CU": {
-"excerpt_hash": "e89a21dc8a76d37047b740cf308a1c20298cd10cbfa0b317c3dc4edd3f25c1c0",
+"excerpt_hash": "3c4546e86a5c8099e2d0344f2f3e47744cef4377736d7c8f66e2c09d376055b6",
 "flags": [],
 "has_partial": false,
-"level": 1,
+"level": 3,
 "partial_level": null
 },
 "jp:CV": {
@@ -15065,7 +15065,7 @@
 "CN": 1,
 "CO": 1,
 "CR": 1,
-"CU": 2,
+"CU": 3,
 "CV": 0,
 "CW": 0,
 "CY": 0,
