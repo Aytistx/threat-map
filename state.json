@@ -9936,13 +9936,6 @@
 "level": 1,
 "partial_level": null
 },
-"tw:AD": {
-"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-"flags": [],
-"has_partial": false,
-"level": 0,
-"partial_level": null
-},
 "tw:AE": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "flags": [],
@@ -10746,13 +10739,6 @@
 "flags": [],
 "has_partial": false,
 "level": 2,
-"partial_level": null
-},
-"tw:MC": {
-"excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-"flags": [],
-"has_partial": false,
-"level": 0,
 "partial_level": null
 },
 "tw:MD": {
@@ -15267,7 +15253,6 @@
 "fi",
 "jp",
 "nl",
-"tw",
 "uk",
 "us"
 ],
@@ -16633,7 +16618,6 @@
 "fi",
 "jp",
 "nl",
-"tw",
 "uk"
 ],
 "MD": [
