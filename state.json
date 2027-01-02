@@ -13279,11 +13279,11 @@
 "partial_level": null
 },
 "us:AE": {
-"excerpt": "Reconsider travel to the United Arab Emirates due to terrorism and armed conflict.",
-"excerpt_hash": "11a6a1af463c23a0209d9c985f4445bfe34e537b092c111b317ccc5fb945e4d0",
+"excerpt": "Do not travel to the United Arab Emirates due to terrorism and armed conflict.",
+"excerpt_hash": "073d368f7d631820454a65524aa25737e0a591a11c10b08d2c2cd34f9d0eb380",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "us:AF": {
@@ -14040,11 +14040,11 @@
 "partial_level": null
 },
 "us:JO": {
-"excerpt": "Reconsider travel to Jordan due to terrorism and armed conflict.",
-"excerpt_hash": "9c04e75a206998e0445e0561c71e26bae40c7c4d8173600af7cce2bb0eeeecfc",
+"excerpt": "Do not travel to Jordan due to terrorism and armed conflict.",
+"excerpt_hash": "06489a76aa185794f905645f7ff12cfdde9e5af1555cefb17dd2480d68620c67",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "us:JP": {
@@ -14120,11 +14120,11 @@
 "partial_level": null
 },
 "us:KW": {
-"excerpt": "Reconsider travel to Kuwait due to the threat of armed conflict, landmines, and crime.",
-"excerpt_hash": "c69cf938835384116ba475652cad5fc84e57fc5165b6814ec7b263c4fd8de32d",
+"excerpt": "Do not travel to Kuwait due to armed conflict, landmines, and crime.",
+"excerpt_hash": "8a1c7d9fb1462a2e7fbde0a3ea5962604c82f9c329b3bd4f41034f4ccb6f0fb2",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "us:KY": {
@@ -14482,11 +14482,11 @@
 "partial_level": null
 },
 "us:OM": {
-"excerpt": "Reconsider travel to Oman due to risk of armed conflict and terrorism.",
-"excerpt_hash": "173d700a3e6fab101e112658c580aad0965d80d62f7f67039451b4250d0699f4",
+"excerpt": "Do not travel to Oman due to risk of armed conflict and terrorism.",
+"excerpt_hash": "5476e317c615c3c818ac7874978da54240f739d6bf098fec654c89288d838493",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "us:PA": {
@@ -14578,11 +14578,11 @@
 "partial_level": null
 },
 "us:QA": {
-"excerpt": "Reconsider travel to Qatar due to risk of armed conflict.",
-"excerpt_hash": "17b6ea0ea60a6f82a2183c98205e567396ee4ceacab1a006ee9499d7b684ae37",
+"excerpt": "Do not travel to Qatar due to risk of armed conflict.",
+"excerpt_hash": "379e7249498e24ad9998a513a735f0c6179b828589b4a8d4e5c4809c0cfbcb20",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "us:RO": {
@@ -14621,11 +14621,11 @@
 "partial_level": null
 },
 "us:SA": {
-"excerpt": "Reconsider travel to Saudi Arabia due to risk of drone and missile targeting of American interests by Iran and the Iranian-supported Houthis, armed conflict, terrorism, exit bans, and local laws regarding social media activity.",
-"excerpt_hash": "8761b48038f739abc102f4cdf9a6792b48fdf094960af9368acb3794b7d02c57",
+"excerpt": "Do not travel to Saudi Arabia due to risk of drone and missile targeting of American interests by Iran and the Iranian-supported Houthis, armed conflict, terrorism, exit bans, and local laws regarding social media activity.",
+"excerpt_hash": "440a773ec5d9e89a4468ee9af586ed84ee3cb45faf819e2f6c066a39b847ca0c",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "us:SB": {
