@@ -243,3 +243,4 @@
 {"kind": "consensus_up", "country": "BH", "src": null, "strength": "high", "before": 2, "after": 3, "evidence": "", "url": "", "at": "2027-01-02T15:49:03.679971+00:00"}
 {"kind": "consensus_up", "country": "IL", "src": null, "strength": "high", "before": 2, "after": 3, "evidence": "", "url": "", "at": "2027-01-02T15:49:03.679971+00:00"}
 {"kind": "consensus_up", "country": "PS", "src": null, "strength": "high", "before": 2, "after": 3, "evidence": "", "url": "", "at": "2027-01-02T15:49:03.679971+00:00"}
+{"kind": "level_up", "country": "JO", "src": "nl", "strength": "medium", "before": 1, "after": 2, "evidence": "kleurcode oranje", "url": "https://www.nederlandwereldwijd.nl/reisadvies/jordanie", "at": "2027-01-02T16:16:23.394687+00:00"}

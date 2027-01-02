@@ -7973,11 +7973,11 @@
 "partial_level": null
 },
 "nl:JO": {
-"excerpt_hash": "ed7b1841b0bf3b88d0e5fe7a125356ee605f0bf631890d4c8e431205a208462c",
+"excerpt_hash": "11d5e2bc94b6f3d66820e5aa24a645bc0c964faa30cd3073cffdb7a203004202",
 "flags": [],
-"has_partial": true,
-"level": 1,
-"partial_level": 2
+"has_partial": false,
+"level": 2,
+"partial_level": null
 },
 "nl:JP": {
 "excerpt_hash": "05468fe177e9aa61837b2e6cf3952627508d19d48c3fbea75fa33b5bb4a9dea3",
