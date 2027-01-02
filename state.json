@@ -3149,11 +3149,11 @@
 "partial_level": null
 },
 "de:BH": {
-"excerpt": "Von Reisen nach Bahrain wird dringend abgeraten. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge des Iran-Konflikts bestehen fort und wurden zuletzt durch die…",
-"excerpt_hash": "ac63c34f16e765188f855944152c47a92291f2064186a7a822b967da174c080b",
+"excerpt": "Vor Reisen nach Bahrain wird gewarnt. Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die Sicherheitslage in der gesamten Region ist…",
+"excerpt_hash": "4b43e4abe8792c8964b8b52b2acdb0a05f449d9a08ebe7c2c93093981202203b",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "de:BI": {
@@ -3353,8 +3353,8 @@
 "partial_level": null
 },
 "de:CY": {
-"excerpt": "Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Innenpolitische Lage; Die Republik Zypern ist EU-Vollmitglied, bleibt aber weiterhin faktisch in zwei Teile geteilt. Die international anerkannte Republik Zypern übt die tatsächliche Kontrolle nur im Südteil der Insel aus, nicht hingegen…",
-"excerpt_hash": "ae3df0ab32aebb3e01eea03972b1f66c342128740b849899ff58b0b3f01157e1",
+"excerpt": "Lassen Sie bei Reisen nach Zypern besondere Vorsicht walten und achten Sie auf Ihre persönliche Krisenvorsorge. Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie…",
+"excerpt_hash": "baa0fe0e179518b6ae5318fac41e908ad669112592ec90ca1a92b05f9c70e253",
 "flags": [],
 "has_partial": false,
 "level": 0,
@@ -3643,12 +3643,12 @@
 "partial_level": null
 },
 "de:IL": {
-"excerpt": "Vor Reisen in den Gazastreifen und in das Westjordanland (mit Ausnahme von Ost-Jerusalem) wird gewarnt. Deutsche Staatsangehörige, die sich derzeit im Gazastreifen aufhalten, sollten – sofern möglich - ausreisen. Von Reisen in das Gebiet um den Gazastreifen (sogenannter „Gaza-Envelope“) sowie in…",
-"excerpt_hash": "352e604a3b470a068108d67ffdb14fe21cb14e6504f6a35cfde59bf0a5bd378e",
+"excerpt": "Vor Reisen nach Israel und in die Palästinensischen Gebiete wird gewarnt. Deutsche Staatsangehörige, die sich derzeit im Gazastreifen aufhalten, sollten – sofern möglich - ausreisen. Israel befindet sich formell im Kriegszustand. Angriffe der Huthi-Miliz im Roten Meer; Aktuelle Sicherheitslage; In…",
+"excerpt_hash": "c2627a42754f1f2fd81a200906e9f7a9b32aefae44e279e99c4221abb66019ad",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 2
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "de:IN": {
 "excerpt": "Im Innenstadtbereich New Delhis kommt es in letzter Zeit immer wieder zu Großdemonstrationen und Protesten, teilweise auch verbunden mit gewaltsamen Auseinandersetzungen mit Sicherheitskräften, sowie zeitweisen Einschränkungen des mobilen Internets und des Verkehrs. Ab dem 15. Oktober 2026 sind…",
@@ -3659,8 +3659,8 @@
 "partial_level": 3
 },
 "de:IQ": {
-"excerpt": "Vor Reisen nach Irak wird gewarnt. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge des Iran-Konflikts bestehen fort und wurden zuletzt durch die militärischen…",
-"excerpt_hash": "81c6becee5984604a870e98350253e321f89cb4c54f942758e66d4a6ccd2e0b1",
+"excerpt": "Vor Reisen nach Irak wird gewarnt. Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die Sicherheitslage in der gesamten Region ist…",
+"excerpt_hash": "07de2f720a7d110e742f3f0d3f23feadd71b0662c786222b3d818af6b65a8192",
 "flags": [],
 "has_partial": false,
 "level": 3,
@@ -3701,12 +3701,12 @@
 "partial_level": null
 },
 "de:JO": {
-"excerpt": "Von Reisen in das unmittelbare syrisch-jordanische Grenzgebiet sowie in den Nordosten des Landes und in die Grenzregion zu Irak wird dringend abgeraten. Von nicht notwendigen Reisen in andere Landesteile Jordaniens wird abgeraten. Angriffe der Huthi-Miliz im Roten Meer; Sicherheitslage in der…",
-"excerpt_hash": "63aa20c99217ce6c9eac02ade8314818a3f77044f1b378ce3c57f636a7a60840",
+"excerpt": "Vor Reisen nach Jordanien wird gewarnt. Angriffe der Huthi-Miliz im Roten Meer; Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die…",
+"excerpt_hash": "481c71bb1111c2ff79da08be08eaa81b320d207f0312a40a54bc388c73d89cb4",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 2
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "de:JP": {
 "excerpt": "Vor Aufenthalten in von der japanischen Regierung ausgewiesenen evakuierten Gebieten um das Kernkraftwerk Fukushima Daiichi I im Nordosten der Insel Honshu wird gewarnt. Kernkraftwerk Fukushima; Nach dem Unglück im Kernkraftwerk Fukushima Daiichi 2011 gibt es weiterhin Gebiete, für die…",
@@ -3781,11 +3781,11 @@
 "partial_level": null
 },
 "de:KW": {
-"excerpt": "Von Reisen nach Kuwait wird dringend abgeraten. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge des Iran-Konflikts bestehen fort und wurden zuletzt durch die militärischen…",
-"excerpt_hash": "7fc7e5f6dc0a28cf035e9700d9bddf69c1bfcda44b4738f233282a078fa6b1ab",
+"excerpt": "Vor Reisen nach Kuwait wird gewarnt. Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die Sicherheitslage in der gesamten Region ist…",
+"excerpt_hash": "8d1e796a7b08019f589ff544ba7e8e9c6170672b671e55e79d7007c91ad63b8a",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "de:KZ": {
@@ -4179,8 +4179,8 @@
 "partial_level": null
 },
 "de:PS": {
-"excerpt": "Vor Reisen in den Gazastreifen und in das Westjordanland (mit Ausnahme von Ost-Jerusalem) wird gewarnt. Deutsche Staatsangehörige, die sich derzeit im Gazastreifen aufhalten, sollten – sofern möglich - ausreisen. Von Reisen in das Gebiet um den Gazastreifen (sogenannter „Gaza-Envelope“) sowie in…",
-"excerpt_hash": "352e604a3b470a068108d67ffdb14fe21cb14e6504f6a35cfde59bf0a5bd378e",
+"excerpt": "Vor Reisen nach Israel und in die Palästinensischen Gebiete wird gewarnt. Deutsche Staatsangehörige, die sich derzeit im Gazastreifen aufhalten, sollten – sofern möglich - ausreisen. Israel befindet sich formell im Kriegszustand. Angriffe der Huthi-Miliz im Roten Meer; Aktuelle Sicherheitslage; In…",
+"excerpt_hash": "c2627a42754f1f2fd81a200906e9f7a9b32aefae44e279e99c4221abb66019ad",
 "flags": [],
 "has_partial": false,
 "level": 3,
@@ -4211,11 +4211,11 @@
 "partial_level": 2
 },
 "de:QA": {
-"excerpt": "Von Reisen nach Katar wird abgeraten. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge des Iran-Konflikts bestehen fort und wurden zuletzt durch die militärischen…",
-"excerpt_hash": "7a2a32a22247698c90294b887e6fa07bdbeee898759d3a208affdebd96973072",
+"excerpt": "Vor Reisen nach Katar wird gewarnt. Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die Sicherheitslage in der gesamten Region ist…",
+"excerpt_hash": "a68f3e11d30b88da8d1209a149fa4f3ba6eb5b3ed6a407cbb96f5af0f98a3111",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "de:RO": {
@@ -15116,7 +15116,7 @@
 "IS": 0,
 "IT": 0,
 "JM": 1,
-"JO": 2,
+"JO": 3,
 "JP": 0,
 "KE": 1,
 "KG": 1,
@@ -15126,7 +15126,7 @@
 "KN": 0,
 "KP": 3,
 "KR": 0,
-"KW": 2,
+"KW": 3,
 "KY": 0,
 "KZ": 0,
 "LA": 1,
@@ -15189,7 +15189,7 @@
 "PT": 0,
 "PW": 0,
 "PY": 0,
-"QA": 2,
+"QA": 3,
 "RE": 0,
 "RO": 0,
 "RS": 0,
