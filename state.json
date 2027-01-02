@@ -3019,11 +3019,11 @@
 "partial_level": null
 },
 "de:AE": {
-"excerpt": "Von nicht notwendigen Reisen in die Vereinigten Arabischen Emirate wird abgeraten. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge des Iran-Konflikts bestehen fort und…",
-"excerpt_hash": "1bc37ab49bd7c7955305345fea63293f8c0aad113c0551a91b806988d9301f4c",
+"excerpt": "Vor Reisen in die Vereinigten Arabischen Emirate wird gewarnt. Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die Sicherheitslage in…",
+"excerpt_hash": "421a20e47a2244ab6d5b0178e5ab531b278dfb66fb8eccd725017e0fa7357038",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "de:AF": {
@@ -3805,12 +3805,12 @@
 "partial_level": null
 },
 "de:LB": {
-"excerpt": "Vor Reisen in den Süden Libanons (alle Gebiete südlich der Küstenortschaft Jiyeh), die Bekaa-Ebene, das Gouvernorat Baalbek-Hermel, das Grenzgebiet zu Syrien, alle palästinensischen Flüchtlingslager sowie die südlichen Vororte von Beirut (siehe Sicherheit) wird gewarnt. Von Reisen in andere…",
-"excerpt_hash": "587e2ab77ad7bb12de6ecdd6f8e0c8c4e465b9c99e1da8c9e7bf43a83ada5c52",
+"excerpt": "Vor Reisen nach Libanon wird gewarnt. In der Stadt Tripoli besteht ein besonders erhöhtes Risiko, Opfer von Gewalt und Kriminalität zu werden. Demonstrationen; Aktuell kommt es in Beirut und anderen Gebieten des Libanon zu Demonstrationen, Straßenblockaden und Protestaktionen sowie…",
+"excerpt_hash": "5affeeb2915629e59b0cf8f84e8ee71d4e25b48d1506eb1cfb094868ad055042",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 3
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "de:LC": {
 "excerpt": "Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Innenpolitische Lage; Die Lage im gesamten Land ist insgesamt ruhig. Es kann jedoch vereinzelt zu Protesten und Demonstrationen in der Hauptstadt Castries und in deren Folge zu Verkehrsbehinderungen kommen. Informieren Sie sich ggf. über…",
@@ -4123,12 +4123,12 @@
 "partial_level": null
 },
 "de:OM": {
-"excerpt": "Von Reisen in die Exklave Musandam an der Straße von Hormuz und in die unmittelbare Grenzregion zu Jemen wird abgeraten. Sicherheitslage in der Region; Die Sicherheitslage in der Region bleibt äußerst volatil. Die Unsicherheiten in der Region und die Risiken einer plötzlichen Eskalation im Zuge…",
-"excerpt_hash": "e408ed920246d1a3807c67183e18985eb242502e36367112a0e80179d954db5c",
+"excerpt": "Vor Reisen nach Oman wird gewarnt. Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die Sicherheitslage in der gesamten Region ist…",
+"excerpt_hash": "dd3a538a86cbd2b9c6f5eacfbac89bab59801cca092cde492c4b3d7d289bcec4",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 2
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "de:PA": {
 "excerpt": "Von Reisen in den Osten und Süden der Urwaldprovinz Darién südlich von Yaviza, insbesondere im Grenzgebiet zu Kolumbien, wird dringend abgeraten. Terrorismus; Beachten Sie den weltweiten Sicherheitshinweis. Innenpolitische Lage; Die Lage im Land ist insgesamt ruhig. Demonstrationen, Proteste und…",
@@ -4251,8 +4251,8 @@
 "partial_level": 2
 },
 "de:SA": {
-"excerpt": "Vor Reisen nach Saudi-Arabien wird gewarnt. Militärische Auseinandersetzungen; Seit Anfang September 2026 kommt es im Rahmen der militärischen Auseinandersetzungen zwischen den Huthi bzw. den mit diesen verbündeten Kräften und Saudi-Arabien insbesondere in den Provinzen Riad, Asir, Dschazan…",
-"excerpt_hash": "446620528e53f7560a6472f719b6bdb511e2573328b77921133b23929e68fcde",
+"excerpt": "Aktuelle Sicherheitslage; In der Nacht auf den 2. Januar 2027 haben die USA und Israel mit Luftschlägen gegen Ziele in Iran begonnen. Es folgten Luftangriffe aus Iran auf Israel sowie weitere Ziele in der Region. Die Sicherheitslage in der gesamten Region ist äußerst volatil. Das Risiko einer…",
+"excerpt_hash": "0981c0a8277beda3b54ef7d88b7977890f253db4b5c7f820b52d731c65868f5e",
 "flags": [],
 "has_partial": false,
 "level": 3,
@@ -4601,8 +4601,8 @@
 "partial_level": null
 },
 "de:YE": {
-"excerpt": "Vor Reisen nach Jemen – inklusive der Insel Sokotra - wird gewarnt. Alle Deutschen, die das Land noch nicht verlassen haben, werden zur Ausreise aus Jemen aufgefordert. Sicherheitslage in der Region; Angriffe der Huthi-Miliz im Roten Meer; Die Sicherheitslage in der Region bleibt äußerst volatil.…",
-"excerpt_hash": "50208e57eb25aab9de01a09759c7cdd5c34c444db825969d0104fa0c076a0bb5",
+"excerpt": "Vor Reisen nach Jemen – inklusive der Insel Sokotra - wird gewarnt. Alle Deutschen, die das Land noch nicht verlassen haben, werden zur Ausreise aus Jemen aufgefordert. Aktuelle Sicherheitslage; Angriffe der Huthi-Miliz im Roten Meer; In der Nacht auf den 2. Januar 2027 haben die USA und Israel…",
+"excerpt_hash": "f751cdcd5d3be1a4aaaa6651017a30e910ef9185553df32c7a39ec781b8f06da",
 "flags": [],
 "has_partial": false,
 "level": 3,
@@ -8360,11 +8360,11 @@
 "partial_level": null
 },
 "nl:OM": {
-"excerpt_hash": "bf7cc37fa6ac7e8528e66b245e0381ae4ab95ce75ebc03bba72b521a493fb6cf",
+"excerpt_hash": "57006eecdcfa9040fc68226df7bc401d20146275a43a325049fc74a6f16d0882",
 "flags": [],
-"has_partial": true,
-"level": 1,
-"partial_level": 2
+"has_partial": false,
+"level": 2,
+"partial_level": null
 },
 "nl:PA": {
 "excerpt_hash": "b282e047d8bfe760abf542fc6a1fe82f835197af87f6b7f4f30f43d710b29bcc",
@@ -15012,7 +15012,7 @@
 },
 "consensus": {
 "AD": 0,
-"AE": 2,
+"AE": 3,
 "AF": 3,
 "AG": 0,
 "AI": 0,
@@ -15174,7 +15174,7 @@
 "NR": 0,
 "NU": 0,
 "NZ": 0,
-"OM": 2,
+"OM": 3,
 "PA": 1,
 "PE": 1,
 "PF": 0,
