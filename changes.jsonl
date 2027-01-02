@@ -230,3 +230,4 @@
 {"kind": "level_up", "country": "BH", "src": "fi", "strength": "medium", "before": 1, "after": 2, "evidence": "Vältä tarpeetonta matkustamista", "url": "https://um.fi/matkustustiedote/-/c/BH", "at": "2027-01-02T13:49:00.439304+00:00"}
 {"kind": "level_up", "country": "KW", "src": "fi", "strength": "medium", "before": 1, "after": 2, "evidence": "Vältä tarpeetonta matkustamista", "url": "https://um.fi/matkustustiedote/-/c/KW", "at": "2027-01-02T13:49:00.439304+00:00"}
 {"kind": "level_up", "country": "QA", "src": "fi", "strength": "medium", "before": 1, "after": 2, "evidence": "Vältä tarpeetonta matkustamista", "url": "https://um.fi/matkustustiedote/-/c/QA", "at": "2027-01-02T13:49:00.439304+00:00"}
+{"kind": "level_up", "country": "IL", "src": "fi", "strength": "medium", "before": 1, "after": 3, "evidence": "Vältä kaikkea matkustamista", "url": "https://um.fi/matkustustiedote/-/c/IL", "at": "2027-01-02T14:49:07.586744+00:00"}
