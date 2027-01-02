@@ -220,3 +220,7 @@
 {"kind": "airspace", "country": "IL", "src": "easa", "strength": "medium", "before": null, "after": null, "evidence": "Airspace of the Middle East", "url": "https://www.easa.europa.eu/en/node/144757", "at": "2027-01-02T11:49:37.508005+00:00"}
 {"kind": "consensus_up", "country": "OM", "src": null, "strength": "high", "before": 1, "after": 2, "evidence": "", "url": "", "at": "2027-01-02T11:49:37.508005+00:00"}
 {"kind": "consensus_up", "country": "SA", "src": null, "strength": "high", "before": 2, "after": 3, "evidence": "", "url": "", "at": "2027-01-02T11:49:37.508005+00:00"}
+{"kind": "level_up", "country": "AE", "src": "jp", "strength": "medium", "before": 0, "after": 3, "evidence": "危険レベル 3/2", "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2027T007.html", "at": "2027-01-02T12:48:54.954245+00:00"}
+{"kind": "level_up", "country": "BH", "src": "jp", "strength": "medium", "before": 0, "after": 3, "evidence": "危険レベル 3/2", "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2027T004.html", "at": "2027-01-02T12:48:54.954245+00:00"}
+{"kind": "level_up", "country": "IL", "src": "jp", "strength": "medium", "before": 0, "after": 3, "evidence": "危険レベル 4/3/2", "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2027T001.html", "at": "2027-01-02T12:48:54.954245+00:00"}
+{"kind": "level_up", "country": "QA", "src": "jp", "strength": "medium", "before": 0, "after": 3, "evidence": "危険レベル 3/2", "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2027T008.html", "at": "2027-01-02T12:48:54.954245+00:00"}

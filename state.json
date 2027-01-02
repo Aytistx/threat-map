@@ -5865,11 +5865,11 @@
 "partial_level": null
 },
 "jp:AE": {
-"excerpt_hash": "19b40c2ab003d3e0d7a9885e787287e351072d240d8ef090251bad216c6b36b6",
+"excerpt_hash": "623d4d33566ef8c229a78d85481be352d5d423af7669d392d9dd3b440eab0107",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 2
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "jp:AF": {
 "excerpt_hash": "887b250f97ba0a33c8d0bf1b2933f4c30691e822dd6aa62de7995c30e4d3e387",
@@ -5984,11 +5984,11 @@
 "partial_level": null
 },
 "jp:BH": {
-"excerpt_hash": "cbec2afe40c0358e913fa105db5e5088f812fb84d14506b3e740f6fcb04038e7",
+"excerpt_hash": "623d4d33566ef8c229a78d85481be352d5d423af7669d392d9dd3b440eab0107",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 2
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "jp:BI": {
 "excerpt_hash": "9b2efca9005113433d120debb23ede5da24290798b045bb2d75f2c21f361d8f8",
@@ -6432,11 +6432,11 @@
 "partial_level": null
 },
 "jp:IL": {
-"excerpt_hash": "14ed325b247393c551716af301cb12d789e7a558c5e1f547962a7adc045d96d2",
+"excerpt_hash": "b54a99f1bbf1c23d60d16c9b0919f776c8cfc23cd7b683f2cc7290c9be51db19",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 3
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "jp:IN": {
 "excerpt_hash": "816517a02e488a3991fda1c6e5408aa9a700b19d4d33f790bc417045d1bd7e94",
@@ -6929,11 +6929,11 @@
 "partial_level": 2
 },
 "jp:QA": {
-"excerpt_hash": "a35832a35a673a0ce2cb9dafe1ea602ee11a0f290024ddf69f23266083bc08b2",
+"excerpt_hash": "623d4d33566ef8c229a78d85481be352d5d423af7669d392d9dd3b440eab0107",
 "flags": [],
-"has_partial": true,
-"level": 0,
-"partial_level": 2
+"has_partial": false,
+"level": 3,
+"partial_level": null
 },
 "jp:RO": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
