@@ -209,3 +209,4 @@
 {"kind": "level_up", "country": "KW", "src": "nz", "strength": "medium", "before": 2, "after": 3, "evidence": "avoid", "url": "https://www.safetravel.govt.nz/destinations/kuwait", "at": "2027-01-02T07:49:38.459491+00:00"}
 {"kind": "level_up", "country": "QA", "src": "nz", "strength": "medium", "before": 1, "after": 3, "evidence": "avoid", "url": "https://www.safetravel.govt.nz/destinations/qatar", "at": "2027-01-02T07:49:38.459491+00:00"}
 {"kind": "consensus_up", "country": "JO", "src": null, "strength": "high", "before": 1, "after": 2, "evidence": "", "url": "", "at": "2027-01-02T07:49:38.459491+00:00"}
+{"kind": "level_up", "country": "OM", "src": "nz", "strength": "medium", "before": 1, "after": 3, "evidence": "avoid", "url": "https://www.safetravel.govt.nz/destinations/oman", "at": "2027-01-02T08:49:17.844176+00:00"}
