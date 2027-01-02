@@ -8964,10 +8964,10 @@
 "partial_level": null
 },
 "nz:BH": {
-"excerpt_hash": "95ad57ea88edc97f8351cf2b438d9fd3837862e8fa96152c287f9e57205c59cf",
+"excerpt_hash": "42a9384a50340ee93fd72ec3f4d4f2e41c96cffee7315328efa19e0fa815b7f5",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "nz:BI": {
@@ -9314,10 +9314,10 @@
 "partial_level": null
 },
 "nz:IL": {
-"excerpt_hash": "95ad57ea88edc97f8351cf2b438d9fd3837862e8fa96152c287f9e57205c59cf",
+"excerpt_hash": "42a9384a50340ee93fd72ec3f4d4f2e41c96cffee7315328efa19e0fa815b7f5",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "nz:IN": {
@@ -9365,8 +9365,8 @@
 "nz:JO": {
 "excerpt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "flags": [],
-"has_partial": true,
-"level": 1,
+"has_partial": false,
+"level": 3,
 "partial_level": null
 },
 "nz:JP": {
@@ -9412,10 +9412,10 @@
 "partial_level": null
 },
 "nz:KW": {
-"excerpt_hash": "95ad57ea88edc97f8351cf2b438d9fd3837862e8fa96152c287f9e57205c59cf",
+"excerpt_hash": "42a9384a50340ee93fd72ec3f4d4f2e41c96cffee7315328efa19e0fa815b7f5",
 "flags": [],
 "has_partial": false,
-"level": 2,
+"level": 3,
 "partial_level": null
 },
 "nz:KZ": {
@@ -9433,7 +9433,7 @@
 "partial_level": null
 },
 "nz:LB": {
-"excerpt_hash": "6fb98996acc53dd16f3fba6a5446e0be2e00dff2fdd1a99d9381d35feaedd50e",
+"excerpt_hash": "42a9384a50340ee93fd72ec3f4d4f2e41c96cffee7315328efa19e0fa815b7f5",
 "flags": [],
 "has_partial": false,
 "level": 3,
@@ -9664,10 +9664,10 @@
 "partial_level": null
 },
 "nz:QA": {
-"excerpt_hash": "95ad57ea88edc97f8351cf2b438d9fd3837862e8fa96152c287f9e57205c59cf",
+"excerpt_hash": "42a9384a50340ee93fd72ec3f4d4f2e41c96cffee7315328efa19e0fa815b7f5",
 "flags": [],
-"has_partial": true,
-"level": 1,
+"has_partial": false,
+"level": 3,
 "partial_level": null
 },
 "nz:RO": {
@@ -15109,7 +15109,7 @@
 "IS": 0,
 "IT": 0,
 "JM": 1,
-"JO": 1,
+"JO": 2,
 "JP": 0,
 "KE": 1,
 "KG": 1,
